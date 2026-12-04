@@ -6,7 +6,7 @@
   'use strict';
   var KEY = 'learn-dev', root = document.documentElement;
   // Where "Send" opens a prefilled GitHub issue. Empty = the box only saves a draft on this computer (the make-public script fills it in).
-  var ISSUES = window.BB_ISSUES_URL || 'https://github.com/setmax/holy_crab/issues/new';
+  var ISSUES = window.BB_ISSUES_URL || 'https://github.com/setmax/holy-crab/issues/new';
   var fbs = {}, subs = [];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* ignore */ } return null; }
   function setDev(on) { root.dataset.dev = on ? '1' : '0'; }

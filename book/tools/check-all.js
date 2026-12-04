@@ -191,7 +191,7 @@ function stepLeaks() {
     if (f === __filename || !/\.(js|json|md|html|sh|py|rs|toml|yml|yaml|txt)$/.test(f)) continue;
     let s; try { if (fs.statSync(f).size > 4 * 1024 * 1024) continue; s = fs.readFileSync(f, 'utf8'); } catch { continue; }
     files++;
-    s = s.split('github.com/setmax/holy_crab').join('github.com/PUBLIC-REPO'); // the project's own public repo address is meant to be there
+    s = s.split('github.com/setmax/holy-crab').join('github.com/PUBLIC-REPO'); // the project's own public repo address is meant to be there
     for (const [name, rx] of LEAKS) { const m = rx.exec(s); if (m) hits.push(`${name} "${m[0].slice(0, 40)}" in ${path.relative(BOOK, f)}`); }
     for (const m of s.matchAll(EMAIL)) if (!OK_MAIL.test(m[0])) { hits.push(`email "${m[0]}" in ${path.relative(BOOK, f)}`); break; }
   }
