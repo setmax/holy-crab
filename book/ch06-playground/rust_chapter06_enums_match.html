@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enums and match</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 06</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">06</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 06</p><p class="hero-title" id="lesson-title">Enums and <em>match</em></p><p class="hero-sub">6 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · enum: one of several kinds</h2>
+<p>Sometimes a value is one of a few kinds, and each kind may carry different data. An enum lists the kinds, and a value is exactly one of them.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>#[derive(Debug)]
+enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+}
+
+impl Message {
+    fn new_move(x: i32, y: i32) -&gt; Message {
+        Message::Move { x, y }
+    }
+}
+
+fn main() {
+    let a = Message::Quit;
+    let b = Message::new_move(1, 2);
+    let c = Message::Write(String::from(&quot;hi&quot;));
+    println!(&quot;{:?}&quot;, a);
+    println!(&quot;{:?}&quot;, b);
+    println!(&quot;{:?}&quot;, c);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Quit
+Move { x: 1, y: 2 }
+Write(&quot;hi&quot;)
+</pre>
+<ul class="read"><li>enum Message { ... } makes a new type. Each name inside is a variant. A Message value is exactly one variant: Quit, or Move, or Write, never two at once.</li><li>A variant may hold nothing (Quit), named fields (Move { x: 1, y: 2 }), or a tuple of values (Write(String::from(&quot;hi&quot;))). You write the enum name, two colons, and the variant: Message::Quit.</li><li>All three have the same type, Message. An impl block works on an enum like on a struct: Message::new_move(1, 2) is a function that builds one variant.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>enum Message {
+    Quit,                      no data              Message::Quit
+    Move { x: i32, y: i32 },   named fields         Message::Move { x: 1, y: 2 }
+    Write(String),             one String           Message::Write(String::from(&quot;hi&quot;))
+}
+
+a value of type Message is ONE of these at a time
+the type is Message; Quit, Move and Write are not types
+</code></pre>
+<ul class="read"><li>The left column is the list of kinds. The right column is how you build each one. The data of a variant is part of the value.</li><li>The three variants hold different shapes of data, but a function that takes a Message accepts all three.</li><li>Compare with the hook: there the kind was a number and the text had no place. Here the kind is a name, and each kind carries the data it needs.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>enum Name { A, B(T), C { f: T } } lists the kinds. A value is exactly one variant.</li><li>A variant may hold nothing, a tuple of values, or named fields.</li><li>You build one with Name::Variant. Every variant has the same type, Name.</li><li>impl Name { ... } works on an enum like on a struct.</li><li>E0599 = the enum has no variant or function with that name.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Option: a value, or nothing</h2>
+<p>Some questions have no answer. Rust has no null. It has Option: a value that is Some(answer) or None, and the type tells you which kind of value you hold.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn first_big(a: i32, b: i32) -&gt; Option&lt;i32&gt; {
+    if a &gt; 10 {
+        Some(a)
+    } else if b &gt; 10 {
+        Some(b)
+    } else {
+        None
+    }
+}
+
+fn main() {
+    let x: Option&lt;i32&gt; = Some(5);
+    let y: Option&lt;i32&gt; = None;
+    println!(&quot;{:?} {:?}&quot;, x, y);
+    println!(&quot;{:?}&quot;, first_big(3, 20));
+    println!(&quot;{:?}&quot;, first_big(1, 2));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Some(5) None
+Some(20)
+None
+</pre>
+<ul class="read"><li>Option&lt;i32&gt; is an enum from the standard library with two variants: Some(value) and None. Read &lt;i32&gt; as &quot;of what&quot;: an Option of i32.</li><li>None holds nothing: it means &quot;there is no answer&quot;. Some(20) holds the answer. first_big gives Some(...) when it finds a number bigger than 10, and None when it does not.</li><li>You do not need a use line: Option, Some and None are always there. Rust has no null; the type says when a value may be missing.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>i32           a number. It is always there.
+Option&lt;i32&gt;   Some(number)  or  None.   It may be missing.
+
+100 + 20            fine: two numbers
+100 + Some(20)      not allowed: a number plus a &quot;maybe a number&quot;
+
+Some(20) is not 20.  To use the 20 you have to open the Option first.
+</code></pre>
+<ul class="read"><li>An i32 and an Option&lt;i32&gt; are two different types. Rust does not turn one into the other for you.</li><li>That is the point: if a value may be missing, the compiler makes you deal with the missing case before you use it. With null in other languages, forgetting this check is a bug that shows up while the program runs.</li><li>This part shows the two types and what goes wrong when you mix them. Opening an Option to get the number out is the next job.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Option&lt;T&gt; is an enum from the standard library: Some(value) or None. Read &lt;i32&gt; as &quot;of what&quot;.</li><li>None replaces null: it says there is no value, and the type says a value may be missing.</li><li>Option&lt;i32&gt; is a different type from i32: you cannot add them, and you cannot pass one where the other is wanted.</li><li>To use the value inside Some you have to open the Option first.</li><li>E0277 = the types cannot be added. E0308 = a value has a different type than the one written.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · match: one arm for each case</h2>
+<p>An if chain checks one case after another. A match looks at the value once and runs the one arm that fits it.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>#[derive(Debug)]
+enum UsState {
+    Alabama,
+    Alaska,
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn value_in_cents(coin: Coin) -&gt; u8 {
+    match coin {
+        Coin::Penny =&gt; 1,
+        Coin::Nickel =&gt; 5,
+        Coin::Dime =&gt; 10,
+        Coin::Quarter(state) =&gt; {
+            println!(&quot;State quarter from {:?}!&quot;, state);
+            25
+        }
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, value_in_cents(Coin::Penny));
+    println!(&quot;{}&quot;, value_in_cents(Coin::Quarter(UsState::Alaska)));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">1
+State quarter from Alaska!
+25
+</pre>
+<ul class="read"><li>The match coin checks the value against each arm from top to bottom. Each arm is a pattern, then =&gt;, then the result. The first arm that fits runs, and the rest are skipped.</li><li>The arm Coin::Quarter(state) is a pattern that also binds a value: state gets the UsState inside the Quarter, so the arm can use it. The Penny arm holds no data, so it binds nothing.</li><li>Every arm gives a u8, and the whole match is that u8. The function returns it with no return and no semicolon after the match.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>match coin {
+    Coin::Penny =&gt; 1,                  no data, gives 1
+    Coin::Quarter(state) =&gt; {          binds the UsState inside Quarter to &quot;state&quot;
+        println!(&quot;{:?}&quot;, state);
+        25
+    }
+}
+
+the arms are tried top to bottom
+the first arm that fits runs; the others are skipped
+every arm gives the same type (here u8)
+</code></pre>
+<ul class="read"><li>The left side of each arm is the pattern, the right side is the result. A =&gt; joins them.</li><li>The name state exists only inside its own arm. Outside that arm there is no state.</li><li>Compare with the hook: there each if tested a number. Here the arms test the variant, and the data inside it is given a name.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>match value { pattern =&gt; result, ... } checks the arms from top to bottom and runs the first one that fits.</li><li>A pattern such as Coin::Quarter(state) binds the data inside the variant to a new name.</li><li>Every arm of one match must give the same type, because the whole match is one value.</li><li>E0308 = the arms give values of different types.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · every case needs an arm</h2>
+<p>A match must say what happens for every value. Rust checks this for you: if a case has no arm, the build stops. A catch-all arm covers all the rest.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn describe(n: u8) -&gt; String {
+    match n {
+        1 =&gt; String::from(&quot;one&quot;),
+        2 =&gt; String::from(&quot;two&quot;),
+        other =&gt; format!(&quot;{} is another number&quot;, other),
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, describe(2));
+    println!(&quot;{}&quot;, describe(9));
+    let big = 3;
+    let small = 8;
+    match big.cmp(&amp;small) {
+        std::cmp::Ordering::Less =&gt; println!(&quot;big is less&quot;),
+        std::cmp::Ordering::Equal =&gt; println!(&quot;same&quot;),
+        std::cmp::Ordering::Greater =&gt; println!(&quot;big is more&quot;),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">two
+9 is another number
+big is less
+</pre>
+<ul class="read"><li>The last arm other =&gt; ... is a catch-all: it covers every value the arms above did not, and it gives that value the name other so the arm can use it.</li><li>std::cmp::Ordering is an enum in the standard library with three variants: Less, Equal and Greater. big.cmp(&amp;small) gives back one of them, comparing big with small.</li><li>The three Ordering arms cover every answer, so that match needs no catch-all. Rust checks that a match covers every case; this check is called exhaustive.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>match n {
+    1 =&gt; one,
+    2 =&gt; two,
+    _ =&gt; rest,        catch-all: every other value; the value gets no name
+}
+
+match n {
+    1 =&gt; one,
+    2 =&gt; two,
+    other =&gt; other,   catch-all: every other value; the value is named &quot;other&quot;
+}
+
+match n {
+    1 =&gt; one,         only 1 and 2 are covered
+    2 =&gt; two,         the build stops: E0004, the match is not exhaustive
+}
+</code></pre>
+<ul class="read"><li>Both catch-alls cover the same values. Choose _ when you do not need the value, and a name when you need it inside the arm.</li><li>A catch-all must come last. An arm after it would never run for a value that the catch-all already took.</li><li>The third block has no catch-all, so it misses most u8 values. That is the mistake the bug card of this part shows.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>_ =&gt; ... covers every value the arms above did not, and does not give it a name.</li><li>other =&gt; ... covers the same values and gives the value the name other.</li><li>A match must cover every case, or the build stops with E0004.</li><li>std::cmp::Ordering has three variants: Less, Equal, Greater. a.cmp(&amp;b) gives one of them.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · match can take a value out</h2>
+<p>A match can take a value out of an Option. With a number inside, opt stays usable. With a String inside, the match takes the text, and opt cannot be used as a whole afterwards.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let opt: Option&lt;String&gt; = Some(String::from(&quot;hi&quot;));
+    match &amp;opt {
+        Some(s) =&gt; println!(&quot;got {}&quot;, s),
+        None =&gt; println!(&quot;nothing&quot;),
+    }
+    println!(&quot;{:?}&quot;, opt);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">got hi
+Some(&quot;hi&quot;)
+</pre>
+<ul class="read"><li>The match looks at opt through a reference: the &amp; in match &amp;opt says &quot;look, do not take&quot;. Inside the arm, s is a &amp;String, so println! prints the text.</li><li>Because nothing was taken, opt is still whole on the last line. println!(&quot;{:?}&quot;, opt) prints Some(&quot;hi&quot;): {:?} puts quotes around a String.</li><li>Without the &amp;, the match would take the String out of opt. That is a partial move, and the rest of this part shows what it costs.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>match opt {         takes the String out of opt
+    Some(s) =&gt; println!(&quot;got {}&quot;, s),
+    None =&gt; println!(&quot;nothing&quot;),
+}
+
+match &amp;opt {        looks at opt; nothing is taken
+    Some(s) =&gt; println!(&quot;got {}&quot;, s),
+    None =&gt; println!(&quot;nothing&quot;),
+}
+</code></pre>
+<ul class="read"><li>The two matches have the same arms. Only the &amp; in front of opt is different.</li><li>Without &amp;, the String moves out of opt, and opt cannot be used as a whole again. With &amp;, nothing moves.</li><li>A number such as an i32 is copied instead of moved. So an Option&lt;i32&gt; never has this problem.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>match opt with a pattern like Some(s) takes a String out of opt, but not a number.</li><li>After that, opt cannot be used as a whole: the build stops with E0382.</li><li>match &amp;opt looks at opt through a reference, so nothing is taken and opt stays usable.</li><li>A number, such as an i32, is copied, so nothing moves.</li><li>E0382 = a value was used after it was moved.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · if let, let...else, matches!</h2>
+<p>Often a match only cares about one case. Rust has shorter forms for that: if let for one pattern, let ... else when the value is needed to go on, and matches! for a plain true or false.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let a: Option&lt;i32&gt; = Some(4);
+    let b: Option&lt;i32&gt; = None;
+    if let Some(n) = a {
+        println!(&quot;a has {}&quot;, n);
+    } else {
+        println!(&quot;a is empty&quot;);
+    }
+    if let Some(n) = b {
+        println!(&quot;b has {}&quot;, n);
+    } else {
+        println!(&quot;b is empty&quot;);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">a has 4
+b is empty
+</pre>
+<ul class="read"><li>if let PATTERN = value { .. } else { .. } checks one pattern. When the pattern matches, the first block runs, and n holds the number.</li><li>When the pattern does not match, the else block runs. That is why b prints b is empty.</li><li>Use if let when only one case matters. Use match when every case needs its own code.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>match o {                        every case, one match
+    Some(n) =&gt; println!(&quot;{}&quot;, n),
+    None =&gt; println!(&quot;none&quot;),
+}
+
+if let Some(n) = o {                     one case; the rest is skipped
+    println!(&quot;{}&quot;, n);
+}
+
+let Some(n) = o else { return };         one case; the rest leaves the function
+
+matches!(o, Some(_))                     true or false
+</code></pre>
+<ul class="read"><li>if let and let ... else check one pattern. matches! does not take the value out: it only gives true or false.</li><li>With let...else the value is needed to go on. Its else block must leave the function, for example with return, so the rest of the code stays flat.</li><li>Use matches! when you only need a yes or a no. Its first part is the value, and its second part is the pattern.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>if let PAT = value { .. } else { .. } checks one pattern. The else part is optional.</li><li>let PAT = value else { .. }; takes the value out, or runs the else block, which must leave the function.</li><li>matches!(value, PAT) gives true or false.</li><li>Use match when every case needs its own code.</li><li>A plain let Some(n) = o; is refused: o may be None, and there is no else block to say what then.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Traffic light</h2>
+<p>Build a traffic light in four steps, about 20 minutes. Step 1 gives the next light. Step 2 gives how long each light stays on. Step 3 reads a letter as a light. Step 4 reads a letter and gives red when the letter is not a light. Each step has its own test box. todo!() marks a place where you write code: replace it. Do them in order: every starter already holds the steps before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch06.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

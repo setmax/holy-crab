@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error handling</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 09</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">09</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 09</p><p class="hero-title" id="lesson-title">Error <em>handling</em></p><p class="hero-sub">6 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · panic!: the program stops</h2>
+<p>Some mistakes show up only while the program runs. When Rust cannot go on, it panics: it prints a message, tidies up, and stops the program.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn check_age(age: u32) {
+    if age &gt; 150 {
+        panic!(&quot;age {} is not real&quot;, age);
+    }
+    println!(&quot;age ok: {}&quot;, age);
+}
+
+fn main() {
+    check_age(30);
+    check_age(200);
+    println!(&quot;done&quot;);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">age ok: 30
+</pre>
+<ul class="read"><li>panic!(&quot;...&quot;) is a macro that stops the program on purpose. The text in the brackets is the message, and it goes to the error output.</li><li>When it runs, Rust does unwinding: it walks back up through the functions that were running, cleans up each one, then ends the program. The program does not go on to the next line, so done never prints.</li><li>A program that ends by a panic gives the exit status 101. A status of 0 means the program ended normally.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>main() calls check_age(200)
+  check_age() runs panic!(&quot;age 200 is not real&quot;)
+
+  error output:  thread 'main' panicked at src/main.rs
+                 age 200 is not real
+  unwinding:  check_age is cleaned up, then main is cleaned up
+  exit status:  101        println!(&quot;done&quot;) never runs
+</code></pre>
+<ul class="read"><li>Read it as a time line from top to bottom. The call goes down into check_age, and the panic happens there.</li><li>The message goes to the error output, not to the normal output. The cleaning up goes back up the same way the calls went down.</li><li>There is no line after the panic that runs. A panic is the end of the program, not a mistake you can skip over.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>panic!(&quot;message&quot;) prints the message to the error output and stops the program.</li><li>After a panic Rust unwinds: it cleans up as it walks back up, then ends with the exit status 101.</li><li>Nothing after a panic runs, and the program ends with status 101.</li><li>An index past the end of a Vec panics. Look at len() before you index.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Result: a value, or the reason it failed</h2>
+<p>Some failures are expected: a user types text that is not a number. For those the program does not panic. It gets a Result and decides what to do.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::num::{IntErrorKind, ParseIntError};
+
+fn describe(s: &amp;str) -&gt; &amp;str {
+    let result: Result&lt;i32, ParseIntError&gt; = s.parse();
+    match result {
+        Ok(_) =&gt; &quot;ok&quot;,
+        Err(e) =&gt; match e.kind() {
+            IntErrorKind::Empty =&gt; &quot;empty&quot;,
+            IntErrorKind::InvalidDigit =&gt; &quot;bad digit&quot;,
+            _ =&gt; &quot;other&quot;,
+        },
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, describe(&quot;42&quot;));
+    println!(&quot;{}&quot;, describe(&quot;&quot;));
+    println!(&quot;{}&quot;, describe(&quot;4x&quot;));
+    println!(&quot;{}&quot;, describe(&quot;99999999999&quot;));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">ok
+empty
+bad digit
+other
+</pre>
+<ul class="read"><li>parse gives back a Result. It is an enum with two variants: Ok(value) when it worked and Err(error) when it did not. You open it with match, like the enums of ch6.</li><li>In the Err arm, e is a ParseIntError. Its method e.kind() says why the text failed: IntErrorKind::Empty for no text, InvalidDigit for a wrong character. The _ arm catches every other reason.</li><li>Nothing crashes. Every outcome has an arm, so the program decides what to do. That is the way to treat a failure that can happen in normal use.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>describe(&quot;42&quot;)           parse -&gt; Ok(42)                    -&gt; &quot;ok&quot;
+describe(&quot;&quot;)             parse -&gt; Err, kind Empty           -&gt; &quot;empty&quot;
+describe(&quot;4x&quot;)           parse -&gt; Err, kind InvalidDigit    -&gt; &quot;bad digit&quot;
+describe(&quot;99999999999&quot;)  parse -&gt; Err, kind PosOverflow     -&gt; &quot;other&quot;   (the _ arm)
+</code></pre>
+<ul class="read"><li>Read it as four runs of the same function. Each line shows what parse gives back and which arm of the match takes it.</li><li>The last text is all digits, but it is too big for an i32. That is a different reason, so it falls into the _ arm.</li><li>Panic is for a bug: something that should never happen. Result is for a failure that can happen in normal use, like text that is not a number.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>parse gives back a Result: Ok(value) or Err(error).</li><li>Open a Result with match. Every arm must give the same type.</li><li>e.kind() on a ParseIntError says why: IntErrorKind::Empty, InvalidDigit, and _ for the rest.</li><li>Panic for a bug. Use Result for a failure that can happen in normal use.</li><li>E0308 = two arms of a match give different types.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · unwrap and expect: a shortcut that may panic</h2>
+<p>A Result can be opened with match, or with a shortcut. unwrap gives back the value of an Ok, and it panics on an Err.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::num::ParseIntError;
+
+fn main() {
+    let good: Result&lt;i32, ParseIntError&gt; = &quot;5&quot;.parse();
+    println!(&quot;{}&quot;, good.unwrap());
+    let bad: Result&lt;i32, ParseIntError&gt; = &quot;five&quot;.parse();
+    println!(&quot;{}&quot;, bad.expect(&quot;the age must be a number&quot;));
+    println!(&quot;done&quot;);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">5
+</pre>
+<ul class="read"><li>unwrap gives back the value of an Ok. On an Err it panics, and the message is the text that Rust writes itself.</li><li>expect does the same, but the panic message starts with the text you put in the brackets. It is the same stop with a label.</li><li>Both are shortcuts for a match that panics in the Err arm. Neither one handles the error, so the program still stops.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>main() reads &quot;five&quot; with parse -&gt; Err(ParseIntError)
+  bad.expect(&quot;the age must be a number&quot;)
+  error output:  the age must be a number: ParseIntError { kind: InvalidDigit }
+  exit status:   101       the line println!(&quot;done&quot;) never runs
+</code></pre>
+<ul class="read"><li>Read it as a time line from top to bottom. The parse gives an Err, and expect turns it into a panic.</li><li>The message is your text, then a colon, then the error. It goes to the error output, and the exit status is 101.</li><li>The line after the panic never runs. The shortcut did not handle the error; it stopped the program.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>unwrap() gives back the value of an Ok or a Some, and panics on an Err or a None.</li><li>expect(&quot;text&quot;) does the same, and its panic message starts with your text.</li><li>Both stop the program. They do not handle the error: they are a shortcut for a match that panics.</li><li>Use match when the program must handle a bad value. unwrap and expect are for quick tests and examples.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · The ? operator: pass the error up</h2>
+<p>A function that can fail can pass the Err back to its caller. The ? operator does that in one character, instead of a match with a return.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::num::ParseIntError;
+
+fn add_strs(a: &amp;str, b: &amp;str) -&gt; Result&lt;i32, ParseIntError&gt; {
+    let x: i32 = a.parse()?;
+    let y: i32 = b.parse()?;
+    Ok(x + y)
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, add_strs(&quot;2&quot;, &quot;5&quot;));
+    println!(&quot;{:?}&quot;, add_strs(&quot;2&quot;, &quot;five&quot;));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Ok(7)
+Err(ParseIntError { kind: InvalidDigit })
+</pre>
+<ul class="read"><li>The ? after a Result works like this: an Ok gives back the value inside, and an Err returns from the function at once. The lines after it do not run.</li><li>A function that uses ? must return a Result (or an Option), because the Err goes back to the caller as the return value.</li><li>main returns Result: fn main() -&gt; Result&lt;(), ParseIntError&gt; lets main use ? too. If main returns an Err, Rust writes it to the error output and the program ends with an error.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>add_strs(&quot;2&quot;, &quot;five&quot;)
+  a = &quot;2&quot;:     a.parse()? gives 2               (Ok, keep going)
+  b = &quot;five&quot;:  b.parse()? sees an Err           (return it now)
+  Ok(x + y)    never runs
+  result:      Err(ParseIntError { kind: InvalidDigit })
+</code></pre>
+<ul class="read"><li>Read it as a time line from top to bottom. Each ? either takes the number out or stops the function.</li><li>The second text fails, so the ? on it sends the Err out. The function does not reach Ok(x + y).</li><li>The caller gets the same Err that parse gave. The ? did not change it.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>expr? on a Result: an Ok gives back the value inside; an Err returns from the function at once.</li><li>? works only in a function that returns a Result or an Option.</li><li>fn main() -&gt; Result&lt;(), ParseIntError&gt; lets main use ?.</li><li>E0277 = ? is used where the return type does not fit.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Box&lt;dyn Error&gt;: one return type for two kinds of error</h2>
+<p>A function can fail in more than one way: the text is not a number, or the number is not allowed. Its return type must hold both. A fixed phrase does that: Box&lt;dyn Error&gt;.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::error::Error;
+
+fn check_positive(n: i32) -&gt; Result&lt;i32, String&gt; {
+    if n &lt; 0 {
+        return Err(String::from(&quot;negative number&quot;));
+    }
+    Ok(n)
+}
+
+fn add_positive(a: &amp;str, b: &amp;str) -&gt; Result&lt;i32, Box&lt;dyn Error&gt;&gt; {
+    let x: i32 = a.parse()?;
+    let y: i32 = b.parse()?;
+    let total = check_positive(x + y)?;
+    Ok(total)
+}
+
+fn main() {
+    match add_positive(&quot;2&quot;, &quot;3&quot;) {
+        Ok(n) =&gt; println!(&quot;sum: {}&quot;, n),
+        Err(e) =&gt; println!(&quot;error: {}&quot;, e),
+    }
+    match add_positive(&quot;x&quot;, &quot;3&quot;) {
+        Ok(n) =&gt; println!(&quot;sum: {}&quot;, n),
+        Err(e) =&gt; println!(&quot;error: {}&quot;, e),
+    }
+    match add_positive(&quot;-4&quot;, &quot;1&quot;) {
+        Ok(n) =&gt; println!(&quot;sum: {}&quot;, n),
+        Err(e) =&gt; println!(&quot;error: {}&quot;, e),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">sum: 5
+error: invalid digit found in string
+error: negative number
+</pre>
+<ul class="read"><li>The return type Result&lt;i32, Box&lt;dyn Error&gt;&gt; can hold any kind of error. The parse gives a ParseIntError, and check_positive gives a String. Both fit in the same return type.</li><li>Each ? hands its error back early, so the rest of add_positive does not run. Rust changes the error into the box on the way out, and you do not write that change.</li><li>In main, match opens the result. {} prints the message of either kind of error the same way.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>add_positive(&quot;2&quot;, &quot;3&quot;)     parse 2 ok, parse 3 ok, check 5 ok        -&gt; sum: 5
+add_positive(&quot;x&quot;, &quot;3&quot;)     parse &quot;x&quot; fails: ParseIntError            -&gt; error: invalid digit found in string
+add_positive(&quot;-4&quot;, &quot;1&quot;)    parse -4 ok, parse 1 ok, check -3 fails:  -&gt; error: negative number
+                           a String error
+</code></pre>
+<ul class="read"><li>Read it as three runs of the same function. Each line lists the steps in order and stops at the first ? that gives an error.</li><li>The second run fails on the first parse, so the other steps never run. The error that comes back is a ParseIntError.</li><li>The third run fails in check_positive, with a String. Both errors come back through the same Box&lt;dyn Error&gt; type.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Box&lt;dyn Error&gt; is a fixed phrase: a return type that holds any kind of error.</li><li>Write use std::error::Error; before you use the name Error.</li><li>Each ? gives its error back early, and the error goes into the box.</li><li>In fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt;, main can use ? as well.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · A constructor that checks its input once</h2>
+<p>A number can have a rule: a guess must be from 1 to 100. Where should that rule be checked: at every use, or once when the value is made?</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>mod game {
+    pub struct Guess {
+        value: i32,
+    }
+
+    impl Guess {
+        pub fn new(value: i32) -&gt; Guess {
+            if !(value &gt;= 1 &amp;&amp; value &lt;= 100) {
+                panic!(&quot;guess must be 1 to 100, got {}&quot;, value);
+            }
+            Guess { value: value }
+        }
+
+        pub fn value(&amp;self) -&gt; i32 {
+            self.value
+        }
+    }
+}
+
+fn main() {
+    let good = game::Guess::new(42);
+    println!(&quot;guess: {}&quot;, good.value());
+    let edge = game::Guess::new(100);
+    println!(&quot;guess: {}&quot;, edge.value());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">guess: 42
+guess: 100
+</pre>
+<ul class="read"><li>The field value has no pub, so only code inside mod game can read it directly. Code outside uses the method value().</li><li>Guess::new checks the number once, when the value is made. A number outside 1 to 100 makes panic! stop the program with a message.</li><li>Every later use can trust the value, so no other function needs the check. This is called validation.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>main calls game::Guess::new(42)
+  new checks 42: inside 1 to 100, so it makes the Guess
+  good.value() reads the field: 42
+
+main calls game::Guess::new(0)
+  new checks 0: outside 1 to 100, so panic!
+  unwinding, then the exit status is 101
+  nothing after this line runs
+</code></pre>
+<ul class="read"><li>Read it as two calls. The first passes the check and gives back a Guess. The second fails the check.</li><li>A method inside the same mod may read the private field. main is outside mod game, so it must call the method.</li><li>A bad value passed into new is a bug in the code that calls it. A panic stops the program at the place where the value was made.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A field without pub can be read only inside its own mod.</li><li>new checks the value once, when the value is made.</li><li>A bad value passed to new is a bug in the caller: panic! stops the program.</li><li>After the check, every later use can trust the value.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Config reader</h2>
+<p>Build a small config reader in four steps, about 20 minutes. Step 1 checks a port number, step 2 checks a name, step 3 reads a whole config from two pieces of text, and step 4 makes the reader refuse port 0. Each step has its own test box. todo!() marks a place where you write code: replace it. Do them in order: every starter already holds the steps before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch09.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

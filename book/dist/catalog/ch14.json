@@ -1,0 +1,344 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch14",
+  "number": 14,
+  "title": "More about Cargo",
+  "slug": "more-about-cargo",
+  "program_count": 69,
+  "parts": [
+   {
+    "id": "rust:ch14:p1",
+    "number": 1,
+    "title": "Dev and release: two ways to build the same program",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch14:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch14:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch14:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch14:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch14:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "cargo build and cargo run use the dev profile: it builds fast and runs slow, and a number that goes past its type stops the program with a panic. cargo build --release uses the release profile: it builds slowly and runs fast, and the number wraps around with no warning. The opt-level setting, 0 to 3, under [profile.dev] or [profile.release] in Cargo.toml says how hard the compiler tries to make the program fast. So [[pick a type that fits your numbers]] instead of counting on either behaviour."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch14:p2",
+    "number": 2,
+    "title": "Doc comments: documentation that is also a test",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch14:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch14:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch14:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch14:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch14:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A doc comment with /// describes the item right below it and is written in Markdown; //! describes the item around it, for example the whole crate at the top of lib.rs; an ordinary // is only a note for the reader of the source. A code block under # Examples is a test: cargo test compiles and runs it, so a wrong example fails and cannot drift away from the code unnoticed. cargo doc builds the HTML pages from these comments."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch14:p3",
+    "number": 3,
+    "title": "A tidy public path with pub use, and what publishing needs",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch14:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch14:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch14:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch14:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch14:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "pub use re-exports a name: it makes the item available at a new, shorter public path while the item stays where it was written, so users do not need to know the inner modules, and the documentation front page lists the short names. To publish, Cargo.toml needs a unique name, a version, a description and a license, then cargo publish uploads the version. A published version is permanent: it cannot be changed or deleted. To fix things you publish a new version, and cargo yank only hides a bad version from new projects."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch14:p4",
+    "number": 4,
+    "title": "Workspaces: several packages, one project",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch14:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch14:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p4:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch14:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch14:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch14:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch14:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch14:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A workspace is a set of packages built together from one top folder whose Cargo.toml has a [workspace] section with a members list. The packages share one Cargo.lock and one target folder, so packages that ask for versions that fit together share one copy of each outside crate. A package uses another one by listing it under [dependencies] with a path, and it can only use what the library marks pub. cargo install builds a crate that has a program in it and puts the program in the cargo bin folder; a program named cargo-xyz can be run as cargo xyz, which is how cargo is extended."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch14:exam",
+    "number": 5,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch14:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch14:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

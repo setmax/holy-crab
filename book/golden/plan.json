@@ -1,0 +1,2501 @@
+{
+ "spec": "TECH-SPEC 9.5.2, 11.1, 11.2, 11.3, 11.4, 11.5 (D27/D28/D32). Hand-written from the spec tables and text on 2026-11-29, before book/engine/rules.js existed. Each case names its spec section. A test must never change an expected value without the spec changing.",
+ "groups": [
+  {
+   "id": "facts-01",
+   "from": "11.1",
+   "facts": {
+    "P1": false,
+    "P2": false,
+    "P3": false,
+    "R1": false,
+    "R2": false,
+    "R3": false,
+    "R4": false
+   },
+   "expect": {
+    "programming": "none",
+    "rust": "none",
+    "group": 1
+   }
+  },
+  {
+   "id": "facts-02",
+   "from": "11.1",
+   "facts": {
+    "P1": true,
+    "P2": false,
+    "P3": false,
+    "R1": false,
+    "R2": false,
+    "R3": false,
+    "R4": false
+   },
+   "expect": {
+    "programming": "beginner",
+    "rust": "none",
+    "group": 1
+   }
+  },
+  {
+   "id": "facts-03",
+   "from": "11.1",
+   "facts": {
+    "P1": true,
+    "P2": true,
+    "P3": false,
+    "R1": false,
+    "R2": false,
+    "R3": false,
+    "R4": false
+   },
+   "expect": {
+    "programming": "some",
+    "rust": "none",
+    "group": 2
+   }
+  },
+  {
+   "id": "facts-04",
+   "from": "11.1",
+   "facts": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "R1": true,
+    "R2": false,
+    "R3": false,
+    "R4": false
+   },
+   "expect": {
+    "programming": "working",
+    "rust": "beginner",
+    "group": 2
+   }
+  },
+  {
+   "id": "facts-05",
+   "from": "11.1",
+   "facts": {
+    "P1": true,
+    "P2": false,
+    "P3": false,
+    "R1": true,
+    "R2": true,
+    "R3": false,
+    "R4": false
+   },
+   "expect": {
+    "programming": "beginner",
+    "rust": "some",
+    "group": 3
+   }
+  },
+  {
+   "id": "facts-06",
+   "from": "11.1",
+   "facts": {
+    "P1": false,
+    "P2": false,
+    "P3": false,
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": true
+   },
+   "expect": {
+    "programming": "none",
+    "rust": "advanced",
+    "group": 4
+   }
+  },
+  {
+   "id": "facts-07",
+   "from": "11.1",
+   "facts": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": true
+   },
+   "expect": {
+    "programming": "working",
+    "rust": "advanced",
+    "group": 4
+   }
+  },
+  {
+   "id": "facts-08",
+   "from": "11.1",
+   "facts": {
+    "P1": false,
+    "P2": true,
+    "P3": true,
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": false
+   },
+   "expect": {
+    "programming": "none",
+    "rust": "working",
+    "group": 3
+   }
+  }
+ ],
+ "placement": [
+  {
+   "id": "placement-01",
+   "from": "11.2",
+   "factsGroup": 2,
+   "programming": "some",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "C": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "D": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "E": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ]
+   },
+   "expect": {
+    "overall": 1,
+    "completeGroups": 5,
+    "group": 3,
+    "move": "up"
+   }
+  },
+  {
+   "id": "placement-02",
+   "from": "11.2 (MIN_COMPLETE_GROUPS)",
+   "factsGroup": 3,
+   "programming": "some",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "C": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "D": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.6,
+    "completeGroups": 5,
+    "group": 3,
+    "move": null
+   }
+  },
+  {
+   "id": "placement-03",
+   "from": "11.2 (GROUP_UP exactly 80%)",
+   "factsGroup": 1,
+   "programming": "beginner",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "C": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "D": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.8,
+    "completeGroups": 5,
+    "group": 3,
+    "move": "up"
+   }
+  },
+  {
+   "id": "placement-04",
+   "from": "11.2 (GROUP_DOWN well below 30%)",
+   "factsGroup": 4,
+   "programming": "working",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "C": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "D": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.2,
+    "completeGroups": 5,
+    "group": 3,
+    "move": "down"
+   }
+  },
+  {
+   "id": "placement-04a",
+   "from": "11.2 (GROUP_DOWN exactly 30%)",
+   "factsGroup": 4,
+   "programming": "working",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     "w",
+     "w"
+    ],
+    "C": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "D": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.3,
+    "completeGroups": 5,
+    "group": 3,
+    "move": "down"
+   }
+  },
+  {
+   "id": "placement-04b",
+   "from": "11.2 (above GROUP_DOWN)",
+   "factsGroup": 4,
+   "programming": "working",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     "r",
+     "w"
+    ],
+    "C": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "D": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.35,
+    "completeGroups": 5,
+    "group": 4,
+    "move": null
+   }
+  },
+  {
+   "id": "placement-04c",
+   "from": "11.2 (GROUP_DOWN exactly 30%, 3 to 2)",
+   "factsGroup": 3,
+   "programming": "some",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     "w",
+     "w"
+    ],
+    "C": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "D": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.3,
+    "completeGroups": 5,
+    "group": 2,
+    "move": "down"
+   }
+  },
+  {
+   "id": "placement-04d",
+   "from": "11.2 (GROUP_DOWN with 3 complete groups: 3 of 12)",
+   "factsGroup": 4,
+   "programming": "working",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "w"
+    ],
+    "B": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "C": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "D": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "E": [
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "expect": {
+    "overall": 0.25,
+    "completeGroups": 3,
+    "group": 3,
+    "move": "down"
+   }
+  },
+  {
+   "id": "placement-05",
+   "from": "11.2 (3 to 2 keeps the programming level)",
+   "factsGroup": 3,
+   "programming": "beginner",
+   "picks": {
+    "A": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "B": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "C": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "D": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.2,
+    "completeGroups": 5,
+    "group": 1,
+    "move": "down"
+   }
+  },
+  {
+   "id": "placement-06",
+   "from": "11.2 (idk counts as wrong)",
+   "factsGroup": 2,
+   "programming": "some",
+   "picks": {
+    "A": [
+     "i",
+     "i",
+     "i",
+     "i"
+    ],
+    "B": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "C": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "D": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "E": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ]
+   },
+   "expect": {
+    "overall": 0.8,
+    "completeGroups": 5,
+    "group": 3,
+    "move": "up"
+   }
+  },
+  {
+   "id": "placement-07",
+   "from": "11.2 (partial groups are stored but ignored)",
+   "factsGroup": 2,
+   "programming": "some",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     null,
+     null
+    ],
+    "C": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "D": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "E": [
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "expect": {
+    "overall": 1,
+    "completeGroups": 1,
+    "group": 2,
+    "move": null
+   }
+  },
+  {
+   "id": "placement-08",
+   "from": "11.2 (E_MIN 3 of 4 for 3 to 4)",
+   "factsGroup": 3,
+   "programming": "working",
+   "picks": {
+    "A": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "B": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "C": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "D": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "E": [
+     "r",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0.85,
+    "completeGroups": 5,
+    "group": 3,
+    "move": null
+   }
+  },
+  {
+   "id": "placement-09",
+   "from": "11.2 (groups 1 and 2 never move down)",
+   "factsGroup": 2,
+   "programming": "some",
+   "picks": {
+    "A": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "B": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "C": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "D": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ],
+    "E": [
+     "w",
+     "w",
+     "w",
+     "w"
+    ]
+   },
+   "expect": {
+    "overall": 0,
+    "completeGroups": 5,
+    "group": 2,
+    "move": null
+   }
+  }
+ ],
+ "planDefaults": [
+  {
+   "id": "plan-g1",
+   "from": "11.3",
+   "group": 1,
+   "parts": [
+    {
+     "id": "c",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "b",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "r",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "s",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "d",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "p",
+     "role": "core",
+     "kind": "project"
+    },
+    {
+     "id": "e",
+     "role": "core",
+     "kind": "exam"
+    }
+   ],
+   "expect": {
+    "c": "include",
+    "b": "skip",
+    "r": "include",
+    "s": "include",
+    "d": "skip",
+    "p": "include",
+    "e": "include"
+   }
+  },
+  {
+   "id": "plan-g2",
+   "from": "11.3",
+   "group": 2,
+   "parts": [
+    {
+     "id": "c",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "b",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "r",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "s",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "d",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "p",
+     "role": "core",
+     "kind": "project"
+    },
+    {
+     "id": "e",
+     "role": "core",
+     "kind": "exam"
+    }
+   ],
+   "expect": {
+    "c": "include",
+    "b": "include",
+    "r": "skim",
+    "s": "skim",
+    "d": "skip",
+    "p": "include",
+    "e": "include"
+   }
+  },
+  {
+   "id": "plan-g3",
+   "from": "11.3",
+   "group": 3,
+   "parts": [
+    {
+     "id": "c",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "b",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "r",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "s",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "d",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "p",
+     "role": "core",
+     "kind": "project"
+    },
+    {
+     "id": "e",
+     "role": "core",
+     "kind": "exam"
+    }
+   ],
+   "expect": {
+    "c": "include",
+    "b": "skip",
+    "r": "skip",
+    "s": "skim",
+    "d": "include",
+    "p": "include",
+    "e": "include"
+   }
+  },
+  {
+   "id": "plan-g4",
+   "from": "11.3",
+   "group": 4,
+   "parts": [
+    {
+     "id": "c",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "b",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "r",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "s",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "d",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "p",
+     "role": "core",
+     "kind": "project"
+    },
+    {
+     "id": "e",
+     "role": "core",
+     "kind": "exam"
+    }
+   ],
+   "expect": {
+    "c": "skim",
+    "b": "skip",
+    "r": "skip",
+    "s": "skip",
+    "d": "include",
+    "p": "include",
+    "e": "include"
+   }
+  },
+  {
+   "id": "plan-live",
+   "from": "11.3 + P4 decision: a live step is never skimmed or hidden (it is an editor)",
+   "group": 4,
+   "parts": [
+    {
+     "id": "l1",
+     "role": "core",
+     "kind": "live"
+    },
+    {
+     "id": "l2",
+     "role": "deep-dive",
+     "kind": "live"
+    },
+    {
+     "id": "e",
+     "role": "core",
+     "kind": "exam"
+    }
+   ],
+   "expect": {
+    "l1": "include",
+    "l2": "include",
+    "e": "include"
+   }
+  }
+ ],
+ "tiers": [
+  {
+   "id": "tier-01",
+   "from": "11.4",
+   "group": 1,
+   "kind": "exercise",
+   "tiers": [
+    "basic"
+   ],
+   "expect": "basic"
+  },
+  {
+   "id": "tier-02",
+   "from": "11.4",
+   "group": 1,
+   "kind": "exercise",
+   "tiers": [
+    "stretch"
+   ],
+   "expect": "stretch"
+  },
+  {
+   "id": "tier-03",
+   "from": "11.4",
+   "group": 2,
+   "kind": "review",
+   "tiers": [
+    "stretch"
+   ],
+   "expect": "stretch"
+  },
+  {
+   "id": "tier-04",
+   "from": "11.4",
+   "group": 2,
+   "kind": "exercise",
+   "tiers": [
+    "basic",
+    "standard"
+   ],
+   "expect": "basic"
+  },
+  {
+   "id": "tier-05",
+   "from": "11.4",
+   "group": 3,
+   "kind": "exercise",
+   "tiers": [
+    "basic"
+   ],
+   "expect": "basic"
+  },
+  {
+   "id": "tier-06",
+   "from": "11.4",
+   "group": 3,
+   "kind": "review",
+   "tiers": [
+    "standard",
+    "stretch"
+   ],
+   "expect": "standard"
+  },
+  {
+   "id": "tier-07",
+   "from": "11.4",
+   "group": 4,
+   "kind": "exercise",
+   "tiers": [
+    "standard"
+   ],
+   "expect": "standard"
+  },
+  {
+   "id": "tier-08",
+   "from": "11.4",
+   "group": 4,
+   "kind": "review",
+   "tiers": [
+    "basic"
+   ],
+   "expect": "basic"
+  },
+  {
+   "id": "tier-09",
+   "from": "11.4 (nearest, tie goes to the lower tier)",
+   "group": 2,
+   "kind": "review",
+   "tiers": [
+    "basic",
+    "stretch"
+   ],
+   "expect": "basic"
+  },
+  {
+   "id": "tier-10",
+   "from": "11.4",
+   "group": 4,
+   "kind": "exercise",
+   "tiers": [
+    "basic",
+    "standard"
+   ],
+   "expect": "standard"
+  }
+ ],
+ "plannerList": [
+  {
+   "id": "list-01",
+   "from": "11.5 (60 min: reviews get 2/3, one new part fits N+SLACK)",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 25
+    },
+    {
+     "id": "n2",
+     "kind": "part",
+     "minutes": 30
+    }
+   ],
+   "runs": [],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r1",
+     "n1"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": true,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-02",
+   "from": "11.5 (29 min: a small day under 30 has no new share)",
+   "today": "2026-11-10",
+   "minutes": 29,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 20
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-09",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r1"
+    ],
+    "R": 29,
+    "N": 0,
+    "forward": false,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-03",
+   "from": "11.5.1 (a late pile: stages 0 and 1 first)",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r2",
+     "stage": 2,
+     "due": "2026-10-28",
+     "minutes": 15
+    },
+    {
+     "id": "r0",
+     "stage": 0,
+     "due": "2026-11-01",
+     "minutes": 4
+    },
+    {
+     "id": "r1",
+     "stage": 1,
+     "due": "2026-11-01",
+     "minutes": 7
+    },
+    {
+     "id": "r3",
+     "stage": 3,
+     "due": "2026-10-30",
+     "minutes": 7
+    }
+   ],
+   "newItems": [],
+   "runs": [
+    {
+     "day": "2026-11-09",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r1",
+     "r0",
+     "r2",
+     "r3"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": false,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-04",
+   "from": "11.5 (exam day: the exam first, reviews only stages 0 and 1)",
+   "today": "2026-11-10",
+   "minutes": 120,
+   "reviews": [
+    {
+     "id": "r0",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    },
+    {
+     "id": "r2",
+     "stage": 2,
+     "due": "2026-11-10",
+     "minutes": 15
+    },
+    {
+     "id": "r4",
+     "stage": 4,
+     "due": "2026-11-10",
+     "minutes": 10
+    }
+   ],
+   "newItems": [
+    {
+     "id": "exam",
+     "kind": "exam",
+     "minutes": 45
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-09",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [],
+   "expect": {
+    "ids": [
+     "exam",
+     "r0"
+    ],
+    "R": 80,
+    "N": 40,
+    "forward": false,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-05",
+   "from": "11.5 step 6 (forward day on a small day: the new item first, whole)",
+   "today": "2026-11-10",
+   "minutes": 20,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 20
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-08",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [],
+   "expect": {
+    "ids": [
+     "n1",
+     "r1"
+    ],
+    "R": 20,
+    "N": 0,
+    "forward": true,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-06",
+   "from": "11.5 step 3 (the brake halves the new share with 10 reviews under 80%)",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 15
+    },
+    {
+     "id": "n2",
+     "kind": "part",
+     "minutes": 15
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-09",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [
+    {
+     "day": "2026-11-05",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-05",
+     "passed": 0
+    },
+    {
+     "day": "2026-11-06",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-06",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-07",
+     "passed": 0
+    },
+    {
+     "day": "2026-11-07",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-08",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-08",
+     "passed": 0
+    },
+    {
+     "day": "2026-11-09",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-09",
+     "passed": 0
+    }
+   ],
+   "expect": {
+    "ids": [
+     "r1",
+     "n1"
+    ],
+    "R": 50,
+    "N": 10,
+    "forward": false,
+    "brake": true
+   }
+  },
+  {
+   "id": "list-07",
+   "from": "11.5 (9 reviews in the window is not enough for the brake)",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 15
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-09",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [
+    {
+     "day": "2026-11-05",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-05",
+     "passed": 0
+    },
+    {
+     "day": "2026-11-06",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-06",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-07",
+     "passed": 0
+    },
+    {
+     "day": "2026-11-07",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-08",
+     "passed": 1
+    },
+    {
+     "day": "2026-11-08",
+     "passed": 0
+    },
+    {
+     "day": "2026-11-09",
+     "passed": 1
+    }
+   ],
+   "expect": {
+    "ids": [
+     "r1",
+     "n1"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": false,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-08",
+   "from": "11.5 step 7 (nothing due: new work fills the day)",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 45
+    },
+    {
+     "id": "n2",
+     "kind": "part",
+     "minutes": 20
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-09",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [],
+   "expect": {
+    "ids": [
+     "n1"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": false,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-09",
+   "from": "11.5 step 5d (a part bigger than the new share, not a forward day: no new work)",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 35
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-09",
+     "kind": "part",
+     "completed": 1
+    }
+   ],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r1"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": false,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-10",
+   "from": "11.5 step 7 (nothing to learn: reviews only)",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 1,
+     "due": "2026-11-10",
+     "minutes": 7
+    }
+   ],
+   "newItems": [],
+   "runs": [],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r1"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": true,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-11",
+   "from": "11.5 step 5c: spare normal-day minutes go back to reviews when no new item fits",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    },
+    {
+     "id": "r2",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 10
+    },
+    {
+     "id": "r3",
+     "stage": 1,
+     "due": "2026-11-10",
+     "minutes": 20
+    },
+    {
+     "id": "r4",
+     "stage": 1,
+     "due": "2026-11-10",
+     "minutes": 10
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 45
+    }
+   ],
+   "runs": [
+    {
+     "day": "2026-11-10",
+     "kind": "part",
+     "completed": true
+    }
+   ],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r3",
+     "r4",
+     "r1",
+     "r2"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": false,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-12",
+   "from": "5a: the first review is added even when it is longer than the review limit",
+   "today": "2026-11-10",
+   "minutes": 30,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 25
+    }
+   ],
+   "newItems": [],
+   "runs": [],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r1"
+    ],
+    "R": 20,
+    "N": 10,
+    "forward": true,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-13",
+   "from": "step 5: a second-in-line exam does not drop the part already added",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 0,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 10
+    },
+    {
+     "id": "n2",
+     "kind": "exam",
+     "minutes": 15
+    }
+   ],
+   "runs": [],
+   "events": [],
+   "expect": {
+    "ids": [
+     "r1",
+     "n1"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": true,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-14",
+   "from": "M is 0: an empty list, even on a forward day",
+   "today": "2026-11-10",
+   "minutes": 0,
+   "reviews": [],
+   "newItems": [
+    {
+     "id": "n1",
+     "kind": "part",
+     "minutes": 20
+    }
+   ],
+   "runs": [],
+   "events": [],
+   "expect": {
+    "ids": [],
+    "R": 0,
+    "N": 0,
+    "forward": true,
+    "brake": false
+   }
+  },
+  {
+   "id": "list-15",
+   "from": "exam day with no room: only stage 0-1 reviews may join, never stage 2-4",
+   "today": "2026-11-10",
+   "minutes": 60,
+   "reviews": [
+    {
+     "id": "r1",
+     "stage": 2,
+     "due": "2026-11-10",
+     "minutes": 4
+    },
+    {
+     "id": "r2",
+     "stage": 3,
+     "due": "2026-11-10",
+     "minutes": 4
+    }
+   ],
+   "newItems": [
+    {
+     "id": "e1",
+     "kind": "exam",
+     "minutes": 60
+    }
+   ],
+   "runs": [],
+   "events": [],
+   "expect": {
+    "ids": [
+     "e1"
+    ],
+    "R": 40,
+    "N": 20,
+    "forward": true,
+    "brake": false
+   }
+  }
+ ],
+ "factQuestions": [
+  {
+   "id": "P1",
+   "subject": "programming",
+   "text": "Have you written a program of more than 100 lines, in any language?"
+  },
+  {
+   "id": "P2",
+   "subject": "programming",
+   "text": "Have you used more than one programming language?"
+  },
+  {
+   "id": "P3",
+   "subject": "programming",
+   "text": "Have you finished a project that someone else used, or that you kept working on?"
+  },
+  {
+   "id": "R1",
+   "subject": "rust",
+   "text": "Have you read part of a Rust book or tutorial?"
+  },
+  {
+   "id": "R2",
+   "subject": "rust",
+   "text": "Have you written a Rust program that compiled?"
+  },
+  {
+   "id": "R3",
+   "subject": "rust",
+   "text": "Have you finished a Rust project of more than 200 lines?"
+  },
+  {
+   "id": "R4",
+   "subject": "rust",
+   "text": "Do you use Rust now, at work or in a project you keep working on?"
+  }
+ ],
+ "placementPlan": [
+  {
+   "id": "plan-p1",
+   "from": "11.2 (4 of 4 skims core parts of a chapter with 2+ scored questions; a spare question does not count)",
+   "group": 2,
+   "parts": [
+    {
+     "id": "aCore",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "aDeep",
+     "chapter": "chA",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "aRef",
+     "chapter": "chA",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "aBridge",
+     "chapter": "chA",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "aSkim",
+     "chapter": "chA",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "aExam",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "exam"
+    },
+    {
+     "id": "aLive",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "live"
+    },
+    {
+     "id": "bCore",
+     "chapter": "chB",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "bDeep",
+     "chapter": "chB",
+     "role": "deep-dive",
+     "kind": "part"
+    }
+   ],
+   "placement": {
+    "items": [
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chB",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 1
+     }
+    ],
+    "scores": {
+     "A": {
+      "right": 4,
+      "complete": true
+     }
+    }
+   },
+   "overrides": {},
+   "expect": {
+    "parts": {
+     "aCore": "skim",
+     "aDeep": "skip",
+     "aRef": "skim",
+     "aBridge": "include",
+     "aSkim": "skim",
+     "aExam": "include",
+     "aLive": "include",
+     "bCore": "include",
+     "bDeep": "skip"
+    },
+    "chapters": {
+     "chA": {
+      "tier_shift": 0,
+      "effects": [
+       "skim"
+      ]
+     },
+     "chB": {
+      "tier_shift": 0,
+      "effects": []
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-p2",
+   "from": "11.2 (1 of 4: card tier drops one step, deep-dives skip; a chapter with 1 scored question still gets it)",
+   "group": 2,
+   "parts": [
+    {
+     "id": "aCore",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "aDeep",
+     "chapter": "chA",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "aRef",
+     "chapter": "chA",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "aBridge",
+     "chapter": "chA",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "aSkim",
+     "chapter": "chA",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "aExam",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "exam"
+    },
+    {
+     "id": "aLive",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "live"
+    },
+    {
+     "id": "bCore",
+     "chapter": "chB",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "bDeep",
+     "chapter": "chB",
+     "role": "deep-dive",
+     "kind": "part"
+    }
+   ],
+   "placement": {
+    "items": [
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chB",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 1
+     }
+    ],
+    "scores": {
+     "A": {
+      "right": 1,
+      "complete": true
+     }
+    }
+   },
+   "overrides": {},
+   "expect": {
+    "parts": {
+     "aCore": "include",
+     "aDeep": "skip",
+     "aRef": "skim",
+     "aBridge": "include",
+     "aSkim": "skim",
+     "aExam": "include",
+     "aLive": "include",
+     "bCore": "include",
+     "bDeep": "skip"
+    },
+    "chapters": {
+     "chA": {
+      "tier_shift": -1,
+      "effects": [
+       "low"
+      ]
+     },
+     "chB": {
+      "tier_shift": -1,
+      "effects": [
+       "low"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-p3",
+   "from": "11.2 (low score on group 3: deep-dive becomes skip; refreshers are never added back)",
+   "group": 3,
+   "parts": [
+    {
+     "id": "aCore",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "aDeep",
+     "chapter": "chA",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "aRef",
+     "chapter": "chA",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "aBridge",
+     "chapter": "chA",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "aSkim",
+     "chapter": "chA",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "aExam",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "exam"
+    },
+    {
+     "id": "aLive",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "live"
+    },
+    {
+     "id": "bCore",
+     "chapter": "chB",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "bDeep",
+     "chapter": "chB",
+     "role": "deep-dive",
+     "kind": "part"
+    }
+   ],
+   "placement": {
+    "items": [
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chB",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 1
+     }
+    ],
+    "scores": {
+     "A": {
+      "right": 1,
+      "complete": true
+     }
+    }
+   },
+   "overrides": {},
+   "expect": {
+    "parts": {
+     "aCore": "include",
+     "aDeep": "skip",
+     "aRef": "skip",
+     "aBridge": "skip",
+     "aSkim": "skim",
+     "aExam": "include",
+     "aLive": "include",
+     "bCore": "include",
+     "bDeep": "skip"
+    },
+    "chapters": {
+     "chA": {
+      "tier_shift": -1,
+      "effects": [
+       "low"
+      ]
+     },
+     "chB": {
+      "tier_shift": -1,
+      "effects": [
+       "low"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-p4",
+   "from": "11.3 (overrides applied last: a reopened part stays include after a 4-of-4 skim)",
+   "group": 1,
+   "parts": [
+    {
+     "id": "aCore",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "aDeep",
+     "chapter": "chA",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "aRef",
+     "chapter": "chA",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "aBridge",
+     "chapter": "chA",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "aSkim",
+     "chapter": "chA",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "aExam",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "exam"
+    },
+    {
+     "id": "aLive",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "live"
+    },
+    {
+     "id": "bCore",
+     "chapter": "chB",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "bDeep",
+     "chapter": "chB",
+     "role": "deep-dive",
+     "kind": "part"
+    }
+   ],
+   "placement": {
+    "items": [
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chB",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 1
+     }
+    ],
+    "scores": {
+     "A": {
+      "right": 4,
+      "complete": true
+     }
+    }
+   },
+   "overrides": {
+    "aCore": "include"
+   },
+   "expect": {
+    "parts": {
+     "aCore": "include",
+     "aDeep": "skip",
+     "aRef": "include",
+     "aBridge": "skip",
+     "aSkim": "include",
+     "aExam": "include",
+     "aLive": "include",
+     "bCore": "include",
+     "bDeep": "skip"
+    },
+    "chapters": {
+     "chA": {
+      "tier_shift": 0,
+      "effects": [
+       "skim"
+      ]
+     },
+     "chB": {
+      "tier_shift": 0,
+      "effects": []
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-p5",
+   "from": "11.2 (a partly answered group is stored but ignored)",
+   "group": 2,
+   "parts": [
+    {
+     "id": "aCore",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "aDeep",
+     "chapter": "chA",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "aRef",
+     "chapter": "chA",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "aBridge",
+     "chapter": "chA",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "aSkim",
+     "chapter": "chA",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "aExam",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "exam"
+    },
+    {
+     "id": "aLive",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "live"
+    },
+    {
+     "id": "bCore",
+     "chapter": "chB",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "bDeep",
+     "chapter": "chB",
+     "role": "deep-dive",
+     "kind": "part"
+    }
+   ],
+   "placement": {
+    "items": [
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chB",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 1
+     }
+    ],
+    "scores": {
+     "A": {
+      "right": 3,
+      "complete": false
+     }
+    }
+   },
+   "overrides": {},
+   "expect": {
+    "parts": {
+     "aCore": "include",
+     "aDeep": "skip",
+     "aRef": "skim",
+     "aBridge": "include",
+     "aSkim": "skim",
+     "aExam": "include",
+     "aLive": "include",
+     "bCore": "include",
+     "bDeep": "skip"
+    },
+    "chapters": {
+     "chA": {
+      "tier_shift": 0,
+      "effects": []
+     },
+     "chB": {
+      "tier_shift": 0,
+      "effects": []
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-p6",
+   "from": "11.2 (group 4: a 4-of-4 group never skims; core is skim by the group table, deep-dives stay include)",
+   "group": 4,
+   "parts": [
+    {
+     "id": "aCore",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "aDeep",
+     "chapter": "chA",
+     "role": "deep-dive",
+     "kind": "part"
+    },
+    {
+     "id": "aRef",
+     "chapter": "chA",
+     "role": "refresher",
+     "kind": "part"
+    },
+    {
+     "id": "aBridge",
+     "chapter": "chA",
+     "role": "bridge",
+     "kind": "part"
+    },
+    {
+     "id": "aSkim",
+     "chapter": "chA",
+     "role": "skimmable",
+     "kind": "part"
+    },
+    {
+     "id": "aExam",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "exam"
+    },
+    {
+     "id": "aLive",
+     "chapter": "chA",
+     "role": "core",
+     "kind": "live"
+    },
+    {
+     "id": "bCore",
+     "chapter": "chB",
+     "role": "core",
+     "kind": "part"
+    },
+    {
+     "id": "bDeep",
+     "chapter": "chB",
+     "role": "deep-dive",
+     "kind": "part"
+    }
+   ],
+   "placement": {
+    "items": [
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chB",
+      "pgroup": "A",
+      "spare": 0
+     },
+     {
+      "chapter": "chA",
+      "pgroup": "A",
+      "spare": 1
+     }
+    ],
+    "scores": {
+     "E": {
+      "right": 4,
+      "complete": true
+     }
+    }
+   },
+   "overrides": {},
+   "expect": {
+    "parts": {
+     "aCore": "skim",
+     "aDeep": "include",
+     "aRef": "skip",
+     "aBridge": "skip",
+     "aSkim": "skip",
+     "aExam": "include",
+     "aLive": "include",
+     "bCore": "skim",
+     "bDeep": "include"
+    },
+    "chapters": {
+     "chA": {
+      "tier_shift": 0,
+      "effects": []
+     },
+     "chB": {
+      "tier_shift": 0,
+      "effects": []
+     }
+    }
+   }
+  }
+ ]
+}

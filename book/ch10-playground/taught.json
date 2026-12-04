@@ -1,0 +1,89 @@
+{
+  "_help": "Which concept the learner may meet from which part. 'pN' = lesson part N; 'chN' = a later book chapter (never allowed in the parts checked today). code = regex run on code; prose = regex run on text and on // comments; case-sensitive, so write [Cc] where needed. A card that uses a concept before 'from' fails check-taught.js. One new idea at a time: add a concept here when a lesson must not use it early. Domain-agnostic: a new course = a new file in this format.",
+  "concepts": [
+    {
+      "id": "closure",
+      "from": "ch13",
+      "why": "closures are taught in ch13",
+      "code": "(?:[(,=\\s]|^)\\|(?:[a-z_&(][\\w, :&()]*)?\\|(?=\\s*[\\w({&*!\"'\\-\\[])|\\bmove\\s*\\|",
+      "prose": "\\b[Cc]losures?\\b|\\|\\w+\\|"
+    },
+    {
+      "id": "fn-traits",
+      "from": "ch13",
+      "why": "Fn/FnMut/FnOnce come with closures",
+      "code": "\\bFn(?:Mut|Once)?\\b|\\bimpl\\s+Fn",
+      "prose": "\\bFn(?:Mut|Once)?\\b"
+    },
+    {
+      "id": "iterator",
+      "from": "ch13",
+      "why": "iterators and iter() are taught in ch13",
+      "code": "\\.(?:iter|iter_mut|into_iter|map|filter|collect|fold|rev|enumerate|zip|next|flat_map|filter_map|for_each|cloned|copied)\\s*(?:::<[^>]*>)?\\(|\\bIterator\\b|\\bIntoIterator\\b|\\btype\\s+Item\\b",
+      "prose": "\\b[Ii]terators?\\b|\\biter\\(\\)|\\.iter\\b"
+    },
+    {
+      "id": "box-smart-pointer",
+      "from": "ch15",
+      "why": "Box and smart pointers are taught in ch15",
+      "code": "\\bBox\\s*(?:<|::)|\\b(?:Rc|Arc|RefCell|Cell|Mutex|RwLock)\\b",
+      "prose": "\\bBox\\b|\\b[Ss]mart pointers?\\b|\\b(?:Rc|Arc|RefCell|Mutex)\\b"
+    },
+    {
+      "id": "dyn-trait-object",
+      "from": "ch17",
+      "why": "trait objects (dyn) and vtables come with the trait-objects chapter",
+      "code": "\\bdyn\\b",
+      "prose": "\\b[Tt]rait objects?\\b|\\b[Vv]-?tables?\\b|\\b[Dd]ynamic dispatch\\b|\\bdyn\\b|\\b[Dd]yn compatib\\w*|\\b[Oo]bject.safe\\w*"
+    },
+    {
+      "id": "threads-async-unsafe",
+      "from": "ch20",
+      "why": "concurrency, async and unsafe come much later",
+      "code": "\\bthread::|\\basync\\b|\\.await\\b|\\bunsafe\\b|\\bmacro_rules!",
+      "prose": ""
+    },
+    {
+      "id": "where-clause",
+      "from": "p11",
+      "why": "where clauses are taught in p11",
+      "code": "\\bwhere\\b",
+      "prose": ""
+    },
+    {
+      "id": "impl-trait-arg",
+      "from": "p10",
+      "why": "impl Trait in argument position is taught in p10",
+      "code": "[(,]\\s*\\w+\\s*:\\s*&?\\s*(?:mut\\s+)?impl\\s+[A-Z]|&\\s*(?:mut\\s+)?impl\\s+[A-Z]",
+      "prose": ""
+    },
+    {
+      "id": "impl-trait-return",
+      "from": "p12",
+      "why": "returning impl Trait is taught in p12",
+      "code": "->\\s*impl\\s",
+      "prose": ""
+    },
+    {
+      "id": "blanket-impl",
+      "from": "p13",
+      "why": "blanket impls are taught in p13",
+      "code": "\\bimpl\\s*<\\s*T\\b[^>]*>\\s*[A-Z]\\w*(?:<[^>]*>)?\\s+for\\s+T\\b",
+      "prose": "\\b[Bb]lanket\\b"
+    },
+    {
+      "id": "trait-definition",
+      "from": "p7",
+      "why": "defining a trait and impl Trait for Type start in p7",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?trait\\s+[A-Z]|\\bimpl\\s+(?:[\\w:]+(?:<[^>]*>)?)\\s+for\\s+[A-Z&\\[(\\w]",
+      "prose": ""
+    },
+    {
+      "id": "lifetime-annotation",
+      "from": "p16",
+      "why": "lifetime annotations are taught in p16",
+      "code": "&'(?!static\\b)[a-z_]+(?![a-z_'])|<'(?!static\\b)[a-z_]+\\s*[,>:]",
+      "prose": ""
+    }
+  ]
+}

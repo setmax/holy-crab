@@ -1,0 +1,913 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch20",
+  "number": 20,
+  "title": "Advanced features",
+  "slug": "advanced-features",
+  "program_count": 144,
+  "parts": [
+   {
+    "id": "rust:ch20:p1",
+    "number": 1,
+    "title": "unsafe: a block with five extra powers",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch20:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch20:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An unsafe block allows five extra powers, such as following a raw pointer. It does not turn off the other checks: types, borrows and moves are still checked inside it. The block means the programmer promises what the compiler cannot check."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p2",
+    "number": 2,
+    "title": "unsafe fn: a safe wrapper checks first",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch20:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch20:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The function first checks with `assert!` that the split point is inside the slice. The two halves cover different items and never overlap, so no item has two writers. The unsafe code is only the step that turns the raw pointers into slices. Callers need no `unsafe`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p3",
+    "number": 3,
+    "title": "extern and static mut: the same unsafe key",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p3:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p3:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p3:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p3:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A call to a C function declared in an extern \"C\" block needs an unsafe block. So does any read or write of a static mut. By writing unsafe, the programmer promises that the C code or the static is used correctly, because the compiler cannot check that part."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p4",
+    "number": 4,
+    "title": "Associated types: a type the impl fills in",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An associated type is a placeholder type declared in a trait with `type Item;`. Each impl fills it in with `type Item = SomeType;`, and the methods use it as `Self::Item`. A type can implement a trait that has an associated type only once, so it has exactly one value for it."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p5",
+    "number": 5,
+    "title": "Add: giving + a meaning for your own type",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The type needs an impl Add block. The `type Output` line names the type that `+` gives back. `Rhs = Self` is the default right-hand type: when you write `impl Add for Point`, the right side must also be a `Point`. To accept a different type, name it, as in `impl Add<Meters> for Millimeters`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p6",
+    "number": 6,
+    "title": "Same method name twice: name the trait",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Put the trait name in front and pass the value: `Pilot::fly(&h)`. The plain `h.fly()` fails because both traits give `Human` a `fly`, and the call does not say which one, so the compiler stops (E0034)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p7",
+    "number": 7,
+    "title": "Supertrait: a trait that needs another trait first",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p7:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p7:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p7:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A supertrait is a trait named after a colon, such as `trait Outline: Display`. Every type that implements `Outline` must also implement `Display`. So each type needs its own `Display` impl somewhere in the file, and then its `Outline` impl is allowed."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p8",
+    "number": 8,
+    "title": "Newtype: a wrapper with its own impl",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p8:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p8:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p8:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p8:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The trait and the type both come from the standard library. The orphan rule allows an impl only when the trait or the type is yours. A newtype `Wrapper(Vec<String>)` is a type you wrote, so its impl is allowed. The Vec inside does not change."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p9",
+    "number": 9,
+    "title": "Type alias and the never type: continue fits any arm",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 8,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p9:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p9:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p9:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p9:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p9:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p9:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A match has one type for all its arms. `continue` never gives a value, so its type, the never type, fits any type. A `&str` is a real type that does not fit a u32, so that arm is E0308."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p10",
+    "number": 10,
+    "title": "Sized types: T must have a known size",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p10:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p10:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p10:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p10:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p10:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p10:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p10:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p10:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A generic `T` must have a size the compiler knows. The text \"apple\" makes `T` the type `str`, which has no fixed size, so the call is E0277. `T: Display + ?Sized` removes that assumption, and the argument stays `&T`, which always has a known size."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p11",
+    "number": 11,
+    "title": "fn pointers: a closure that uses nothing can be passed as a fn",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p11:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p11:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p11:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p11:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p11:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p11:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p11:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p11:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p11:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p11:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p11:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A fn pointer holds only a function address, so a closure can fit only if it keeps nothing from outside. `|n| n * 10` uses no outside variable, so the compiler turns it into a plain function. `|n| n * k` needs `k`, and a fn pointer has nowhere to keep it, so the compiler stops with E0308."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p12",
+    "number": 12,
+    "title": "macro_rules!: code that writes code",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 11,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p12:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p12:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p12:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p12:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p12:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p12:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p12:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p12:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p12:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p12:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p12:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p12:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A macro matches the call against its rules. The first rule whose pattern fits writes the code on its right side, at compile time, with the matched parts filled in. Because the pattern describes the shape of the call and not a fixed parameter list, one macro can accept different shapes and counts."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:p13",
+    "number": 13,
+    "title": "Procedural macros: code that writes code, from its own crate",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 6,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:p13:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch20:p13:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch20:p13:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch20:p13:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch20:p13:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch20:p13:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch20:p13:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A procedural macro is a Rust program that the compiler runs while it builds. It takes code as input and writes new code, such as the Debug impl that `#[derive(Debug)]` adds. It has three kinds: derive, attribute-like and function-like. The compiler must load it before it builds the code that uses it, so it lives in its own crate."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch20:project",
+    "number": 14,
+    "title": "Safe toolkit",
+    "kind": "project",
+    "role": "core",
+    "cards": 6,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch20:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch20:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch20:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch20:project:s4",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch20:project:s5",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch20:project:s6",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch20:exam",
+    "number": 15,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch20:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch20:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

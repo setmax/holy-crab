@@ -1,0 +1,9 @@
+.DS_Store
+.bigbook-public
+my-notes/
+my-backups/
+book/runner/state/
+book/.cache/
+book/engine/trpl-lite/target/
+book/engine/trpl-lite/target-*/
+*.pdf

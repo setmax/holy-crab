@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns and matching</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 19</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">19</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 19</p><p class="hero-title" id="lesson-title">Patterns and <em>matching</em></p><p class="hero-sub">8 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · A pattern is a shape: while let</h2>
+<p>You have written patterns since chapter 6: Some(x) in a match arm, (a, b) in a let. Now the rule has a name. A pattern is a shape. while let keeps looping while a value fits the shape, and stops at the first value that does not.</p>
+<h3>Read it this way</h3>
+<pre><code>fn main() {
+    let mut stack = vec![1, 2, 3];
+    while let Some(top) = stack.pop() {
+        println!(&quot;{}&quot;, top);
+    }
+    println!(&quot;empty: {}&quot;, stack.len());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">3
+2
+1
+empty: 0
+</pre>
+<ul class="read"><li>Some(top) is a pattern: a shape. While the list has numbers, stack.pop() gives Some(number), and that fits the shape, so top becomes the number.</li><li>When the list is empty, pop gives None. None does not fit Some(top), so the loop ends. Nothing else is needed to stop it.</li><li>You already used patterns: every match arm, every if let, and let (a, b) = pair each have one. while let is the same idea in a loop.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A pattern is a shape that a value is tested against. match arms, if let, let and while let all take patterns.</li><li>while let PATTERN = value { ... } runs the body while the value fits the pattern, and ends at the first value that does not.</li><li>while let Some(x) = stack.pop() ends when pop gives None.</li><li>E0308 = the pattern and the value have different types, for example Some(x) against a Vec.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Patterns in parameters and for loops</h2>
+<p>In p1 a pattern was a shape for a match or a while let. You have also used let (a, b) = t; since chapter 3. A function parameter, a for loop and a closure parameter can use the same kind of shape, so you do not need extra lines to split a pair.</p>
+<h3>Read it this way</h3>
+<pre><code>fn f(&amp;(x, y): &amp;(i32, i32)) -&gt; i32 {
+    x + y
+}
+
+fn main() {
+    let v = vec![10, 20, 30];
+    for (i, x) in v.iter().enumerate() {
+        println!(&quot;{} {}&quot;, i, x);
+    }
+    let p = (3, 4);
+    println!(&quot;{}&quot;, f(&amp;p));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">0 10
+1 20
+2 30
+7
+</pre>
+<ul class="read"><li>In the for line, (i, x) is a pattern. enumerate gives each item as a pair, so i gets the position and x gets the item.</li><li>In fn f, the parameter &amp;(x, y) is a pattern too. The &amp; takes the reference apart, so x and y are plain numbers, and f(&amp;p) passes a reference to the pair p.</li><li>So a for loop, a let and a function parameter all take a pattern. The shape rule from p1 works in each of them.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A for loop, a let, a function parameter and a closure parameter all take a pattern, such as (i, x), (a, b) or &amp;(x, y).</li><li>&amp; in a pattern takes a reference apart: &amp;(x, y) fits a reference to a pair and gives plain numbers. It does not make a reference.</li><li>A pattern with &amp; needs a value that is a reference. A plain tuple does not fit it.</li><li>E0308 = the pattern and the value have different types, for example &amp;(x, y) against a plain (i32, i32).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Can the pattern fail? let, if let, let else</h2>
+<p>Some patterns always fit, like (a, b) against a pair. Others may not fit, like Some(x) against an Option. let only accepts the first kind. For the second kind you need if let, match or let ... else.</p>
+<h3>Read it this way</h3>
+<pre><code>fn show(value: Option&lt;i32&gt;) {
+    let Some(x) = value else {
+        println!(&quot;none&quot;);
+        return;
+    };
+    println!(&quot;{}&quot;, x);
+}
+
+fn main() {
+    show(Some(5));
+    show(None);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">5
+none
+</pre>
+<ul class="read"><li>A pattern that always fits is irrefutable: (a, b) fits every pair. A pattern that may not fit is refutable: Some(x) does not fit None.</li><li>let needs a pattern that always fits, because it has no second path. let ... else gives it one: when the pattern does not fit, the else block runs.</li><li>The else block must leave the function (or loop): here it prints and returns. After the let, x is a plain number you can use.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Irrefutable pattern = always fits ((a, b), x). Refutable pattern = may not fit (Some(x), Ok(n)).</li><li>let and function parameters need an irrefutable pattern. if let, while let and match arms take refutable ones.</li><li>let ... else { ... } takes a refutable pattern. The else block must leave with return, break, continue or a panic.</li><li>E0005 = a let has a pattern that may not fit. Fix it with let ... else, if let or match.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · One arm, many values: | and ranges</h2>
+<p>A match arm can take several values with | (or) and a run of values with ..= (a range). Arms are tried from the top, and the first one that fits runs. One trap: a plain name in a pattern is a new variable, not a comparison.</p>
+<h3>Read it this way</h3>
+<pre><code>fn main() {
+    let n = 5;
+    match n {
+        1 | 2 =&gt; println!(&quot;one or two&quot;),
+        3..=6 =&gt; println!(&quot;three to six&quot;),
+        _ =&gt; println!(&quot;other&quot;),
+    }
+
+    let c = 'k';
+    match c {
+        'a'..='j' =&gt; println!(&quot;early letter&quot;),
+        'k'..='z' =&gt; println!(&quot;late letter&quot;),
+        _ =&gt; println!(&quot;other&quot;),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">three to six
+late letter
+</pre>
+<ul class="read"><li>1 | 2 reads &quot;1 or 2&quot;: the arm fits if the value is either one. 3..=6 is a range pattern: it fits 3, 4, 5 and 6, both ends included.</li><li>Ranges work on numbers and on single characters, such as 'a'..='j'. The arms are tried from the top, and the first one that fits runs, so 5 stops at 3..=6.</li><li>Both match blocks end with _, which fits anything. Without it the compiler would ask what happens for the values left over.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>| means &quot;or&quot;: 1 | 2 =&gt; fits either value. 3..=6 fits 3 to 6, both ends included, for numbers and characters.</li><li>Arms are tried from the top. The first arm that fits runs.</li><li>A plain name in a pattern is a new variable: it fits every value and hides an outer variable of the same name.</li><li>To compare with a value, write the value itself (a literal such as 7), not a variable name.</li><li>E0004 = the match does not cover every possible value. Add arms, or a _ arm.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Taking structs and enums apart</h2>
+<p>A pattern can take a struct apart, the same way let (a, b) = pair takes a tuple apart. Each field name in the pattern gets a new variable with that field value. Patterns can also go inside other patterns, so one match can look deep into a value.</p>
+<h3>Read it this way</h3>
+<pre><code>struct Point {
+    x: i32,
+    y: i32,
+}
+
+enum Shape {
+    Square(i32),
+    Rect { width: i32, height: i32 },
+}
+
+fn main() {
+    let p = Point { x: 3, y: 7 };
+    let Point { x, y } = p;
+    println!(&quot;x = {}, y = {}&quot;, x, y);
+
+    let shape = Shape::Rect { width: 4, height: 5 };
+    match shape {
+        Shape::Square(side) =&gt; println!(&quot;square {}&quot;, side),
+        Shape::Rect { width, height } =&gt; println!(&quot;rect {} by {}&quot;, width, height),
+    }
+
+    let pair = ((1, 2), 3);
+    let ((a, b), c) = pair;
+    println!(&quot;{} {} {}&quot;, a, b, c);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">x = 3, y = 7
+rect 4 by 5
+1 2 3
+</pre>
+<ul class="read"><li>Point { x, y } is a struct pattern. It takes the struct apart: the field x goes into a new variable x, and the field y goes into a new variable y. The names must be field names of the struct.</li><li>Shape::Square(side) takes apart a tuple variant, with round brackets. Shape::Rect { width, height } takes apart a struct variant, with curly brackets and field names. Each arm fits only its own variant.</li><li>((a, b), c) is a nested pattern: a tuple inside a tuple. The shape of the pattern copies the shape of the value, so each part gets its own name.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A struct pattern takes a struct apart: Point { x, y } gives a new variable x and a new variable y, one per field.</li><li>In a struct pattern, y: 0 tests the field: the arm fits only when y is 0. A name alone just takes the value.</li><li>A tuple variant takes apart with round brackets, Shape::Square(side). A struct variant takes apart with curly brackets and field names, Shape::Rect { width, height }.</li><li>Patterns nest: ((a, b), c) takes apart a tuple that holds another tuple.</li><li>E0026 = the struct pattern names a field that the struct does not have.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Does the match take it? Move or borrow</h2>
+<p>A pattern does not only test a value. It also names the parts it finds, like s in Some(s). If the part is a String, the name can take it away from the whole value, or only look at it. The &amp; before the value decides which.</p>
+<h3>Read it this way</h3>
+<pre><code>fn main() {
+    let name = Some(String::from(&quot;Ana&quot;));
+    match &amp;name {
+        Some(s) =&gt; println!(&quot;hello {}&quot;, s),
+        None =&gt; println!(&quot;no name&quot;),
+    }
+    println!(&quot;{:?}&quot;, name);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">hello Ana
+Some(&quot;Ana&quot;)
+</pre>
+<ul class="read"><li>match &amp;name looks at the value through a &amp;. The Some(s) arm fits, and s names the String inside: a reference to it, not the String itself.</li><li>Because the match only borrowed, name is still whole. The last line prints Some(&quot;Ana&quot;).</li><li>Now take away the &amp;: match name. A String cannot be copied, so the arm takes it out of name. This is the next card.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>match opt { Some(s) =&gt; ... } moves a String payload out of opt into s. Then opt is partly moved, and you cannot use it whole.</li><li>match &amp;opt { Some(s) =&gt; ... } only borrows. s is a reference to the String, and opt stays whole.</li><li>A Copy payload such as i32 is copied, not moved, so match opt on an Option&lt;i32&gt; leaves opt usable.</li><li>If the value you match is already a reference, such as a parameter opt: &amp;Option&lt;String&gt;, the match borrows too.</li><li>E0382 = a value is used after it was moved. E0507 = you tried to move a value out of a reference, such as *r where r is a &amp;String.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · Ignore what you do not need: _ and ..</h2>
+<p>Some patterns name parts you do not need. _ and .. let you skip them. A pattern can also match a list of any length, such as a slice, by its shape.</p>
+<h3>Read it this way</h3>
+<pre><code>fn ends(v: &amp;[i32]) {
+    match v {
+        [first, .., last] =&gt; println!(&quot;{} {}&quot;, first, last),
+        _ =&gt; println!(&quot;too short&quot;),
+    }
+}
+
+fn main() {
+    let record = (7, &quot;apple&quot;, 1.5, true);
+    let (id, _, _, _) = record;
+    let (first, .., last) = record;
+    println!(&quot;{} {} {}&quot;, id, first, last);
+    ends(&amp;[1, 2, 3, 4]);
+    ends(&amp;[5]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">7 7 true
+1 4
+too short
+</pre>
+<ul class="read"><li>_ is a wildcard: it fits any value and names nothing. In (id, _, _, _) the three underscores skip the last three parts of the tuple.</li><li>.. is a rest pattern: it stands for the parts you skip. In (first, .., last) it skips the middle two parts, so first is 7 and last is true.</li><li>A slice pattern such as [first, .., last] fits a list of two or more numbers. A list with one number does not fit it, so the _ arm runs.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>_ fits any value and binds nothing, so nothing moves. _name is a real name: it binds, and it moves a value that is not Copy.</li><li>.. stands for the parts you skip. Use it once in a tuple or a slice pattern: (first, .., last), [first, .., last].</li><li>E0027 = a struct pattern does not name every field. Add the missing fields, or write .. for the rest.</li><li>E0023 = a pattern has the wrong number of fields for its variant, such as Some(a, b).</li><li>E0382 = a value was moved and is then used again. Here _name moved part of order.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · Extra tests and names: guards and @</h2>
+<p>Two more tools for a match arm. A guard adds an if after the pattern, so the arm runs only when both the pattern fits and the test is true. An @ binding tests a pattern and gives the matched value a name in one step.</p>
+<h3>Read it this way</h3>
+<pre><code>fn main() {
+    let pair = Some(7);
+    match pair {
+        Some(x) if x &gt; 5 =&gt; println!(&quot;big {}&quot;, x),
+        Some(x) =&gt; println!(&quot;small {}&quot;, x),
+        None =&gt; println!(&quot;none&quot;),
+    }
+
+    let age = 5;
+    match age {
+        n @ 3..=7 =&gt; println!(&quot;school age {}&quot;, n),
+        _ =&gt; println!(&quot;other&quot;),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">big 7
+school age 5
+</pre>
+<ul class="read"><li>The if x &gt; 5 after Some(x) is a match guard. First the pattern must fit Some(7), then the guard must be true. 7 is above 5, so the first arm runs.</li><li>If the guard is false, the arm is skipped and the next arm is tried. Here Some(x) fits again, so the second arm prints &quot;small&quot;.</li><li>n @ 3..=7 is an @ binding. It tests the range, and it gives the matched number the name n in the same step. The arm prints 5 as n.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A guard is an if after the pattern: Some(x) if x &gt; 5 =&gt;. The pattern must fit first, then the guard must be true.</li><li>If the guard is false, the arm is skipped and the next arm is tried. A guard covers the whole arm: 1 | 2 if c means (1 | 2) if c.</li><li>id @ 3..=7 tests the range and gives the value the name id at once.</li><li>E0425 = a name is used that was never defined. Bind it first, here with id @.</li><li>E0004 = the match does not cover every value. A guard does not count for this, so add a _ arm.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Instructions</h2>
+<p>Read one instruction from its bytes, the way a program reads a Solana instruction. The first byte is the tag. parse gives back Ok with the instruction, or Err with a message. You write the three tags, then the guard and the empty case, then the exact length rule. Each step has its own test box. Do them in order: every step uses the ones before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch19.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

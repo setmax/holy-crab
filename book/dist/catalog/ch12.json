@@ -1,0 +1,228 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch12",
+  "number": 12,
+  "title": "I/O project: minigrep",
+  "slug": "i-o-project-minigrep",
+  "program_count": 49,
+  "parts": [
+   {
+    "id": "rust:ch12:args",
+    "number": 1,
+    "title": "Read the two inputs",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch12:args:r1",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:read_file",
+    "number": 2,
+    "title": "Read the file",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch12:read_file:r3",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:config_struct",
+    "number": 3,
+    "title": "Keep the inputs together",
+    "kind": "live",
+    "role": "core",
+    "cards": 1,
+    "skim_check": null,
+    "steps": [],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:config_build",
+    "number": 4,
+    "title": "A function that builds the Config",
+    "kind": "live",
+    "role": "core",
+    "cards": 1,
+    "skim_check": null,
+    "steps": [],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:build_result",
+    "number": 5,
+    "title": "build can say no",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch12:build_result:r4a",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:run_result",
+    "number": 6,
+    "title": "run, and the question mark",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch12:run_result:r4b",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:search_red",
+    "number": 7,
+    "title": "A test that fails first",
+    "kind": "live",
+    "role": "core",
+    "cards": 1,
+    "skim_check": null,
+    "steps": [],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:search_green",
+    "number": 8,
+    "title": "Make the test pass",
+    "kind": "live",
+    "role": "core",
+    "cards": 1,
+    "skim_check": null,
+    "steps": [],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:search_print",
+    "number": 9,
+    "title": "Print only the matching lines",
+    "kind": "live",
+    "role": "core",
+    "cards": 1,
+    "skim_check": null,
+    "steps": [],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:case_insensitive",
+    "number": 10,
+    "title": "A search that ignores case",
+    "kind": "live",
+    "role": "core",
+    "cards": 1,
+    "skim_check": null,
+    "steps": [],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:ignore_case_env",
+    "number": 11,
+    "title": "Let the person choose",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch12:ignore_case_env:r7e",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:stderr",
+    "number": 12,
+    "title": "Errors go to standard error",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch12:stderr:r8",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:real_crate",
+    "number": 13,
+    "title": "Make it a real crate (in your terminal)",
+    "kind": "project",
+    "role": "deep-dive",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch12:real_crate:r4",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch12:exam",
+    "number": 14,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 5,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch12:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch12:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch12:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch12:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch12:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

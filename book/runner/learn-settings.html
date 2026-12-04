@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Holy Crab</title>
+<link rel="stylesheet" href="/learn/app.css">
+<script src="/learn/dev.js"></script>
+<style>
+[hidden] { display: none !important; }
+.sw { flex: none; width: 46px; height: 26px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); position: relative; padding: 0; cursor: pointer; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+.sw[aria-checked="true"] { background: var(--ink); border-color: var(--ink); }
+.sw[aria-checked="true"]::after { transform: translateX(20px); background: var(--bg); }
+.snote { color: var(--muted); font-size: var(--fs-small); margin: 0; }
+.snote.bad { color: var(--bad); }
+.srow:has(> .snote:empty) { display: none; }
+.settings-panel input[type=password], .settings-panel input[type=file] { font: inherit; font-size: .95rem; color: var(--ink); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); min-width: 240px; box-sizing: border-box; }
+.saved { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); font-size: .95rem; }
+.saved:last-child { border-bottom: 0; }
+.settings-stack { display: grid; gap: 10px; }
+</style>
+</head>
+<body>
+<div id="appbar" data-page-name="Settings"></div>
+<main class="wrap">
+  <header class="page-head">
+    <div class="hero">
+      <h1>Settings</h1>
+      <p class="page-sub">Appearance, model help, backup and feedback.</p>
+    </div>
+  </header>
+
+  <div id="home-view">
+    <section class="settings-row" aria-labelledby="look-h">
+      <div class="settings-label">
+        <h2 id="look-h">Appearance</h2>
+        <p>Theme for this device.</p>
+      </div>
+      <div class="panel settings-panel">
+        <div class="srow">
+          <div>
+            <span class="srow-name">Theme</span>
+            <span class="srow-help">You can also use the ☾ / ☀ button in the top bar.</span>
+          </div>
+          <div class="seg" id="theme" role="group" aria-label="Theme">
+            <button type="button" data-value="system">System</button>
+            <button type="button" data-value="light">Light</button>
+            <button type="button" data-value="dark">Dark</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-row" aria-labelledby="level-h">
+      <div class="settings-label">
+        <h2 id="level-h">Learning</h2>
+        <p>Your starting level.</p>
+      </div>
+      <div class="panel settings-panel">
+        <div class="srow">
+          <div>
+            <span class="srow-name">Your starting level</span>
+            <span class="srow-help">Decides which parts you skim with a quick check and which you read in full. Takes effect the next time you open a chapter.</span>
+          </div>
+          <select id="level" aria-label="Your starting level">
+            <option value="1">1 · New to programming: read everything</option>
+            <option value="2">2 · I program, new to Rust</option>
+            <option value="3">3 · I know some Rust</option>
+            <option value="4">4 · Experienced with Rust</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-row" aria-labelledby="dev-h">
+      <div class="settings-label">
+        <h2 id="dev-h">Feedback</h2>
+        <p>Feedback boxes in the lessons.</p>
+      </div>
+      <div class="panel settings-panel">
+        <div class="srow">
+          <div>
+            <span class="srow-name">Feedback boxes</span>
+            <span class="srow-help">Adds a Feedback box under every section of the lessons. Write what is wrong or unclear and press Send: a GitHub issue opens with your text filled in. Turn it off and the boxes hide.</span>
+          </div>
+          <button id="dev" class="sw" type="button" role="switch" aria-checked="false" aria-label="Feedback boxes"></button>
+        </div>
+        <div class="srow levels-row settings-stack">
+          <p class="snote" id="count"></p>
+          <p class="snote">Nothing is sent anywhere until you press Send and then submit the issue on GitHub (a free GitHub account is needed).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-row" aria-labelledby="ai-h">
+      <div class="settings-label">
+        <h2 id="ai-h">Model help</h2>
+        <p class="snote">Used only by the "Why was I wrong?" button. Pick a provider, add your key and a model name, press Test. Keys are saved on this computer only (state/ai-settings.json), never in your notes.</p>
+      </div>
+      <div class="panel settings-panel" id="ai">
+        <div id="ai-saved"></div>
+        <div class="srow">
+          <label for="ai-prov"><span class="srow-name">Provider</span></label>
+          <select id="ai-prov"></select>
+        </div>
+        <div class="srow levels-row">
+          <p class="snote" id="ai-hint"></p>
+        </div>
+        <div class="srow" id="ai-url-wrap">
+          <label for="ai-url"><span class="srow-name">Address (base URL)</span></label>
+          <input id="ai-url" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="srow">
+          <label for="ai-model"><span class="srow-name">Model name</span></label>
+          <input id="ai-model" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="srow" id="ai-key-wrap">
+          <label for="ai-key"><span class="srow-name">API key</span></label>
+          <input id="ai-key" type="password" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="srow levels-row settings-stack">
+          <div class="hrow"><button class="btn" id="ai-save" type="button">Save</button><button class="btn ghost" id="ai-test" type="button">Test</button></div>
+          <p class="snote" id="ai-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-row" aria-labelledby="bk-h">
+      <div class="settings-label">
+        <h2 id="bk-h">Backup and restore</h2>
+        <p class="snote">One file with your progress, reviews, notes, note pictures, study log, and what this browser saved (your answers and code). Use it to move to a new computer. Your model keys are never in it.</p>
+      </div>
+      <div class="panel settings-panel" id="bk">
+        <div class="srow levels-row">
+          <div class="hrow"><button class="btn" id="bk-down" type="button">Download backup</button></div>
+        </div>
+        <div class="srow">
+          <label for="bk-file"><span class="srow-name">Restore from a backup file</span></label>
+          <div class="settings-stack">
+            <input id="bk-file" type="file" accept=".json,application/json">
+            <p class="snote" id="bk-sum"></p>
+            <div class="hrow" id="bk-go" hidden>
+              <button class="btn" id="bk-missing" type="button">Add what is missing</button>
+              <button class="btn ghost" id="bk-replace" type="button">Replace my data with the backup</button>
+            </div>
+          </div>
+        </div>
+        <div class="srow">
+          <div>
+            <span class="srow-name">Automatic backup</span>
+            <p class="snote" id="bk-auto"></p>
+          </div>
+          <div class="hrow"><button class="btn" id="bk-now" type="button">Back up now</button></div>
+        </div>
+        <div class="srow levels-row">
+          <p class="snote" id="bk-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="soon-view" class="soon" hidden>
+    <h1 id="soon-title">Coming soon</h1>
+    <p class="muted" id="soon-text"></p>
+    <p><a class="btn" href="/learn/settings">← Back to settings</a></p>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement, sw = document.getElementById('dev'), count = document.getElementById('count');
+  function paint() {
+    sw.setAttribute('aria-checked', String(root.dataset.dev === '1'));
+    var n = Object.keys(window.LearnDev.feedback).length;
+    count.textContent = n ? n + (n === 1 ? ' feedback box has' : ' feedback boxes have') + ' text waiting.' : 'No feedback waiting.';
+  }
+  sw.addEventListener('click', function () {
+    var on = root.dataset.dev !== '1';
+    root.dataset.dev = on ? '1' : '0'; paint();
+    try { localStorage.setItem('learn-dev', on ? '1' : '0'); } catch (e) { /* ignore */ }
+    window.LearnDev.post({ devMode: on }).catch(function () { root.dataset.dev = on ? '0' : '1'; paint(); });
+  });
+  window.LearnDev.pull().then(paint);
+  paint();
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-dev'] });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var data = { presets: [], providers: {} };
+  function msg(t, cls) { var m = $('ai-msg'); m.textContent = t || ''; m.className = 'snote ' + (cls || ''); }
+  function preset(id) { return data.presets.filter(function (p) { return p.id === id; })[0]; }
+  function api(path, body) {
+    return fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+  function fill() {
+    var id = $('ai-prov').value, p = preset(id), cur = data.providers[id] || {};
+    $('ai-hint').textContent = p ? p.hint : '';
+    $('ai-url').value = cur.baseUrl || (p ? p.baseUrl : '');
+    $('ai-model').value = cur.model || (p ? p.model : '');
+    $('ai-key').value = '';
+    $('ai-key').placeholder = cur.hasKey ? 'saved (ends in ' + cur.keyTail + '): leave empty to keep it' : (p && p.needsKey ? 'paste your key' : 'optional');
+    $('ai-key-wrap').hidden = !!p && !p.needsKey && id === 'local';
+    msg('');
+  }
+  function paint() {
+    var sel = $('ai-prov'), keep = sel.value;
+    sel.replaceChildren.apply(sel, data.presets.map(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.label; return o; }));
+    if (keep) sel.value = keep;
+    var box = $('ai-saved'); box.replaceChildren();
+    Object.keys(data.providers).forEach(function (id) {
+      var c = data.providers[id], p = preset(id), row = document.createElement('div'); row.className = 'saved';
+      var t = document.createElement('span'); t.textContent = (p ? p.label : id) + (c.model ? ' · ' + c.model : '') + (c.hasKey ? ' · key ••••' + c.keyTail : '');
+      var b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Remove';
+      b.addEventListener('click', function () { api('/api/learn/ai-settings', { id: id, remove: true }).then(load).catch(function (e) { msg(e.message, 'bad'); }); });
+      row.append(t, b); box.append(row);
+    });
+    fill();
+  }
+  function load() { return api('/api/learn/ai-settings').then(function (j) { data = j; paint(); }).catch(function (e) { msg('Could not load: ' + e.message, 'bad'); }); }
+  function save() {
+    var body = { id: $('ai-prov').value, baseUrl: $('ai-url').value, model: $('ai-model').value };
+    var k = $('ai-key').value.trim(); if (k) body.apiKey = k;
+    return api('/api/learn/ai-settings', body).then(function (j) { data = j; var keep = body.id; paint(); $('ai-prov').value = keep; fill(); msg('Saved.', 'ok'); });
+  }
+  $('ai-prov').addEventListener('change', fill);
+  $('ai-save').addEventListener('click', function () { save().catch(function (e) { msg(e.message, 'bad'); }); });
+  $('ai-test').addEventListener('click', function () {
+    msg('Testing...');
+    save().then(function () { return api('/api/learn/ai-test', { id: $('ai-prov').value }); })
+      .then(function (r) { r.ok ? msg('It answered: "' + r.reply + '" (' + r.ms + ' ms). Ready.', 'ok') : msg(r.error, 'bad'); })
+      .catch(function (e) { msg(e.message, 'bad'); });
+  });
+  load();
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY_RE = /^course-ch\d+-v1$/, loaded = null;
+  function msg(t, cls) { var m = $('bk-msg'); m.textContent = t || ''; m.className = 'snote ' + (cls || ''); }
+  function api(path, body) {
+    return fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+  function browserState() {
+    var o = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (KEY_RE.test(k)) o[k] = localStorage.getItem(k); } } catch (e) { /* storage blocked */ }
+    return o;
+  }
+  function download(name) {
+    return api('/api/learn/backup').then(function (b) {
+      b.browser = browserState();
+      var blob = new Blob([JSON.stringify(b)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      return b;
+    });
+  }
+  var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  var stamp = function () { return new Date().toISOString().slice(0, 10); };
+  $('bk-down').addEventListener('click', function () {
+    msg('Preparing...');
+    download('bigbook-backup-' + stamp() + '.json').then(function (b) { msg('Downloaded: ' + pl(b.files.length, 'note file') + ', ' + pl(b.images.length, 'picture') + ', page state of ' + pl(Object.keys(b.browser).length, 'chapter') + '.', 'ok'); })
+      .catch(function (e) { msg('Backup failed: ' + e.message, 'bad'); });
+  });
+  $('bk-file').addEventListener('change', function () {
+    var f = $('bk-file').files[0]; loaded = null; $('bk-go').hidden = true; $('bk-sum').textContent = ''; msg('');
+    if (!f) return;
+    f.text().then(function (t) {
+      var b = JSON.parse(t); loaded = b;
+      var server = { format: b.format, version: b.version, files: b.files, images: b.images, studyLog: b.studyLog, state: b.state };
+      return api('/api/learn/restore', { backup: server, mode: 'replace', dryRun: true }).then(function (rep) {
+        return api('/api/learn/restore', { backup: server, mode: 'missing', dryRun: true }).then(function (miss) {
+          var chapters = Object.keys(b.browser || {}).length;
+          $('bk-sum').textContent = 'This backup is from ' + String(b.createdAt || '').slice(0, 10) + '. Add what is missing: ' + pl(miss.write + miss.images, 'file') + ' or picture and ' + pl(miss.logLines, 'study-log line') + ' would be added (' + pl(miss.kept, 'file') + ' you already have stay as they are). Replace: ' + pl(rep.write + rep.images, 'file') + ' would be overwritten. Browser page state: ' + pl(chapters, 'chapter') + '.' + (rep.skipped.length ? ' Skipped: ' + rep.skipped.join('; ') : '');
+          $('bk-go').hidden = false;
+        });
+      });
+    }).catch(function (e) { loaded = null; msg('Could not read that file: ' + e.message, 'bad'); });
+  });
+  function go(mode) {
+    if (!loaded) return;
+    var b = loaded, server = { format: b.format, version: b.version, files: b.files, images: b.images, studyLog: b.studyLog, state: b.state };
+    var pre = mode === 'replace'
+      ? (window.confirm('Replace your current data with this backup? A safety backup of what you have now is downloaded first.') ? download('bigbook-before-restore-' + stamp() + '.json') : Promise.reject(new Error('cancelled')))
+      : Promise.resolve();
+    msg('Restoring...');
+    pre.then(function () { return api('/api/learn/restore', { backup: server, mode: mode }); }).then(function (rep) {
+      var n = 0;
+      try {
+        Object.keys(b.browser || {}).forEach(function (k) {
+          if (!KEY_RE.test(k) || typeof b.browser[k] !== 'string') return;
+          if (mode === 'replace' || localStorage.getItem(k) === null) { localStorage.setItem(k, b.browser[k]); n++; }
+        });
+      } catch (e) { /* storage blocked */ }
+      msg('Done: ' + pl(rep.write + rep.images, 'file') + ' or picture written, ' + pl(rep.logLines, 'study-log line') + ' added, page state of ' + pl(n, 'chapter') + ' restored. Reload your chapter pages.', 'ok');
+      $('bk-go').hidden = true; $('bk-file').value = ''; $('bk-sum').textContent = ''; loaded = null;
+    }).catch(function (e) { msg(e.message === 'cancelled' ? 'Cancelled. Nothing changed.' : 'Restore failed: ' + e.message, e.message === 'cancelled' ? '' : 'bad'); });
+  }
+
+  function autoStatus() {
+    api('/api/learn/backup-status').then(function (st) {
+      $('bk-now').hidden = !st.enabled;
+      $('bk-auto').textContent = !st.enabled ? 'Off for this book.'
+        : 'On: one file a day, the newest ' + st.keep + ' are kept, in ' + st.dir + '. ' + (st.count ? pl(st.count, 'backup') + ' so far, last written ' + String(st.last || '').replace('T', ' ').slice(0, 16) + '.' : 'The first one is written a little after the book starts.') + ' Copy that folder to another disk or cloud folder if you want it safe from a broken disk.';
+    }).catch(function () { $('bk-auto').textContent = ''; });
+  }
+  $('bk-now').addEventListener('click', function () {
+    msg('Backing up...');
+    api('/api/learn/backup-now', {}).then(function (r) { msg('Saved ' + r.name + '.', 'ok'); autoStatus(); }).catch(function (e) { msg('Backup failed: ' + e.message, 'bad'); });
+  });
+  autoStatus();
+  $('bk-missing').addEventListener('click', function () { go('missing'); });
+  $('bk-replace').addEventListener('click', function () { go('replace'); });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var sel = document.getElementById('level');
+  function cur() { var v = ''; try { v = localStorage.getItem('bb-group') || ''; } catch (e) { /* ignore */ } return /^[1-4]$/.test(v) ? v : ''; }
+  if (cur()) sel.value = cur();
+  else fetch('/api/learn/group').then(function (r) { return r.json(); }).then(function (j) { if (j && /^[1-4]$/.test(String(j.group))) sel.value = String(j.group); }).catch(function () { /* keep 1 */ });
+  sel.addEventListener('change', function () {
+    try { localStorage.setItem('bb-group', sel.value); } catch (e) { /* ignore */ }
+    fetch('/api/learn/group', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ group: Number(sel.value) }) }).catch(function () { /* the page keeps its own copy */ });
+  });
+})();
+</script>
+<script src="/learn/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var seg = document.getElementById('theme');
+  function paint() {
+    var cur = window.BBApp.theme();
+    var bs = seg.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-value') === cur));
+  }
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-value]');
+    if (!b) return;
+    window.BBApp.applyTheme(b.getAttribute('data-value'));
+    paint();
+  });
+  document.addEventListener('bb-theme', paint);
+  paint();
+})();
+</script>
+</body>
+</html>

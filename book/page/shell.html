@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="{{ASSET_BASE}}engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">{{LESSON_LABEL}}</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    {{HERO}}
+    {{READING}}
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="{{ASSET_BASE}}data/ch{{CHAPTER}}.data.js"></script>
+<script src="{{ASSET_BASE}}engine.js"></script>
+</body>
+</html>

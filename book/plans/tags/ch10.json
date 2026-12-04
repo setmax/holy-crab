@@ -1,0 +1,175 @@
+{
+ "p1": {
+  "role": "core",
+  "cards": {
+   "c3": "basic",
+   "p2_c1": "stretch",
+   "b2": "standard",
+   "ex1": "basic"
+  },
+  "skim_check": "p2_c1"
+ },
+ "p3": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "p4_c2": "stretch",
+   "b3": "standard",
+   "ex1": "basic"
+  },
+  "skim_check": "p4_c2"
+ },
+ "p5": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c2": "stretch",
+   "b5": "standard",
+   "ex1": "basic"
+  },
+  "skim_check": "c2"
+ },
+ "p6": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c2": "stretch",
+   "b6": "standard",
+   "ex1": "basic"
+  },
+  "skim_check": "c2"
+ },
+ "p7": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c3": "stretch",
+   "b7": "standard",
+   "ex1": "standard"
+  },
+  "skim_check": "c3"
+ },
+ "p8": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c2": "stretch",
+   "b8": "standard",
+   "ex1": "standard"
+  },
+  "skim_check": "c2"
+ },
+ "p9": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c3": "stretch",
+   "b9": "standard",
+   "ex1": "standard"
+  },
+  "skim_check": "c3"
+ },
+ "p10": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c2": "stretch",
+   "b10": "standard",
+   "ex1": "standard"
+  },
+  "skim_check": "c2"
+ },
+ "p11": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c3": "stretch",
+   "b11": "standard",
+   "ex1": "standard"
+  },
+  "skim_check": "c3"
+ },
+ "p12": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c3": "stretch",
+   "b12": "standard",
+   "ex1": "standard"
+  },
+  "skim_check": "c3"
+ },
+ "p13": {
+  "role": "core",
+  "cards": {
+   "c1": "basic",
+   "c4": "stretch",
+   "b13": "standard",
+   "ex1": "standard"
+  },
+  "skim_check": "c4"
+ },
+ "p14": {
+  "role": "deep-dive",
+  "cards": {
+   "c1": "basic",
+   "p15_c1": "stretch",
+   "b16": "standard",
+   "ex1": "basic"
+  }
+ },
+ "p16": {
+  "role": "deep-dive",
+  "cards": {
+   "c1": "basic",
+   "c2": "stretch",
+   "b17": "standard",
+   "ex1": "basic"
+  }
+ },
+ "p17": {
+  "role": "deep-dive",
+  "cards": {
+   "c1": "basic",
+   "c3": "stretch",
+   "b19": "standard",
+   "ex1": "basic"
+  }
+ },
+ "p19": {
+  "role": "deep-dive",
+  "cards": {
+   "c1": "basic",
+   "c2": "stretch",
+   "b20": "standard",
+   "ex1": "basic"
+  }
+ },
+ "p20": {
+  "role": "deep-dive",
+  "cards": {
+   "c1": "basic",
+   "c3": "stretch",
+   "b21": "standard",
+   "ex1": "basic"
+  }
+ },
+ "p21": {
+  "role": "deep-dive",
+  "cards": {
+   "c2": "basic",
+   "c4": "stretch",
+   "b23": "standard",
+   "ex1": "basic"
+  }
+ },
+ "p23": {
+  "role": "deep-dive",
+  "cards": {
+   "c1": "basic",
+   "c3": "stretch",
+   "b24": "standard",
+   "ex1": "basic"
+  }
+ }
+}

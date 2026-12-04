@@ -1,0 +1,789 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch16",
+  "number": 16,
+  "title": "Fearless concurrency",
+  "slug": "fearless-concurrency",
+  "program_count": 140,
+  "parts": [
+   {
+    "id": "rust:ch16:p0",
+    "number": 1,
+    "title": "Two jobs at once: concurrent, parallel, data race",
+    "kind": "part",
+    "role": "core",
+    "cards": 6,
+    "skim_check": "rust:ch16:p0:q3",
+    "steps": [
+     {
+      "id": "rust:ch16:p0:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p0:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p0:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p0:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p0:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p0:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p0:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Concurrent means parts of a program are independent and can make progress without waiting for each other; they may just take turns. Parallel means they really run at the same moment on different cores. A data race happens when two parts use the same value at the same moment, at least one writes, and nothing orders them; the result is undefined behavior, so safe Rust refuses such code."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p1",
+    "number": 2,
+    "title": "spawn and join: a second line of work",
+    "kind": "part",
+    "role": "core",
+    "cards": 11,
+    "skim_check": "rust:ch16:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch16:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p1:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p1:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p1:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`thread::spawn` starts a closure on a new thread and returns a JoinHandle at once, so main keeps going. `join` makes main wait until the thread has finished and gives back a Result with what the closure returned. Only what is printed or computed after `join` has a fixed order; before it, the lines of main and of the thread can come in any order, and if main ends first the thread may not finish at all."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p2",
+    "number": 3,
+    "title": "move: the thread owns what it uses",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch16:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch16:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p2:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p2:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A thread can run longer than the function that started it, so the closure cannot just borrow local values: a borrow could point at something already freed. The move keyword gives the closure ownership of what it uses, and the thread keeps it until it ends. After that main no longer owns the value and cannot use it, even after join."
+     },
+     {
+      "id": "rust:ch16:p2:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:p2:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p3",
+    "number": 4,
+    "title": "Many threads, results in order",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch16:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch16:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p3:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p3:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Start each thread in a loop and push its JoinHandle into a Vec. Then loop over the Vec and call join on each handle in turn. Each join waits for its own thread, so the results come back in the order of the handles, however the threads finished. Each thread should get its own value, because a Vec moved into the first closure is gone for the next one."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p4",
+    "number": 5,
+    "title": "A channel: sending values between threads",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch16:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch16:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p4:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p4:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "mpsc::channel() gives two ends. The sending thread calls tx.send(value), and main calls rx.recv(), which waits until a value arrives. send moves the value into the channel, so the sender cannot use it afterwards; main receives it and now owns it. Values from one sender come out in the order they were sent."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p5",
+    "number": 6,
+    "title": "Many values, many senders",
+    "kind": "part",
+    "role": "core",
+    "cards": 12,
+    "skim_check": "rust:ch16:p5:q2",
+    "steps": [
+     {
+      "id": "rust:ch16:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p5:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p5:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p5:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p5:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The loop takes values from the receiver one by one, waiting when there is none, and it ends only when every sender is gone. That includes clones made with tx.clone(). If main keeps a sender alive, even without using it, the receiver cannot know that no more values will come, so the loop waits forever. Moving the sender into a thread or calling drop(tx) fixes it."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p6",
+    "number": 7,
+    "title": "Mutex: one at a time, in a single thread first",
+    "kind": "part",
+    "role": "core",
+    "cards": 12,
+    "skim_check": "rust:ch16:p6:q2",
+    "steps": [
+     {
+      "id": "rust:ch16:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p6:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p6:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p6:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p6:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A Mutex holds a value behind a lock. lock() waits until the lock is free, closes it and gives a guard, and the guard lets you read or change the value like a mutable reference, so it must be declared mut to write. There is no unlock: the lock opens when the guard is dropped, at the end of its block or with drop(guard)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p7",
+    "number": 8,
+    "title": "Arc: many owners across threads",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch16:p7:q2",
+    "steps": [
+     {
+      "id": "rust:ch16:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p7:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p7:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p7:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p7:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p7:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A plain move gives a value to one thread only. Arc gives many owners of one value, so several threads can each hold an Arc and read the same data; the data lives until the last Arc is dropped. Arc::clone copies nothing of the data: it only adds an owner to the count, and the count is safe to change from many threads. Arc is the Rc that threads may use."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p8",
+    "number": 9,
+    "title": "Arc<Mutex<T>>: many owners, one value they change",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch16:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p8:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p8:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p8:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p8:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p8:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Each thread has to own the value, because a thread may outlive the function, and a Mutex alone has only one owner: the first thread would take it and the others would have nothing. Arc gives many owners, so every thread holds a clone of the Arc. But Arc alone only lets them read. The Mutex lets one thread at a time change the value, and the lock opens when its guard is dropped. Together no update is lost."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:p9",
+    "number": 10,
+    "title": "Send and Sync: which types may go to a thread",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch16:p9:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch16:p9:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p9:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch16:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch16:p9:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p9:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p9:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch16:p9:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch16:p9:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch16:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Send means a value of the type may be moved to another thread. Sync means a reference to it may be shared between threads. Rust marks each type, and thread::spawn only accepts a closure whose values are all Send; the check happens when the program is built. Rc is not Send because it changes its owner count without any lock, so two threads could corrupt it. Arc is the same idea with a count that is safe; Arc<T> is Send when T is Send and Sync."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch16:project",
+    "number": 11,
+    "title": "Parallel word count",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch16:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch16:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch16:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch16:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch16:exam",
+    "number": 12,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch16:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch16:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

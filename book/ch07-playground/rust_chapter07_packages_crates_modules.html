@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages, crates, modules</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 07</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">07</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 07</p><p class="hero-title" id="lesson-title">Packages, crates, <em>modules</em></p><p class="hero-sub">6 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Modules: boxes with a lid</h2>
+<p>One long file with many functions gets hard to read. A module is a named box inside the file. Everything inside is private by default; pub opens the lid for one item.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>mod kitchen {
+    pub fn cook() {
+        println!(&quot;cook&quot;);
+    }
+}
+
+fn main() {
+    kitchen::cook();
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">cook
+</pre>
+<ul class="read"><li>mod kitchen { ... } makes a module named kitchen. The function cook lives inside it, so its full name is kitchen::cook.</li><li>Items in a module are private: that is the privacy rule. pub in front of fn cook is the lid that opens: it lets code outside the module call it.</li><li>This one file is a whole crate, and main sits at the crate root, the top of the file. The folder with Cargo.toml and the crate is a package.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>crate (the crate root: main.rs)
+├── fn main
+├── front
+│   ├── hosting
+│   └── serving
+└── back
+    └── kitchen
+        └── fn cook   (pub)
+</code></pre>
+<ul class="read"><li>Read it as a family tree. front and back are children of the root. hosting and serving are children of front, and they are siblings.</li><li>The root is the parent of front, and front is the parent of hosting. The whole picture is the module tree.</li><li>A module never shows its contents to the outside by itself. cook can be reached from main only because it carries pub (and the modules on the path to it are reachable).</li></ul>
+<h3>Rules</h3><ul class="rules"><li>mod name { ... } makes a module. A module is a box with a name.</li><li>Everything inside a module is private. Code outside cannot use it.</li><li>pub in front of an item opens that one item to the outside.</li><li>Call an item with its path: kitchen::cook().</li><li>E0603 = the item you named is private.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Paths: from the top or from here</h2>
+<p>A path is the address of an item in the module tree. It can start at the root (crate::) or at the place you stand in (a name, self::, super::).</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn top() -&gt; u32 {
+    100
+}
+
+mod front {
+    pub fn base() -&gt; u32 {
+        5
+    }
+
+    pub fn total() -&gt; u32 {
+        super::top() + self::base()
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, crate::front::base());
+    println!(&quot;{}&quot;, front::base());
+    println!(&quot;{}&quot;, front::total());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">5
+5
+105
+</pre>
+<ul class="read"><li>An absolute path starts at the crate root with crate::. crate::front::base() works from any place in the file, because it always starts at the top.</li><li>A relative path starts where you stand. main is in the root, so front::base() is found from there. self:: means this same module, and super:: means one step up to the parent, like .. in a folder path.</li><li>top has no pub, yet front::total may call it: a child module can use the private items of its parents. The other way round is not allowed.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>code is inside:  front::total()
+
+crate::top()        absolute: start at the root, find top       -&gt; works
+super::top()        relative: one step up (the root), find top  -&gt; works
+self::base()        relative: this module, find base            -&gt; works
+top()               relative: this module has no top            -&gt; not found
+</code></pre>
+<ul class="read"><li>Read it as a trace from inside total. The first three paths all end at a real item. They differ only in where they start.</li><li>The last line is a plain name. Rust looks for top in front only, and top is in the root, so the name is not found.</li><li>Choose crate:: when the code may move to another module later. Choose super:: for a close neighbour that moves together with its parent.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>An absolute path starts with crate:: and begins at the root.</li><li>A relative path starts where you are: a plain name, self:: or super::.</li><li>super:: goes one step up to the parent module.</li><li>A child module can use the private items of its parents; a parent cannot use the private items of its children.</li><li>E0433 = a module name in the path does not exist (often a typo).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Private fields: the struct has a lid for each field</h2>
+<p>A pub struct opens the name of the struct, not its fields. Each field is private unless it has its own pub.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>mod front {
+    pub struct Breakfast {
+        pub toast: String,
+        seasonal_fruit: String,
+    }
+
+    impl Breakfast {
+        pub fn new(toast: &amp;str) -&gt; Breakfast {
+            Breakfast {
+                toast: String::from(toast),
+                seasonal_fruit: String::from(&quot;peach&quot;),
+            }
+        }
+
+        pub fn fruit(&amp;self) -&gt; &amp;str {
+            &amp;self.seasonal_fruit
+        }
+    }
+}
+
+fn main() {
+    let meal = front::Breakfast::new(&quot;rye&quot;);
+    println!(&quot;{}&quot;, meal.toast);
+    println!(&quot;{}&quot;, meal.fruit());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">rye
+peach
+</pre>
+<ul class="read"><li>The field toast has pub, so main reads it as meal.toast.</li><li>The field seasonal_fruit has no pub. It is a private field: main cannot read it, so the struct gives out the value through a pub fn fruit(&amp;self) instead.</li><li>The pub fn new is the door in. It sits inside the module, so it can set the private field, and main calls it as front::Breakfast::new(&quot;rye&quot;).</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>mod front
+  pub struct Breakfast
+    pub toast            main: meal.toast           -&gt; works
+    seasonal_fruit       main: meal.seasonal_fruit  -&gt; not allowed (E0616)
+  impl Breakfast
+    pub fn fruit(&amp;self)  main: meal.fruit()         -&gt; works
+</code></pre>
+<ul class="read"><li>Read it as a table of one struct. Each row is a field or a function, and the last column says what main may do with it.</li><li>Only the rows with pub open to main. The row without pub is a private field, and naming it from main stops the build with E0616.</li><li>The fruit function has pub, and it sits in the same module as the field, so it may read the field and hand it out.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A pub struct opens the name of the struct. Each field keeps its own privacy.</li><li>A field with pub can be read from outside the module. A field without it cannot.</li><li>A struct literal from outside the module needs every field to be pub.</li><li>A pub fn inside the module can read a private field and hand the value out.</li><li>E0616 = you read a private field from outside. E0451 = you build a struct from outside with a private field.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · use: say the long name once</h2>
+<p>A long path can be given a short name with use. The short name works only in the module where the use line is written.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>mod front {
+    pub mod hosting {
+        pub fn add(a: u32, b: u32) -&gt; u32 {
+            a + b
+        }
+    }
+}
+
+use front::hosting::add;
+
+fn main() {
+    println!(&quot;{}&quot;, add(1, 3));
+    println!(&quot;{}&quot;, add(2, 4));
+    println!(&quot;{}&quot;, add(5, 5));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">4
+6
+10
+</pre>
+<ul class="read"><li>A use line says: this short name means that path. use front::hosting::add; lets add stand for front::hosting::add from that line on.</li><li>The line sits at the crate root, the same box as main, so main can use the short name. A use line does not move the function: it still lives in hosting.</li><li>A short name made by use is an alias: a second name for the same item. The item itself does not change.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>crate root (the box of main)
+  use front::hosting::add;     add is a short name here
+  fn main                      add(1, 3)  -&gt; works
+
+  mod kitchen                  a child module, its own box
+    fn cook                    add(2, 4)  -&gt; not found (E0425)
+</code></pre>
+<ul class="read"><li>Read it as two boxes. The use line belongs to the root box, so only the root box gets the short name add.</li><li>The child kitchen has its own box. It does not get the use line of its parent, so the bare name add is not found there, and the compiler stops with E0425.</li><li>To fix it, write a use line inside kitchen too, or call the function with a path that starts at crate::.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>mod house {
+    pub mod garden {
+        pub fn open() {
+            println!(&quot;garden is open&quot;);
+        }
+
+        pub struct Seed {
+            pub weight: u32,
+        }
+    }
+}
+
+use crate::house::garden;
+use crate::house::garden::Seed;
+
+fn main() {
+    garden::open();
+    let s = Seed { weight: 3 };
+    println!(&quot;seed weight {}&quot;, s.weight);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">garden is open
+seed weight 3
+</pre>
+<ul class="read"><li>For a function, use the parent module: use crate::house::garden; lets the call read garden::open(). The call still shows which module the function comes from.</li><li>For a struct, use the full path: use crate::house::garden::Seed; brings Seed in directly, so the code writes Seed { ... } with no module name in front.</li><li>Both use lines sit in the box of main, so main can use the short names. Pick the parent for functions and the full name for structs and enums.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>use path::name; gives name a short name in this module.</li><li>A use line does not move code. Usual style: for a function, use its parent module and call hosting::add(..); for a struct or enum, use the full name.</li><li>A child module does not get the use lines of its parent; it needs its own.</li><li>use path::name as other; gives the name a second name, so two clashing names can both be used.</li><li>E0425 = a name is not found in this module. E0252 = two names in one module are the same name.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Shorter paths: re-export, nested and glob use</h2>
+<p>Callers should not need to know how your modules are arranged inside. A re-export gives an item a short public path in the module that holds it. The code does not move.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>mod shop {
+    mod inner {
+        pub fn price() -&gt; u32 {
+            20
+        }
+    }
+
+    pub use self::inner::price;
+}
+
+fn main() {
+    println!(&quot;{}&quot;, shop::price());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">20
+</pre>
+<ul class="read"><li>pub use self::inner::price; is a re-export. It gives price a short public path in shop, so main can call shop::price(). The function is still in inner.</li><li>inner has no pub, so code outside shop cannot name it. The re-export still works, because inner is visible inside shop. Two more forms of use are in the next card: a nested path use a::{b, c}; and a glob use a::*;.</li><li>Callers see only the short path. If you move price to another module later, you change one pub use line, and main does not change.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>use std::cmp::{max, min};   // nested path: two names from one path
+use std::fmt;               // std is the standard library that comes with Rust
+use shop::*;                // glob: every pub item of shop, by its short name
+</code></pre>
+<ul class="read"><li>use std::cmp::{max, min}; brings max and min into this file in one line. It does the same as two lines, use std::cmp::max; and use std::cmp::min;.</li><li>std is the standard library. Every Rust program can use it, so use std::fmt; works with nothing else to set up. Keep std lines short and plain.</li><li>use shop::*; is a glob. It is quick to write, but the file does not list which names came in. Name the items you use when you can.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>pub use path::name; gives name a short public path. The code does not move.</li><li>use a::{b, c}; brings several names from one path in one line.</li><li>use a::*; brings every pub item of a. Use it sparingly.</li><li>use std::name; brings a module of the standard library into the file.</li><li>E0603 = a module or item on the path is private, so the caller may not use it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Modules in their own files</h2>
+<p>A long main.rs is hard to read. Rust lets one module live in its own file. A line mod name; with a semicolon tells the compiler to load that file.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>src/
+├── main.rs              // mod garden;
+├── garden.rs            // mod vegetables;
+└── garden/
+    └── vegetables.rs
+</code></pre>
+<ul class="read"><li>The line mod garden; in main.rs makes Rust load the file src/garden.rs. Rust reads that file as the body of the module garden. The other way is a folder with a mod.rs file, src/garden/mod.rs. Older projects use it, and it works the same.</li><li>Inside garden.rs, the line mod vegetables; makes Rust look for src/garden/vegetables.rs. The folder name is the parent module name, so the file sits one level below its parent file.</li><li>A module written with braces, like mod tools { ... }, needs no file. The braces are its body. Only the form with a semicolon loads a file.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>[package]
+name = &quot;garden&quot;
+
+[dependencies]
+rand = &quot;0.8&quot;
+</code></pre>
+<ul class="read"><li>Cargo.toml is the file cargo new makes. [package] gives the package its name. This is the file that sits next to src/, not inside it.</li><li>The last section lists the packages this program needs. rand = &quot;0.8&quot; asks Cargo to fetch the package rand. This page only shows the text and cannot run it.</li><li>You do not need this section for this chapter. Read the card only to know that the file exists.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>mod name; with a semicolon tells Rust to load the module from a file.</li><li>The file is src/name.rs, or src/name/mod.rs in the older form.</li><li>A mod line inside name.rs looks in the folder src/name/.</li><li>mod name { ... } with braces needs no file.</li><li>The file name must match the module name.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Bank</h2>
+<p>Build a small bank in four steps, about 25 minutes. Step 1 opens an account and reads its owner, step 2 adds money, step 3 writes a summary in a module of its own, and step 4 re-exports open. Each step has its own test box. todo!() marks a place where you write code: replace it. Do them in order: every starter already holds the steps before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch07.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

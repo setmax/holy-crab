@@ -1,0 +1,863 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch4",
+  "number": 4,
+  "title": "Ownership",
+  "slug": "ownership",
+  "program_count": 135,
+  "parts": [
+   {
+    "id": "rust:ch4:p1",
+    "number": 1,
+    "title": "The stack: one frame per call",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch4:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch4:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Every call of a function gets its own frame on the stack, and the frame holds that call's variables. When the function returns, its frame is removed and its variables are gone. A function sees only its own frame, so a value that must outlive the call has to be returned."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p2",
+    "number": 2,
+    "title": "The heap: where growing data lives",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch4:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch4:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The text lives on the heap. The variable in the frame holds a pointer to it, and the length. Because the heap place can grow, a `String` or a `Vec` can grow while the frame keeps a fixed size. A `Box` works the same way, and `*b` follows its pointer to the value."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p3",
+    "number": 3,
+    "title": "Move: one owner for each heap value",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch4:p3:q3",
+    "steps": [
+     {
+      "id": "rust:ch4:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p3:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p3:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The heap data is not duplicated. It moves to `b`, the new owner. `a` cannot be used any more, and the data is freed once, when its owner goes out of scope. Two owners would free it twice, which is undefined behavior."
+     },
+     {
+      "id": "rust:ch4:p3:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:p3:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p4",
+    "number": 4,
+    "title": "`.clone()`: when you really need both",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch4:p4:q3",
+    "steps": [
+     {
+      "id": "rust:ch4:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p4:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p4:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`.clone()` makes a second area on the heap with the same contents and gives it to the new name. The old name keeps its own data and can still be used. It costs time and memory, because the data is made again."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p5",
+    "number": 5,
+    "title": "References: lend a value without giving it away",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch4:p5:q3",
+    "steps": [
+     {
+      "id": "rust:ch4:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p5:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p5:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A `&` makes a reference: a value that points to a variable without taking it. The function borrows the text, and the caller still owns it, so the caller can use it after the call. A `*` follows a reference to the value it points to."
+     },
+     {
+      "id": "rust:ch4:p5:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:p5:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p6",
+    "number": 6,
+    "title": "Permissions: who may read, write, or own",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch4:p6:q3",
+    "steps": [
+     {
+      "id": "rust:ch4:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p6:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p6:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A reference takes away the write permission from its owner while the reference is still used later. A push writes to `v`, so it is an error (E0502) if the reference is used after it. The permissions come back at the last use of the reference, and then the write is allowed."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p7",
+    "number": 7,
+    "title": "Mutable references: changing what you borrow",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch4:p7:q3",
+    "steps": [
+     {
+      "id": "rust:ch4:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p7:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p7:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p7:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p7:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A `&mut` reference lets a function change the value it points to. The place must be declared `mut`. While a `&mut` is alive, the owner cannot read or write the value, and only one `&mut` may be alive at a time. The lend ends at the last line that uses the reference, and then the owner can use the value again."
+     },
+     {
+      "id": "rust:ch4:p7:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:p7:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p8",
+    "number": 8,
+    "title": "Returned references and the flow permission",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch4:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p8:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p8:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p8:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p8:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p8:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A function may return a reference only if Rust can tell which input it points into. A reference must never outlive its value, so a function cannot return a reference to a value it made itself. When the result must stand on its own, return an owned String, for example by cloning the text."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p9",
+    "number": 9,
+    "title": "Copy types and taking out of a Vec",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch4:p9:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p9:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p9:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p9:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p9:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p9:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p9:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p9:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An `i32` is Copy, so indexing gives a copy and the `Vec` keeps its number. A `String` is not Copy, and the `Vec` owns it, so indexing cannot take it out. A `&` in front of `names[0]` looks at the item instead."
+     },
+     {
+      "id": "rust:ch4:p9:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:p9:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p10",
+    "number": 10,
+    "title": "Slices: a look into part of the data",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch4:p10:q3",
+    "steps": [
+     {
+      "id": "rust:ch4:p10:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p10:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p10:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p10:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p10:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p10:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p10:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p10:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p10:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A slice is a look into part of a String, an array or a Vec. It holds a start and an end, and it does not copy the data. While the slice is used, the original data must stay the same, because the slice looks straight into it. So a change must wait until the last use of the slice."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:p11",
+    "number": 11,
+    "title": "Two &mut: numbers work, array slots do not",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 8,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch4:p11:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch4:p11:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p11:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch4:p11:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch4:p11:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch4:p11:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p11:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch4:p11:ex1",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch4:p11:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Tuple numbers are separate places, so the borrow checker sees that the two `&mut` never overlap. Array slots are all part of one array, so two `&mut` into it overlap as far as the check can tell. A refusal only means the check could not prove the program safe. It does not prove the program dangerous."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch4:project",
+    "number": 12,
+    "title": "Word-list toolkit",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch4:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch4:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch4:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch4:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch4:exam",
+    "number": 13,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch4:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch4:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

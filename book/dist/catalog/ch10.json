@@ -1,0 +1,1026 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch10",
+  "number": 10,
+  "title": "Generics, Traits and Lifetimes",
+  "slug": "generics-traits-and-lifetimes",
+  "program_count": 189,
+  "parts": [
+   {
+    "id": "rust:ch10:p1",
+    "number": 1,
+    "title": "Why generics, and generic functions",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p1:p2_c1",
+    "steps": [
+     {
+      "id": "rust:ch10:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p1:c3",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p1:p2_c1",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p1:b2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Generics let one function or type work for many types, so the logic is written once instead of copied for each type. A bare T supports nothing: before the body can compare, print or copy a T, the signature [[must carry a trait bound]] (PartialOrd, Display, Copy, ...) that promises the ability.\n\nThe body moves a T out of a borrowed slice (list[0] and the pattern &item), and a generic T is not Copy, so the compiler refuses to move out of a slice. Fix 1: add Copy (T: PartialOrd + Copy) so the value is copied. Fix 2: return a reference, &T, so nothing is moved (or use Clone and call .clone())."
+     },
+     {
+      "id": "rust:ch10:p1:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:p1:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p3",
+    "number": 2,
+    "title": "Generic structs and enums: Option and Result",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p3:p4_c2",
+    "steps": [
+     {
+      "id": "rust:ch10:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p3:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p3:p4_c2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p3:b3",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "With one parameter T, every field of type T must be the same type in a given value. If fields need different types [[you need a second parameter]] (T, U). Point<i32> and Point<f64> are two different types created from the same definition; each has its own layout, and they cannot be mixed.\n\nOption<T> is a normal generic enum: enum Option<T> { Some(T), None }. Result<T, E> has two parameters. A value like None or Ok(1) does not tell the compiler every parameter (T for None, E for Ok), and nothing else in the code decides it, so [[you must annotate the type or use the turbofish]]."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p5",
+    "number": 3,
+    "title": "Generic methods and specialised impls",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p5:c2",
+    "steps": [
+     {
+      "id": "rust:ch10:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p5:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p5:c2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p5:b5",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "impl<T> Point<T> declares a type parameter and defines methods for every Point<T>. impl Point<f32> has no declaration: it defines methods only for Point<f32>, so other instantiations like Point<i32> do not get them. Use the first for [[behaviour that works for any T]], the second for behaviour that [[only makes sense for one concrete type]] (for example distance using f32 math)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p6",
+    "number": 4,
+    "title": "Performance: monomorphization",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p6:c2",
+    "steps": [
+     {
+      "id": "rust:ch10:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p6:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p6:c2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p6:b6",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Monomorphization means the compiler turns generic code into [[a separate concrete copy for each type]] it is used with, so calls are direct and can be inlined: no run-time cost. The cost is [[b:bigger binary size and longer compile time]] (one copy per type used)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p7",
+    "number": 5,
+    "title": "Defining a trait",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p7:c3",
+    "steps": [
+     {
+      "id": "rust:ch10:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p7:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p7:c3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p7:b7",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p7:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "[[A trait is a contract]]: a set of method signatures (and optionally defaults) that a type can promise to provide. A type implements it with impl Trait for Type and must write [[every required method with the exact signature]]. A forgotten method is error E0046; a method name that is not in the trait is E0407. The trait must also be in scope to call its methods."
+     },
+     {
+      "id": "rust:ch10:p7:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:p7:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p8",
+    "number": 6,
+    "title": "Implementing on types and the orphan rule",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p8:c2",
+    "steps": [
+     {
+      "id": "rust:ch10:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p8:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p8:c2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p8:b8",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p8:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "You may implement a trait for a type [[only if the trait or the type is defined in your own crate]]. It exists for coherence: if two crates could implement the same foreign trait for the same foreign type, the compiler could not choose between them. The [[b:newtype pattern]] wraps the foreign type in a local tuple struct (struct Wrapper(Vec<String>)); the wrapper is local, so you may implement the foreign trait on it, at no run-time cost."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p9",
+    "number": 7,
+    "title": "Default implementations",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p9:c3",
+    "steps": [
+     {
+      "id": "rust:ch10:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p9:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p9:c3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p9:b9",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p9:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A default method has [[a body inside the trait]], so implementors may skip it. A default can call the trait's other methods (including required ones), and a type can override it by writing the method in its impl with the exact same signature; calls then use the override. A default body can assume only what the trait promises (its methods and supertraits), so to use something like Debug on Self you [[b:add a supertrait]]: trait Shape: Debug."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p10",
+    "number": 8,
+    "title": "Traits as parameters",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p10:c2",
+    "steps": [
+     {
+      "id": "rust:ch10:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p10:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p10:c2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p10:b10",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p10:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "They mean the same thing: impl Trait in argument position is [[shorthand for an anonymous generic parameter]] with that bound, with static dispatch. The named form is needed when [[two parameters must be the same type]] (one T used twice), when you need to name T elsewhere (return type, where clause, turbofish), or for more complex bounds. With impl Trait on two parameters, each may be a different type."
+     },
+     {
+      "id": "rust:ch10:p10:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:p10:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p11",
+    "number": 9,
+    "title": "Multiple bounds and where clauses",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p11:c3",
+    "steps": [
+     {
+      "id": "rust:ch10:p11:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p11:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p11:c3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p11:b11",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p11:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p11:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Combine bounds with +, e.g. T: Display + PartialOrd, which requires all of them. Use a where clause when bounds make the signature hard to read, or when you need a bound that inline syntax cannot express (like Vec<T>: Debug). [[Ask only for the abilities the body actually uses]] (printing needs Display, > needs PartialOrd, clone needs Clone), because each extra bound reduces which types callers can pass."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p12",
+    "number": 10,
+    "title": "Returning types that implement traits",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p12:c3",
+    "steps": [
+     {
+      "id": "rust:ch10:p12:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p12:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p12:c3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p12:b12",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p12:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p12:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A function that returns impl Trait promises to return something that has the trait, and [[hides the real (concrete) type]] from the caller. The caller can use only what the trait promises: calling a trait method works, reading a field of the hidden type does not (E0609). The function still returns [[exactly one concrete type]]. If an if/else returns two different types, rustc reports E0308 even when both have the trait. Fixing that needs a tool taught in a later chapter."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p13",
+    "number": 11,
+    "title": "Conditional methods and blanket impls",
+    "kind": "part",
+    "role": "core",
+    "cards": 5,
+    "skim_check": "rust:ch10:p13:c4",
+    "steps": [
+     {
+      "id": "rust:ch10:p13:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p13:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p13:c4",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p13:b13",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p13:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p13:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A [[b:blanket impl]] is one impl that gives a trait to every type that already has a bound, for example impl<T: Named> Describe for T: every type with Named gets Describe, and you write the code once. std example: ToString is a blanket impl for every type with Display, so .to_string() works on anything printable. If you add a second impl of the same trait for a type the blanket impl already covers (like Dog above), [[two impls fit one type]]. That is error E0119, because rustc would not know which one to run. A bound on an impl block of a struct works in a similar way: its methods exist only for types that satisfy the bound."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p14",
+    "number": 12,
+    "title": "Dangling references and the borrow checker",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 5,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:p14:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p14:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p14:p15_c1",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p14:b16",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p14:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p14:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A dangling reference points to memory whose owner has already been dropped. Rust rejects code that could create one: the compiler checks that every reference is used [[only while the value it borrows is still alive]] (a value is dropped at the end of its scope). A function that creates a value should return it by value (move ownership to the caller), not a reference to it.\n\nA borrow lasts from where the reference is created [[until its last use]] (non-lexical lifetimes), not until the end of the scope. While a reference will still be used, the owner cannot be mutated (for example pushing to a Vec that is borrowed), moved, or dropped; each of these would leave the reference dangling or see inconsistent data."
+     },
+     {
+      "id": "rust:ch10:p14:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:p14:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p16",
+    "number": 13,
+    "title": "Generic lifetimes in functions",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 5,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:p16:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p16:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p16:c2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p16:b17",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p16:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p16:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The output reference may come from x or y depending on a run-time condition, and the compiler cannot tell which, so it does not know how long the result is valid and reports a missing lifetime specifier. Writing fn longest<'a>(x: &'a str, y: &'a str) -> &'a str says the result is [[valid for as long as both inputs are]], i.e. the shorter of the two. It describes the relationship; it [[does not change how long any value lives]]."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p17",
+    "number": 14,
+    "title": "Lifetime annotations: the syntax and the relationships",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:p17:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch10:p17:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p17:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p17:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p17:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p17:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p17:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p17:c3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p17:b19",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p17:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p17:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Ask where the returned reference points into and [[tie the output only to those inputs]]; inputs that are only read stay unannotated, which gives callers more freedom. A lifetime annotation only describes relationships between references that already exist; it cannot make a local value outlive its function, so returning a reference to a local is [[always an error]] (E0515) and the fix is to return an owned value."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p19",
+    "number": 15,
+    "title": "Lifetimes in struct definitions",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:p19:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch10:p19:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p19:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p19:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p19:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p19:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p19:c2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p19:b20",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p19:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p19:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A reference field points into data owned elsewhere, so the struct [[must not outlive that data]]. The lifetime parameter (struct Excerpt<'a> { part: &'a str }) records that link, and the compiler rejects any use of the struct after its data is gone. [[Store a String (own the data)]] when the struct must outlive the source, be stored, or be sent to another thread; borrow for short-lived views like parsers."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p20",
+    "number": 16,
+    "title": "Lifetime elision",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 8,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:p20:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch10:p20:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p20:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p20:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p20:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p20:c3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p20:b21",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p20:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p20:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Rule 1: each elided reference in the inputs gets its own lifetime. Rule 2: if there is exactly one input lifetime, it is given to all elided output lifetimes. Rule 3: if one of the inputs is &self or &mut self, the output gets self's lifetime. You must write lifetimes yourself when, after applying the rules, [[an output reference still has no lifetime]] (for example two reference inputs and no self), or when the output should follow a different input than the rules choose."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p21",
+    "number": 17,
+    "title": "Lifetimes in methods, and the 'static lifetime",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:p21:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch10:p21:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p21:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p21:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p21:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p21:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p21:c2",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p21:c4",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p21:b23",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p21:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p21:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The impl block [[must declare the struct's lifetime parameter]] (impl<'a> Excerpt<'a>) so the methods can use it. With &self, an elided output follows the borrow of self (rule 3), so the result cannot outlive the struct value; returning &'a str ties the result to the data the struct points to, so it can outlive the struct value. &'static T is valid for the whole run (string literals are the example). As a bound, T: 'static means T holds no short-lived borrows, not that it lives forever; owned types such as String satisfy it, a reference to a local does not."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:p23",
+    "number": 18,
+    "title": "Generics, bounds and lifetimes together",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 8,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:p23:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch10:p23:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p23:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch10:p23:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch10:p23:c1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p23:c3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch10:p23:b24",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch10:p23:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch10:p23:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "'a ties the returned reference to the input x: the output is valid only as long as x is. T is a generic type parameter, so the function works for many types and the compiler makes one copy per concrete type. The bound T: Display promises that T can be formatted with {}, which is what lets the body print or format t. [[Lifetimes are declared before type parameters]], and lifetimes have no run-time effect."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch10:project",
+    "number": 19,
+    "title": "Score board",
+    "kind": "project",
+    "role": "core",
+    "cards": 5,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch10:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch10:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch10:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch10:project:s4",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch10:project:s5",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch10:exam",
+    "number": 20,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch10:exam:q1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch10:exam:q15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

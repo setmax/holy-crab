@@ -1,0 +1,518 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch8",
+  "number": 8,
+  "title": "Common Collections",
+  "slug": "common-collections",
+  "program_count": 79,
+  "parts": [
+   {
+    "id": "rust:ch8:p1",
+    "number": 1,
+    "title": "Vec: a list that can grow",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch8:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch8:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch8:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch8:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch8:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A `Vec` is a list that can grow with `push`. `v[i]` gives the item at index `i` and panics at run time if the place does not exist. `v.get(i)` gives `Some(item)` or `None` and never panics, so you use it when the place may be missing and handle `None` with a `match`."
+     },
+     {
+      "id": "rust:ch8:p1:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:p1:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch8:p2",
+    "number": 2,
+    "title": "Loop over a Vec, and change it",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch8:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch8:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch8:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch8:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch8:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "You loop with `for x in &mut v` and write `*x` to change each item in place. A reference into a `Vec` must not live while you `push`, because a `push` may move the whole list to new memory when it grows, and the reference would point at nothing. The compiler stops this with `E0502`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch8:p3",
+    "number": 3,
+    "title": "Build a String",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch8:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch8:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch8:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch8:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch8:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Pick `push_str` to add a piece of text and `push` to add one char. `s + &t` moves `s` into the result and adds the borrowed `t`, so `s` cannot be used afterward. `format!` builds a new `String` and only borrows its parts."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch8:p4",
+    "number": 4,
+    "title": "Letters, bytes and UTF-8",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch8:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch8:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch8:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch8:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "In UTF-8 a letter can take one to four bytes, so `len()` counts bytes, not letters. `s.chars()` goes through the chars one at a time in a `for` loop. You cannot index a `String` with `s[0]`, and a slice `&s[a..b]` panics when a cut falls inside a letter."
+     },
+     {
+      "id": "rust:ch8:p4:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:p4:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch8:p5",
+    "number": 5,
+    "title": "A hash map: find a value by its key",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch8:p5:q2",
+    "steps": [
+     {
+      "id": "rust:ch8:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch8:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch8:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch8:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A `HashMap` stores pairs. `get(key)` gives `Some(&value)` or `None`, and a `match` reads it. `insert` moves a `String` key into the map, so the old name cannot be used afterward; `clone` gives the map its own copy when you still need the name."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch8:p6",
+    "number": 6,
+    "title": "Count with a map: entry and or_insert",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch8:p6:q2",
+    "steps": [
+     {
+      "id": "rust:ch8:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch8:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch8:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch8:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch8:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch8:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch8:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`entry(key).or_insert(0)` puts 0 in when the key is missing, and it keeps the old value when the key is there. It gives back a `&mut` reference to the value. You write `*count += 1` because `count` is that reference, and the star reaches the number inside the map."
+     },
+     {
+      "id": "rust:ch8:p6:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:p6:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch8:project",
+    "number": 7,
+    "title": "Word stats",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch8:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch8:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch8:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch8:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch8:exam",
+    "number": 8,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch8:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch8:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,2673 @@
+{
+  "_help": "Concept map for the whole Brown Rust book (chapters 1-21). Same shape as ch10-playground/taught.json: `concepts[]` with id, from, why, code (regex run on code fields), prose (regex run on text and on // comments; case-sensitive, write [Cc] where needed). A card that uses a concept before `from` fails check-taught.js. Domain-agnostic: a new course = a new file in this format. Written by Fable 5.1 on 2026-11-10 from plans/brown-outline.md plus grep of the Brown sources; not yet wired into any build.",
+  "_format": {
+    "from": "Where the concept is first allowed. `chN` = from the first part of chapter N. `chN.pM` = from part M of chapter N (only ch10 and ch11 have part numbers today; ch11 numbers follow the chapter plan (private)). A planner replaces `chN` by `chN.pM` when the chapter plan fixes its parts.",
+    "at": "Brown section that teaches it (informational, e.g. `4.2`). The checker ignores it.",
+    "needs": "Concept ids this concept depends on. A chapter plan may not teach a concept before all of its `needs` are taught. The checker ignores it today; a future script can verify the order.",
+    "jargon": "true = a word the ch10 regex missed or a word the book uses without a plain definition. The writer must give it one plain line at `from`.",
+    "chapters": "One row per chapter: hard/easy label, Brown sections, spine (the ch4->10->13->15->17/18->20 chain that every later chapter leans on).",
+    "ord_extension": "check-taught.js today maps `pN` -> N and `chN` -> 100+N. To read this file, change `ord` to: `chN` -> N*1000, `chN.pM` -> N*1000+M, bare `pM` -> CURRENT_CHAPTER*1000+M (CURRENT_CHAPTER = the chapter whose parts are being checked). Nothing else in the checker changes. For the ch10 build this file is NOT used yet; ch10 keeps its own taught.json until the owner says otherwise."
+  },
+  "_notes": [
+    "Chapter numbers are the Brown FILE numbers: ch16 concurrency, ch17 async, ch18 OOP + trait objects, ch19 patterns, ch20 advanced features, ch21 web server. Today's ch10 taught.json says `dyn-trait-object from ch17` and `threads-async-unsafe from ch20` (older book numbering). That was harmless for ch10 (every chN is later than p23) but here the numbers are corrected: dyn = ch18, threads = ch16, unsafe = ch20.",
+    "Engine syntax is exempt (no concept, allowed everywhere): `#[test]`, `#[cfg(test)]`, `mod tests`, `use super::*`, `assert!`, `assert_eq!`, `assert_ne!`, `todo!()`, `println!`, `format!`, `{}` / `{:?}` placeholders. Exercises use the test box from chapter 1, so the writer explains it once as 'the test box checks your answer' and ch11 then teaches what it really is. The ch11 concepts below cover only what ch11 adds (should_panic, Result tests, flags, cfg(test) meaning, integration tests).",
+    "Prose regexes for English words that are also Rust ideas (move, match, reference, drop, place) are written to match the Rust sense only (capital word, a fixed phrase, or the code form). A prose regex that fires on plain English is a bug: fix the regex, do not add a baseline line.",
+    "Three regexes changed from today's taught.json: (1) `iterator` no longer catches `.iter()` inside a `for` header and no longer catches `.rev()` (Brown 8.1 teaches `for x in v.iter()`, Brown 3.5 uses `(1..4).rev()`); those moved to `iter-for-loop` (ch8) and `for-range` (ch3). The rest of the ch13 regex is unchanged. (2) `box-smart-pointer` is split: `box-basic` (`Box::new`, ch4.1, Brown teaches it there) and `smart-pointer` (Rc/RefCell/Cell/Mutex/Arc, ch15). (3) `dyn-trait-object` excludes the fixed phrase `Box<dyn Error>`, which gets its own concept `box-dyn-error` at ch9.2 (Brown says 'read it as any kind of error' there). Each of these is also an open question below because it changes what ch10 cards may use.",
+    "Derive lists: `#[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Eq, Ord, Hash, Default)]` are allowed as NAMES from ch5.2 (`derive-attribute`): the writer says 'derive = an impl written for you' once. What each trait means is taught in ch10 (p8 'derive is an impl', Display/Debug/Clone/PartialOrd) and Appendix C; `default-trait`, `eq-ord-hash` carry the explicit use.",
+    "Error codes: a concept whose error code a card shows (`expect: 'E0382'`) is not caught by the regex, because `expect` is a skipped key. The writer rule (template rule 8) is: an error code may be shown only when the concept behind it is taught; the Haiku review checklist asks this.",
+    "The `_open_questions` list holds every placement I was not sure about. The owner decides; until then the entry keeps the Brown placement."
+  ],
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Getting started",
+      "hard": false,
+      "brown": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "spine": false,
+      "note": "Install, hello world, cargo. For the pre-track only; the playground has no cards here except 'what is a program'."
+    },
+    {
+      "id": "ch2",
+      "title": "Guessing game (tutorial)",
+      "hard": false,
+      "brown": [
+        "2.0"
+      ],
+      "spine": false,
+      "note": "Read-along. It previews match, Result, use, expect, loop. Our version: one worked example per preview, no new concept is tested here; the checker treats the previews as allowed from ch2 only inside ch2 cards (see open question 1)."
+    },
+    {
+      "id": "ch3",
+      "title": "Common programming concepts",
+      "hard": false,
+      "brown": [
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5"
+      ],
+      "spine": false
+    },
+    {
+      "id": "ch4",
+      "title": "Ownership",
+      "hard": true,
+      "brown": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5"
+      ],
+      "spine": true,
+      "note": "Brown's permissions model (R/W/O, flow F) is the base of every later borrow explanation. Every step, 3 predict cards, trace cards."
+    },
+    {
+      "id": "ch5",
+      "title": "Structs",
+      "hard": false,
+      "brown": [
+        "5.1",
+        "5.2",
+        "5.3"
+      ],
+      "spine": false
+    },
+    {
+      "id": "ch6",
+      "title": "Enums and match",
+      "hard": false,
+      "brown": [
+        "6.1",
+        "6.2",
+        "6.3",
+        "6.4"
+      ],
+      "spine": false,
+      "note": "Easy syntax, but match exhaustiveness and 'how matches interact with ownership' deserve predict cards."
+    },
+    {
+      "id": "ch7",
+      "title": "Packages, crates, modules",
+      "hard": false,
+      "brown": [
+        "7.1",
+        "7.2",
+        "7.3",
+        "7.4",
+        "7.5"
+      ],
+      "spine": false,
+      "note": "Single-file playground: modules inline. File layout (mod.rs, src/) stays prose."
+    },
+    {
+      "id": "ch8",
+      "title": "Collections",
+      "hard": false,
+      "brown": [
+        "8.1",
+        "8.2",
+        "8.3",
+        "8.4"
+      ],
+      "spine": false
+    },
+    {
+      "id": "ch9",
+      "title": "Error handling",
+      "hard": false,
+      "brown": [
+        "9.1",
+        "9.2",
+        "9.3"
+      ],
+      "spine": false,
+      "note": "`?` and `Box<dyn Error>` come here. Brown's closure preview in unwrap_or_else is replaced by match (open question 4)."
+    },
+    {
+      "id": "ch10",
+      "title": "Generics, traits, lifetimes",
+      "hard": true,
+      "brown": [
+        "10.0",
+        "10.1",
+        "10.2",
+        "10.3",
+        "10.4"
+      ],
+      "spine": true,
+      "note": "Built: 23 parts (p14 parked). See size budget in chapter-template.md."
+    },
+    {
+      "id": "ch11",
+      "title": "Testing",
+      "hard": false,
+      "brown": [
+        "11.0",
+        "11.1",
+        "11.2",
+        "11.3"
+      ],
+      "spine": false,
+      "note": "Planned in ch11-mastery-plan.md (17 parts: too many for an easy chapter; template says 8-10)."
+    },
+    {
+      "id": "ch12",
+      "title": "I/O project (minigrep)",
+      "hard": false,
+      "brown": [
+        "12.1",
+        "12.2",
+        "12.3",
+        "12.4",
+        "12.5",
+        "12.6"
+      ],
+      "spine": false,
+      "note": "A project chapter: one mini-project, not parts. Only 5 new concepts."
+    },
+    {
+      "id": "ch13",
+      "title": "Closures and iterators",
+      "hard": true,
+      "brown": [
+        "13.1",
+        "13.2",
+        "13.3",
+        "13.4"
+      ],
+      "spine": true
+    },
+    {
+      "id": "ch14",
+      "title": "More about Cargo",
+      "hard": false,
+      "brown": [
+        "14.1",
+        "14.2",
+        "14.3",
+        "14.4",
+        "14.5"
+      ],
+      "spine": false,
+      "note": "Mostly prose; doc comments are the only code concept. 3-4 parts."
+    },
+    {
+      "id": "ch15",
+      "title": "Smart pointers",
+      "hard": true,
+      "brown": [
+        "15.1",
+        "15.2",
+        "15.3",
+        "15.4",
+        "15.5",
+        "15.6"
+      ],
+      "spine": true
+    },
+    {
+      "id": "ch16",
+      "title": "Fearless concurrency",
+      "hard": true,
+      "brown": [
+        "16.1",
+        "16.2",
+        "16.3",
+        "16.4"
+      ],
+      "spine": false,
+      "note": "Output order is not deterministic: predict cards ask for counts or sets, never line order."
+    },
+    {
+      "id": "ch17",
+      "title": "Async",
+      "hard": true,
+      "brown": [
+        "17.0",
+        "17.1",
+        "17.2",
+        "17.3",
+        "17.4",
+        "17.5",
+        "17.6"
+      ],
+      "spine": true,
+      "note": "Needs the `trpl` crate (not std): the single-file rustc engine cannot run it. Needs an offline cargo mode in build.js or the chapter stays worked-example + predict only (open question 7)."
+    },
+    {
+      "id": "ch18",
+      "title": "OOP and trait objects",
+      "hard": true,
+      "brown": [
+        "18.1",
+        "18.2",
+        "18.3",
+        "18.4",
+        "18.5"
+      ],
+      "spine": true,
+      "note": "Home of dyn, vtable, static vs dynamic dispatch (the parked ch10 p14 goes here)."
+    },
+    {
+      "id": "ch19",
+      "title": "Patterns and matching",
+      "hard": false,
+      "brown": [
+        "19.1",
+        "19.2",
+        "19.3"
+      ],
+      "spine": false
+    },
+    {
+      "id": "ch20",
+      "title": "Advanced features",
+      "hard": true,
+      "brown": [
+        "20.1",
+        "20.2",
+        "20.3",
+        "20.4",
+        "20.5"
+      ],
+      "spine": true,
+      "note": "Five unrelated topics; plan it as five short modules, not one flow."
+    },
+    {
+      "id": "ch21",
+      "title": "Final project: web server",
+      "hard": false,
+      "brown": [
+        "21.1",
+        "21.2",
+        "21.3"
+      ],
+      "spine": false,
+      "note": "Project chapter: one mini-project with a test harness that fakes the TCP stream."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "cargo-basics",
+      "from": "ch3.p1",
+      "at": "1.3",
+      "why": "Cargo.toml, cargo new/build/run",
+      "code": "",
+      "prose": "\\bCargo\\.toml\\b|\\bcargo (?:new|build|run|check)\\b",
+      "needs": []
+    },
+    {
+      "id": "main-and-println",
+      "from": "ch3.p1",
+      "at": "1.2",
+      "why": "fn main and println! are the first program",
+      "code": "",
+      "prose": "",
+      "needs": []
+    },
+    {
+      "id": "stdin-read-line",
+      "from": "ch12",
+      "at": "2.0",
+      "why": "io::stdin().read_line is taught in the tutorial",
+      "code": "\\bio::stdin\\(\\)|\\.read_line\\(",
+      "prose": "\\bstandard input\\b|\\bstdin\\b",
+      "needs": [
+        "main-and-println"
+      ]
+    },
+    {
+      "id": "use-std-import",
+      "from": "ch7.p5",
+      "at": "2.0",
+      "why": "`use std::io;` is the first use line; the module system itself is ch7",
+      "code": "(?:^|\\n)\\s*use\\s+std::",
+      "prose": "",
+      "needs": []
+    },
+    {
+      "id": "external-crate",
+      "from": "ch14",
+      "at": "2.0",
+      "why": "rand is the first dependency; the playground cannot build it (std only), so cards only read it",
+      "code": "\\brand::|\\buse\\s+rand\\b",
+      "prose": "\\bcrates\\.io\\b|\\bdependenc(?:y|ies)\\b|\\bSemVer\\b",
+      "needs": [
+        "cargo-basics"
+      ]
+    },
+    {
+      "id": "parse-str",
+      "from": "ch9.p2",
+      "at": "2.0",
+      "why": "text to number with .parse() and a type annotation",
+      "code": "\\.parse\\(\\)",
+      "prose": "",
+      "needs": [
+        "result-type"
+      ]
+    },
+    {
+      "id": "expect-unwrap",
+      "from": "ch9.p3",
+      "at": "2.0",
+      "why": "the tutorial teaches .expect(\"msg\"); .unwrap() is the same without a message",
+      "code": "\\.expect\\(|\\.unwrap\\(\\)",
+      "prose": "\\bunwrap\\b",
+      "needs": [
+        "result-type"
+      ]
+    },
+    {
+      "id": "cmp-ordering",
+      "from": "ch6.p4",
+      "at": "2.0",
+      "why": ".cmp and Ordering::Less/Greater/Equal",
+      "code": "\\.cmp\\(|\\bOrdering::",
+      "prose": "",
+      "needs": [
+        "match-expression"
+      ]
+    },
+    {
+      "id": "let-mut",
+      "from": "ch3.p2",
+      "at": "3.1",
+      "why": "variables are immutable unless `let mut`",
+      "code": "\\blet\\s+mut\\b",
+      "prose": "\\b[Mm]utab(?:le|ility)\\b|\\bE0384\\b",
+      "needs": []
+    },
+    {
+      "id": "const-item",
+      "from": "ch3.p2",
+      "at": "3.1",
+      "why": "const needs a type and a constant expression",
+      "code": "\\bconst\\s+[A-Z_][A-Z0-9_]*\\s*:",
+      "prose": "\\b[Cc]onstants?\\b",
+      "needs": []
+    },
+    {
+      "id": "shadowing",
+      "from": "ch3.p2",
+      "at": "3.1",
+      "why": "a second `let x` hides the first",
+      "code": "",
+      "prose": "\\b[Ss]hadow\\w*\\b",
+      "needs": [
+        "let-mut"
+      ]
+    },
+    {
+      "id": "scalar-types",
+      "from": "ch3.p3",
+      "at": "3.2",
+      "why": "integer widths, floats, bool, char",
+      "code": "\\b(?:i|u)(?:8|16|32|64|128|size)\\b|\\bf(?:32|64)\\b|\\bbool\\b|\\bchar\\b",
+      "prose": "\\bsigned\\b|\\bunsigned\\b|\\bfloating.point\\b",
+      "needs": [],
+      "early_ok": true,
+      "note": "`u32` is a whole number that is never negative. Chapter 3 covers this fully, in part 3."
+    },
+    {
+      "id": "integer-overflow",
+      "from": "ch3.p3",
+      "at": "3.2",
+      "why": "debug panics, release wraps; wrapping_/checked_/saturating_ methods",
+      "code": "\\.(?:wrapping|checked|overflowing|saturating)_\\w+\\(",
+      "prose": "\\b[Oo]verflow\\w*\\b|\\btwo.s complement\\b",
+      "needs": [
+        "scalar-types"
+      ]
+    },
+    {
+      "id": "panic-word",
+      "from": "ch3.p3",
+      "at": "3.2",
+      "why": "the word panic appears with overflow and out-of-range index; the panic! macro is ch9",
+      "code": "",
+      "prose": "\\b[Pp]anic\\w*\\b",
+      "needs": []
+    },
+    {
+      "id": "tuple",
+      "from": "ch3.p4",
+      "at": "3.2",
+      "why": "tuples, .0 access and destructuring let",
+      "code": "\\blet\\s*\\([\\w, ]+\\)\\s*=|(?<![0-9])\\.[0-9]\\b|:\\s*\\([a-z0-9]+\\s*,",
+      "prose": "\\b[Tt]uples?\\b|\\b[Dd]estructur\\w+\\b",
+      "needs": []
+    },
+    {
+      "id": "array",
+      "from": "ch3.p4",
+      "at": "3.2",
+      "why": "fixed-size arrays [T; N], index out of bounds panics",
+      "code": "\\[\\s*\\w+\\s*;\\s*\\d+\\s*\\]|=\\s*\\[\\s*\\d",
+      "prose": "\\b[Aa]rrays?\\b",
+      "needs": [
+        "scalar-types"
+      ]
+    },
+    {
+      "id": "function-signature",
+      "from": "ch3.p5",
+      "at": "3.3",
+      "why": "parameters with types, -> return, last expression returns",
+      "code": "\\bfn\\s+\\w+\\s*\\([^)]*:\\s*\\w",
+      "prose": "\\b[Pp]arameters?\\b|\\b[Aa]rguments?\\b|\\breturn value",
+      "needs": [
+        "main-and-println"
+      ],
+      "early_ok": true,
+      "note": "A function is a named block of code. The last line, written without a `;`, is the value it gives back. Chapter 3 covers this fully, in part 5."
+    },
+    {
+      "id": "statement-vs-expression",
+      "from": "ch3.p5",
+      "at": "3.3",
+      "why": "a block ends with an expression without ;",
+      "code": "",
+      "prose": "\\b[Ss]tatements?\\b|\\b[Ee]xpressions?\\b",
+      "needs": [
+        "function-signature"
+      ]
+    },
+    {
+      "id": "if-expression",
+      "from": "ch3.p6",
+      "at": "3.5",
+      "why": "if/else if, if as a value in let",
+      "code": "\\blet\\s+\\w+\\s*=\\s*if\\b",
+      "prose": "",
+      "needs": [
+        "statement-vs-expression"
+      ]
+    },
+    {
+      "id": "loop-break-value",
+      "from": "ch3.p6",
+      "at": "3.5",
+      "why": "loop with break value",
+      "code": "\\bbreak\\s+[\\w(]",
+      "prose": "",
+      "needs": [
+        "if-expression"
+      ]
+    },
+    {
+      "id": "loop-label",
+      "from": "ch3.p6",
+      "at": "3.5",
+      "why": "'outer: loop and break 'outer",
+      "code": "'[a-z_]+:\\s*(?:loop|while|for)\\b|\\bbreak\\s+'[a-z_]+",
+      "prose": "\\b[Ll]oop labels?\\b",
+      "needs": [
+        "loop-break-value"
+      ]
+    },
+    {
+      "id": "while-loop",
+      "from": "ch3.p7",
+      "at": "3.5",
+      "why": "while condition",
+      "code": "\\bwhile\\s+(?!let\\b)",
+      "prose": "",
+      "needs": [
+        "if-expression"
+      ]
+    },
+    {
+      "id": "for-range",
+      "from": "ch3.p7",
+      "at": "3.5",
+      "why": "for x in 0..n, and (1..4).rev() exactly as Brown shows it",
+      "code": "\\bfor\\s+\\w+\\s+in\\s+\\(?\\s*\\d+\\s*\\.\\.=?\\s*\\w+|\\(\\d+\\.\\.=?\\d+\\)\\.rev\\(\\)",
+      "prose": "\\b[Rr]anges?\\b",
+      "needs": [
+        "while-loop"
+      ]
+    },
+    {
+      "id": "stack-heap-frame",
+      "from": "ch4.p1",
+      "at": "4.1",
+      "why": "Brown's stack frames / heap diagrams are the model for every later explanation",
+      "code": "",
+      "prose": "\\b[Ss]tack frames?\\b|\\bthe heap\\b|\\bthe stack\\b|\\bdeallocat\\w+\\b",
+      "needs": [
+        "function-signature"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "box-basic",
+      "from": "ch4.p2",
+      "at": "4.1",
+      "why": "Brown 4.1 teaches Box::new as the heap primitive; the smart-pointer treatment is ch15",
+      "code": "\\bBox::new\\b|\\bBox\\s*<(?!dyn\\b)",
+      "prose": "\\bBox(?:es)?\\b",
+      "needs": [
+        "stack-heap-frame"
+      ]
+    },
+    {
+      "id": "undefined-behavior",
+      "from": "ch4.p3",
+      "at": "4.1",
+      "why": "safety = absence of undefined behavior; the reason behind every ownership rule",
+      "code": "",
+      "prose": "\\b[Uu]ndefined behaviou?r\\b|\\bUB\\b|\\bmemory safety\\b",
+      "needs": [
+        "stack-heap-frame"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "move-semantics",
+      "from": "ch4.p3",
+      "at": "4.1",
+      "why": "a variable cannot be used after it was moved (E0382)",
+      "code": "",
+      "prose": "\\b[Mm]oved\\b|\\b[Oo]wnership\\b|\\b[Oo]wners?\\b|\\bE0382\\b|\\bmove semantics\\b",
+      "needs": [
+        "box-basic"
+      ]
+    },
+    {
+      "id": "string-owned",
+      "from": "ch4.p2",
+      "at": "4.1",
+      "why": "String::from / String::new: the heap string; the full API is ch8.2",
+      "code": "\\bString::(?:from|new)\\b|\\bString\\b",
+      "prose": "\\bString\\b",
+      "needs": [
+        "box-basic"
+      ]
+    },
+    {
+      "id": "vec-basic",
+      "from": "ch4.p2",
+      "at": "4.1",
+      "why": "Brown 4.1 uses Vec::new, vec! and push ('collections use boxes'); the full API is ch8.1",
+      "code": "\\bvec!|\\bVec::new\\b|\\bVec\\s*<|\\.push\\(",
+      "prose": "\\b[Vv]ectors?\\b|\\bVec\\b",
+      "needs": [
+        "box-basic"
+      ]
+    },
+    {
+      "id": "clone-method",
+      "from": "ch4.p4",
+      "at": "4.1",
+      "why": ".clone() avoids a move by copying the heap data",
+      "code": "\\.clone\\(\\)",
+      "prose": "\\b[Cc]lon(?:e|es|ed|ing)\\b",
+      "needs": [
+        "move-semantics"
+      ]
+    },
+    {
+      "id": "reference-borrow",
+      "from": "ch4.p5",
+      "at": "4.2",
+      "why": "& makes a non-owning pointer",
+      "code": "(?<![&\\w])&(?!mut\\b)[A-Za-z_(\\[]",
+      "prose": "\\b[Rr]eferences?\\b|\\b[Bb]orrow\\w*\\b|\\bnon-owning\\b",
+      "needs": [
+        "move-semantics"
+      ]
+    },
+    {
+      "id": "dereference",
+      "from": "ch4.p2",
+      "at": "4.2",
+      "why": "*r reads or writes through a pointer; implicit deref in method calls",
+      "code": "(?:^|[=(,\\s])\\*(?:mut\\s+)?[a-z_(&]",
+      "prose": "\\b[Dd]ereferenc\\w*\\b",
+      "needs": [
+        "reference-borrow"
+      ]
+    },
+    {
+      "id": "mutable-reference",
+      "from": "ch4.p7",
+      "at": "4.2",
+      "why": "&mut gives unique write access; E0502 when it overlaps",
+      "code": "&mut\\s+[A-Za-z_(\\[]",
+      "prose": "\\b[Mm]utable references?\\b|\\bE0499\\b|\\bE0596\\b",
+      "needs": [
+        "reference-borrow"
+      ]
+    },
+    {
+      "id": "permissions-rwo",
+      "from": "ch4.p6",
+      "at": "4.2",
+      "why": "Brown's read / write / own permissions on places; the language of every borrow error here",
+      "code": "",
+      "prose": "\\b[Pp]ermissions?\\b|\\b[RWO] permission\\b|@Perm|\\bplaces?\\b(?= (?:has|lose|loses|gain|gains|with))",
+      "needs": [
+        "mutable-reference"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "aliasing-and-mutation",
+      "from": "ch4.p6",
+      "at": "4.2",
+      "why": "data may be aliased or mutated, not both",
+      "code": "",
+      "prose": "\\b[Aa]lias\\w*\\b|\\bE0502\\b|\\bE0505\\b",
+      "needs": [
+        "permissions-rwo"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "borrow-checker",
+      "from": "ch4.p7",
+      "at": "4.2",
+      "why": "the compiler pass that finds permission violations",
+      "code": "",
+      "prose": "\\b[Bb]orrow checker\\b",
+      "needs": [
+        "permissions-rwo"
+      ]
+    },
+    {
+      "id": "lifetime-word",
+      "from": "ch4.p7",
+      "at": "4.2",
+      "why": "'lifetime' = the lines where a reference is used; the 'a syntax is ch10",
+      "code": "",
+      "prose": "\\b[Ll]ifetimes?\\b",
+      "needs": [
+        "reference-borrow"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "flow-permission",
+      "from": "ch4.p8",
+      "at": "4.2",
+      "why": "Brown's F permission: returning a reference needs flow; E0106 missing lifetime specifier",
+      "code": "",
+      "prose": "\\b[Ff]low permission\\b|@Perm\\{flow\\}|\\bE0106\\b",
+      "needs": [
+        "permissions-rwo",
+        "lifetime-word"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "dangling-reference",
+      "from": "ch4.p8",
+      "at": "4.3",
+      "why": "a reference to a stack frame that is gone; Brown names it 'dangling' only in 10.3, we name it at 4.3 with one plain line",
+      "code": "",
+      "prose": "\\b[Dd]angling\\b|\\bE0515\\b|\\bE0597\\b",
+      "needs": [
+        "flow-permission"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "copy-trait",
+      "from": "ch4.p9",
+      "at": "4.3",
+      "why": "Copy types are duplicated instead of moved (i32, bool, &T); E0507 cannot move out of a collection",
+      "code": "",
+      "prose": "\\bCopy\\b|\\bE0507\\b",
+      "needs": [
+        "move-semantics",
+        "clone-method"
+      ]
+    },
+    {
+      "id": "slice",
+      "from": "ch4.p10",
+      "at": "4.4",
+      "why": "&s[a..b], &str, &[T]: a fat pointer into part of a collection",
+      "code": "&\\w+\\[[^\\]]*\\.\\.[^\\]]*\\]|&\\[\\s*\\w+(?:<[^>]*>)?\\s*\\]|&str\\b|\\.as_bytes\\(\\)|\\.as_str\\(\\)",
+      "prose": "\\b[Ss]lices?\\b|&str\\b|\\bfat pointer\\b",
+      "needs": [
+        "reference-borrow",
+        "for-range"
+      ]
+    },
+    {
+      "id": "ownership-gc-contrast",
+      "from": "ch4.p11",
+      "at": "4.5",
+      "why": "ownership vs garbage collection; compile-time vs run-time view",
+      "code": "",
+      "prose": "\\b[Gg]arbage collect\\w*\\b|\\bGC\\b",
+      "needs": [
+        "move-semantics"
+      ]
+    },
+    {
+      "id": "struct-define",
+      "from": "ch5.p1",
+      "at": "5.1",
+      "why": "struct with named fields, instance, dot access",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?struct\\s+[A-Z]\\w*\\s*(?:<[^>]*>)?\\s*\\{",
+      "prose": "\\b[Ss]tructs?\\b|\\bfields?\\b",
+      "needs": [
+        "tuple",
+        "function-signature"
+      ]
+    },
+    {
+      "id": "field-init-shorthand",
+      "from": "ch5.p1",
+      "at": "5.1",
+      "why": "User { name, email } when the variable has the field's name",
+      "code": "",
+      "prose": "\\b[Ff]ield init shorthand\\b",
+      "needs": [
+        "struct-define"
+      ]
+    },
+    {
+      "id": "struct-update-syntax",
+      "from": "ch5.p2",
+      "at": "5.1",
+      "why": "..other moves the remaining fields",
+      "code": "\\.\\.\\w+\\s*\\}",
+      "prose": "\\b[Ss]truct update syntax\\b",
+      "needs": [
+        "struct-define",
+        "move-semantics"
+      ]
+    },
+    {
+      "id": "tuple-struct",
+      "from": "ch5.p2",
+      "at": "5.1",
+      "why": "struct Point(i32, i32);",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?struct\\s+[A-Z]\\w*\\s*\\(",
+      "prose": "\\b[Tt]uple structs?\\b",
+      "needs": [
+        "struct-define"
+      ]
+    },
+    {
+      "id": "unit-struct",
+      "from": "ch5.p2",
+      "at": "5.1",
+      "why": "struct Marker;",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?struct\\s+[A-Z]\\w*\\s*;",
+      "prose": "\\b[Uu]nit-like structs?\\b",
+      "needs": [
+        "struct-define"
+      ]
+    },
+    {
+      "id": "derive-attribute",
+      "from": "ch5.p3",
+      "at": "5.2",
+      "why": "#[derive(Debug)] and the other derive names = an impl written for you; {:?}, {:#?}, dbg!",
+      "code": "#\\[derive\\(|\\{:#?\\?\\}|\\bdbg!",
+      "prose": "\\b[Dd]erive\\w*\\b|\\bDebug\\b",
+      "needs": [
+        "struct-define"
+      ]
+    },
+    {
+      "id": "method-self",
+      "from": "ch5.p4",
+      "at": "5.3",
+      "why": "impl block, &self / &mut self / self, method call sugar",
+      "code": "(?:^|\\n)\\s*impl\\s+[A-Z]\\w*\\s*\\{|\\bfn\\s+\\w+\\s*\\(\\s*&?(?:mut\\s+)?self\\b",
+      "prose": "\\b[Mm]ethods?\\b|&self\\b|&mut self\\b",
+      "needs": [
+        "struct-define",
+        "mutable-reference"
+      ]
+    },
+    {
+      "id": "associated-function",
+      "from": "ch5.p6",
+      "at": "5.3",
+      "why": "fn new() -> Self called as Type::new(); Self inside impl",
+      "code": "\\bfn\\s+new\\b|\\bSelf\\b|\\b(?!(?:Box|Vec|String)::)[A-Z]\\w*::new\\(",
+      "prose": "\\b[Aa]ssociated functions?\\b|\\bconstructor\\b",
+      "needs": [
+        "method-self"
+      ]
+    },
+    {
+      "id": "getter",
+      "from": "ch5.p4",
+      "at": "5.3",
+      "why": "a method with the field's name that returns it",
+      "code": "",
+      "prose": "\\b[Gg]etters?\\b",
+      "needs": [
+        "method-self"
+      ]
+    },
+    {
+      "id": "method-ownership",
+      "from": "ch5.p5",
+      "at": "5.3",
+      "why": "self moves the receiver; calling a &mut self method on a non-mut binding fails",
+      "code": "",
+      "prose": "\\bgood moves?\\b|\\bbad moves?\\b",
+      "needs": [
+        "method-self",
+        "move-semantics"
+      ]
+    },
+    {
+      "id": "enum-define",
+      "from": "ch6.p1",
+      "at": "6.1",
+      "why": "enum with unit, tuple and struct variants; impl on an enum",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?enum\\s+[A-Z]",
+      "prose": "\\b[Ee]nums?\\b|\\b[Vv]ariants?\\b",
+      "needs": [
+        "struct-define"
+      ]
+    },
+    {
+      "id": "option-type",
+      "from": "ch6.p2",
+      "at": "6.1",
+      "why": "Option<T>, Some, None instead of null",
+      "code": "\\bOption\\s*<|\\bSome\\(|\\bNone\\b",
+      "prose": "\\bOption\\b|\\bSome\\b|\\bNone\\b|\\bnull\\b",
+      "needs": [
+        "enum-define"
+      ]
+    },
+    {
+      "id": "match-expression",
+      "from": "ch6.p3",
+      "at": "6.2",
+      "why": "match arms, binding patterns, exhaustiveness (E0004), _ catch-all; previewed in ch2",
+      "code": "\\bmatch\\s+[\\w.&*()]+\\s*\\{|=>",
+      "prose": "\\b[Mm]atch(?:es|ing)? (?:arms?|expressions?|on|statement)\\b|\\b[Ee]xhaustive\\w*\\b|\\bcatch-all\\b|\\bE0004\\b",
+      "needs": [
+        "enum-define",
+        "option-type"
+      ]
+    },
+    {
+      "id": "match-ownership",
+      "from": "ch6.p5",
+      "at": "6.2",
+      "why": "match on a non-reference moves the value out; match on &opt borrows",
+      "code": "",
+      "prose": "\\bmatch(?:es|ing)? (?:on|against) (?:a )?reference",
+      "needs": [
+        "match-expression",
+        "move-semantics"
+      ]
+    },
+    {
+      "id": "if-let",
+      "from": "ch6.p6",
+      "at": "6.3",
+      "why": "if let Some(x) = v { } for one pattern",
+      "code": "\\bif\\s+let\\b",
+      "prose": "\\bif let\\b",
+      "needs": [
+        "match-expression"
+      ]
+    },
+    {
+      "id": "let-else",
+      "from": "ch6.p6",
+      "at": "6.3",
+      "why": "let Some(x) = v else { return }; stay on the happy path",
+      "code": "\\blet\\s+(?:Some|Ok|Err|[A-Z]\\w*(?:::\\w+)?)\\s*\\([^;]*\\)\\s*=\\s*[^;]*\\belse\\s*\\{",
+      "prose": "\\blet\\.\\.\\.else\\b|\\blet-else\\b|\\bhappy path\\b",
+      "needs": [
+        "if-let"
+      ]
+    },
+    {
+      "id": "matches-macro",
+      "from": "ch6.p6",
+      "at": "6.2",
+      "why": "matches!(v, Pattern) gives a bool",
+      "code": "\\bmatches!\\(",
+      "prose": "",
+      "needs": [
+        "match-expression"
+      ]
+    },
+    {
+      "id": "package-crate",
+      "from": "ch7.p1",
+      "at": "7.1",
+      "why": "package, binary crate, library crate, crate root",
+      "code": "",
+      "prose": "\\b[Cc]rates?\\b|\\b[Pp]ackages?\\b|\\bcrate root\\b|\\bsrc/lib\\.rs\\b",
+      "needs": [
+        "cargo-basics"
+      ]
+    },
+    {
+      "id": "module-mod",
+      "from": "ch7.p1",
+      "at": "7.2",
+      "why": "mod name { } groups items; private by default",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?mod\\s+\\w+",
+      "prose": "\\b[Mm]odules?\\b|\\bmodule tree\\b|\\b[Pp]rivacy\\b",
+      "needs": [
+        "package-crate"
+      ]
+    },
+    {
+      "id": "pub-visibility",
+      "from": "ch7.p1",
+      "at": "7.3",
+      "why": "pub on items, fields and variants; E0603 private item",
+      "code": "\\bpub(?:\\((?:crate|super)\\))?\\s+(?:fn|struct|enum|mod|use|trait|const|type)\\b|\\bpub\\s+\\w+\\s*:",
+      "prose": "\\bE0603\\b|\\bE0616\\b|\\bpub\\b",
+      "needs": [
+        "module-mod"
+      ]
+    },
+    {
+      "id": "crate-super-path",
+      "from": "ch7.p2",
+      "at": "7.3",
+      "why": "absolute crate:: and relative super:: paths",
+      "code": "\\bcrate::|\\bsuper::(?!\\*)",
+      "prose": "\\b[Aa]bsolute paths?\\b|\\b[Rr]elative paths?\\b",
+      "needs": [
+        "module-mod"
+      ]
+    },
+    {
+      "id": "use-paths",
+      "from": "ch7.p4",
+      "at": "7.4",
+      "why": "use brings a path into scope; idiomatic: functions by parent, types by name",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?use\\s+(?!std::|super::\\*)",
+      "prose": "\\buse\\s+(?:keyword|line|statement)s?\\b",
+      "needs": [
+        "crate-super-path"
+      ]
+    },
+    {
+      "id": "use-as-alias",
+      "from": "ch7.p4",
+      "at": "7.4",
+      "why": "use a::B as C",
+      "code": "\\buse\\s+[\\w:]+\\s+as\\s+\\w+",
+      "prose": "\\balias\\w*\\b",
+      "needs": [
+        "use-paths"
+      ]
+    },
+    {
+      "id": "pub-use-reexport",
+      "from": "ch7.p5",
+      "at": "7.4",
+      "why": "pub use re-exports a name",
+      "code": "\\bpub\\s+use\\b",
+      "prose": "\\b[Rr]e-?export\\w*\\b",
+      "needs": [
+        "use-paths",
+        "pub-visibility"
+      ]
+    },
+    {
+      "id": "nested-and-glob-use",
+      "from": "ch7.p5",
+      "at": "7.4",
+      "why": "use a::{b, c}; use a::*",
+      "code": "\\buse\\s+[\\w:]+::\\{|::\\*\\s*;",
+      "prose": "\\b[Gg]lob\\b",
+      "needs": [
+        "use-paths"
+      ]
+    },
+    {
+      "id": "module-files",
+      "from": "ch7.p6",
+      "at": "7.5",
+      "why": "mod x; loads src/x.rs or src/x/mod.rs (prose only in a single-file playground)",
+      "code": "",
+      "prose": "\\bmod\\.rs\\b|\\bsrc/(?!main\\.rs\\b)\\w+\\.rs\\b",
+      "needs": [
+        "module-mod"
+      ]
+    },
+    {
+      "id": "vec-api",
+      "early_ok": true,
+      "note": "`x.len()` gives how many items a `Vec` holds, or how many bytes a `String` holds. Chapter 8 covers this fully, in part 1.",
+      "from": "ch8.p1",
+      "at": "8.1",
+      "why": "indexing vs .get, push while borrowed (E0502), enum in a vec, drop",
+      "code": "\\.get\\(\\s*\\w+\\s*\\)|\\.pop\\(\\)|\\.len\\(\\)|\\.is_empty\\(\\)|\\.insert\\(|\\.remove\\(",
+      "prose": "",
+      "needs": [
+        "vec-basic",
+        "option-type",
+        "mutable-reference"
+      ]
+    },
+    {
+      "id": "iter-for-loop",
+      "from": "ch8.p2",
+      "at": "8.1",
+      "why": "for x in &v, for x in &mut v, for x in v.iter(): Brown 8.1 teaches these; adapters and the Iterator trait are ch13",
+      "code": "\\bfor\\s+\\w+\\s+in\\s+&(?:mut\\s+)?\\w+|\\bfor\\s+\\w+\\s+in\\s+[\\w.]+\\.iter(?:_mut)?\\(\\)\\s*\\{",
+      "prose": "",
+      "needs": [
+        "vec-basic",
+        "for-range",
+        "reference-borrow"
+      ]
+    },
+    {
+      "id": "string-api",
+      "early_ok": true,
+      "note": "`s.len()` gives how many bytes a `String` holds, and `s.push_str(\"x\")` adds text at its end. Chapter 8 covers this fully, in part 3.",
+      "from": "ch8.p3",
+      "at": "8.2",
+      "why": "push_str, push, + and format!, no indexing, chars/bytes",
+      "code": "\\.push_str\\(|\\.chars\\(\\)|\\.bytes\\(\\)|\\.to_string\\(\\)|\\.to_owned\\(\\)|\\.split_whitespace\\(\\)|\\.trim\\(\\)",
+      "prose": "\\bUTF-8\\b|\\bgrapheme\\b|\\bscalar values?\\b|\\bE0277\\b.*index",
+      "needs": [
+        "string-owned",
+        "slice"
+      ]
+    },
+    {
+      "id": "format-macro",
+      "from": "ch4.p5",
+      "at": "4.2",
+      "why": "format! builds a String; Brown first uses it in 4.2 (engine syntax otherwise)",
+      "code": "",
+      "prose": "",
+      "needs": [
+        "string-owned"
+      ]
+    },
+    {
+      "id": "hashmap",
+      "from": "ch8.p5",
+      "at": "8.3",
+      "why": "HashMap::new, insert, get, entry().or_insert, ownership of keys",
+      "code": "\\bHashMap\\b|\\.entry\\(|\\.or_insert\\w*\\(",
+      "prose": "\\b[Hh]ash ?[Mm]aps?\\b|\\bSipHash\\b|\\bhasher\\b",
+      "needs": [
+        "vec-api",
+        "option-type",
+        "use-std-import"
+      ]
+    },
+    {
+      "id": "panic-macro",
+      "from": "ch9.p1",
+      "at": "9.1",
+      "why": "panic! unwinds; RUST_BACKTRACE",
+      "code": "\\bpanic!\\(",
+      "prose": "\\bunwind\\w*\\b|\\babort\\w*\\b|\\bbacktrace\\b",
+      "needs": [
+        "panic-word"
+      ]
+    },
+    {
+      "id": "result-type",
+      "from": "ch9.p2",
+      "at": "9.2",
+      "why": "Result<T, E>, Ok, Err, match on io::ErrorKind; previewed in ch2",
+      "code": "\\bResult\\s*<|\\bOk\\(|\\bErr\\(|\\bErrorKind\\b",
+      "prose": "\\bResult\\b|\\brecoverable\\b",
+      "needs": [
+        "enum-define",
+        "match-expression"
+      ]
+    },
+    {
+      "id": "unwrap-or-else-preview",
+      "from": "ch9",
+      "at": "9.2",
+      "why": "Brown shows unwrap_or_else with a closure here; our ch9 uses match instead and this call waits for ch13.1 (open question 4)",
+      "code": "\\.unwrap_or_else\\(",
+      "prose": "",
+      "needs": [
+        "result-type",
+        "closure"
+      ]
+    },
+    {
+      "id": "question-mark-operator",
+      "from": "ch9.p4",
+      "at": "9.2",
+      "why": "? returns the Err early; only in a function that returns Result or Option",
+      "code": "\\)\\?(?![?\\w])|\\w\\?\\s*;",
+      "prose": "\\?\\s*operator|\\bquestion mark\\b|\\bpropagat\\w+\\b",
+      "needs": [
+        "result-type"
+      ]
+    },
+    {
+      "id": "from-into-conversion",
+      "from": "ch10.p9",
+      "at": "10.2",
+      "why": "impl From<A> for B; .into(); ? calls From::from on the error (moved from ch9 on 2026-11-11: impl needs trait-definition, ch10.p7)",
+      "code": "\\bimpl(?:<[^>]*>)?\\s+From\\s*<|\\bFrom\\s*<|\\.into\\(\\)|\\bInto\\s*<",
+      "prose": "\\bFrom::|\\bFrom<|\\bInto<|\\bimpl From\\b|\\bFrom trait\\b|\\bInto trait\\b",
+      "needs": [
+        "question-mark-operator",
+        "trait-definition"
+      ]
+    },
+    {
+      "id": "box-dyn-error",
+      "from": "ch9.p5",
+      "at": "9.2",
+      "why": "the fixed phrase Box<dyn Error> = 'any kind of error'; dyn itself is ch18",
+      "code": "Box\\s*<\\s*dyn\\s+(?:std::error::)?Error\\s*>",
+      "prose": "Box<dyn Error>",
+      "needs": [
+        "result-type",
+        "box-basic"
+      ]
+    },
+    {
+      "id": "main-returns-result",
+      "from": "ch9.p4",
+      "at": "9.2",
+      "why": "fn main() -> Result<(), E> lets main use ?",
+      "code": "\\bfn\\s+main\\s*\\(\\)\\s*->",
+      "prose": "",
+      "needs": [
+        "question-mark-operator"
+      ]
+    },
+    {
+      "id": "validation-type",
+      "from": "ch9.p6",
+      "at": "9.3",
+      "why": "a constructor that checks its input (Guess::new) so the rest of the code can trust the value",
+      "code": "",
+      "prose": "\\bbad state\\b|\\bcontracts?\\b|\\binvariants?\\b",
+      "needs": [
+        "associated-function",
+        "panic-macro"
+      ]
+    },
+    {
+      "id": "generic-function",
+      "from": "ch10.p2",
+      "at": "10.1",
+      "why": "fn largest<T>(list: &[T]) -> &T",
+      "code": "\\bfn\\s+\\w+\\s*<\\s*[A-Z]\\w*(?:\\s*:[^>]*)?>",
+      "prose": "\\b[Gg]enerics?\\b|\\btype parameters?\\b",
+      "needs": [
+        "slice",
+        "function-signature"
+      ]
+    },
+    {
+      "id": "trait-bound-names",
+      "from": "ch10.p2",
+      "at": "10.1",
+      "why": "Brown 10.1 and our p2 write <T: PartialOrd + Copy> with one plain line ('a promise about T'); the meaning of bounds is p10",
+      "code": "<\\s*[A-Z]\\w*\\s*:\\s*(?:PartialOrd|Copy|Clone|Display|Debug|PartialEq)\\b",
+      "prose": "\\bPartialOrd\\b|\\bPartialEq\\b|\\bClone\\b|\\bDisplay\\b",
+      "needs": [
+        "generic-function",
+        "derive-attribute"
+      ]
+    },
+    {
+      "id": "generic-struct",
+      "from": "ch10.p3",
+      "at": "10.1",
+      "why": "struct Point<T> and Point<T, U>",
+      "code": "\\bstruct\\s+\\w+\\s*<\\s*[A-Z]",
+      "prose": "",
+      "needs": [
+        "generic-function",
+        "struct-define"
+      ]
+    },
+    {
+      "id": "generic-enum",
+      "from": "ch10.p4",
+      "at": "10.1",
+      "why": "enum Choice<T>; Option<T> and Result<T, E> are generic enums",
+      "code": "\\benum\\s+\\w+\\s*<\\s*[A-Z]",
+      "prose": "",
+      "needs": [
+        "generic-struct",
+        "option-type",
+        "result-type"
+      ]
+    },
+    {
+      "id": "generic-impl",
+      "from": "ch10.p5",
+      "at": "10.1",
+      "why": "impl<T> Point<T> { } and a specialised impl Point<f32>",
+      "code": "\\bimpl\\s*<\\s*[A-Z]\\w*(?:\\s*:[^>]*)?>\\s+[A-Z]\\w*\\s*<|\\bimpl\\s+[A-Z]\\w*\\s*<\\s*(?:f32|f64|i32|u32|i64|u64|String|&str|bool|char)\\s*>",
+      "prose": "",
+      "needs": [
+        "generic-struct",
+        "method-self"
+      ]
+    },
+    {
+      "id": "monomorphization",
+      "from": "ch10.p6",
+      "at": "10.1",
+      "why": "generics cost nothing at run time: one copy per concrete type",
+      "code": "",
+      "prose": "\\b[Mm]onomorphi[sz]\\w*\\b",
+      "needs": [
+        "generic-function"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "trait-definition",
+      "from": "ch10.p7",
+      "at": "10.2",
+      "why": "trait Summary { fn summarize(&self) -> String; } and impl Summary for Tweet",
+      "code": "(?:^|\\n)\\s*(?:pub\\s+)?trait\\s+[A-Z]|\\bimpl\\s+(?:[\\w:]+(?:<[^>]*>)?)\\s+for\\s+[A-Z&\\[(\\w]",
+      "prose": "\\b[Tt]raits?\\b(?! objects?)|\\bE0046\\b|\\bE0407\\b",
+      "needs": [
+        "method-self",
+        "generic-function"
+      ]
+    },
+    {
+      "id": "orphan-rule-coherence",
+      "from": "ch10.p8",
+      "at": "10.2",
+      "why": "impl is allowed only if the trait or the type is local; E0117",
+      "code": "",
+      "prose": "\\b[Oo]rphan rule\\b|\\b[Cc]oherence\\b|\\bE0117\\b|\\bE0119\\b",
+      "needs": [
+        "trait-definition",
+        "package-crate"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "display-impl",
+      "from": "ch10.p8",
+      "at": "10.2",
+      "why": "impl fmt::Display for Type with Formatter and write!",
+      "code": "\\bimpl\\s+(?:std::)?(?:fmt::)?Display\\s+for|\\bfmt::Formatter\\b|\\bwrite!\\(\\s*f\\b|\\bfmt::Result\\b",
+      "prose": "\\bFormatter\\b",
+      "needs": [
+        "trait-definition"
+      ]
+    },
+    {
+      "id": "derive-is-impl",
+      "from": "ch10.p8",
+      "at": "10.2",
+      "why": "the card that says #[derive(X)] = impl X written for you; links ch5.2 to traits",
+      "code": "",
+      "prose": "",
+      "needs": [
+        "trait-definition",
+        "derive-attribute"
+      ]
+    },
+    {
+      "id": "default-method",
+      "from": "ch10.p9",
+      "at": "10.2",
+      "why": "a trait method with a body; override or keep; defaults may call required methods",
+      "code": "",
+      "prose": "\\b[Dd]efault (?:implementation|method|body)s?\\b|\\boverrid\\w+\\b",
+      "needs": [
+        "trait-definition"
+      ]
+    },
+    {
+      "id": "default-trait",
+      "from": "ch10.p9",
+      "at": "Appendix C",
+      "why": "Default::default() / T::default(); Brown only lists it in Appendix C (open question 5)",
+      "code": "\\bDefault::default\\(\\)|::default\\(\\)|\\bDefault\\b",
+      "prose": "\\bDefault\\b trait|`Default`",
+      "needs": [
+        "derive-is-impl"
+      ]
+    },
+    {
+      "id": "impl-trait-arg",
+      "from": "ch10.p10",
+      "at": "10.2",
+      "why": "fn notify(item: &impl Summary) and the <T: Summary> long form",
+      "code": "[(,]\\s*\\w+\\s*:\\s*&?\\s*(?:mut\\s+)?impl\\s+[A-Z]|&\\s*(?:mut\\s+)?impl\\s+[A-Z]",
+      "prose": "\\bimpl Trait\\b|\\btrait bounds?\\b",
+      "needs": [
+        "trait-definition",
+        "trait-bound-names"
+      ]
+    },
+    {
+      "id": "multiple-bounds-plus",
+      "from": "ch10.p11",
+      "at": "10.2",
+      "why": "T: A + B and impl A + B",
+      "code": ":\\s*&?\\(?\\s*(?:impl\\s+)?[A-Z][\\w:]*(?:<[^>]*>)?\\s*\\+\\s*[A-Z]",
+      "prose": "",
+      "needs": [
+        "impl-trait-arg"
+      ]
+    },
+    {
+      "id": "where-clause",
+      "from": "ch10.p11",
+      "at": "10.2",
+      "why": "where clauses are taught in p11",
+      "code": "\\bwhere\\b",
+      "prose": "\\bwhere clauses?\\b",
+      "needs": [
+        "multiple-bounds-plus"
+      ]
+    },
+    {
+      "id": "impl-trait-return",
+      "from": "ch10.p12",
+      "at": "10.2",
+      "why": "-> impl Summary: one hidden concrete type",
+      "code": "->\\s*impl\\s",
+      "prose": "\\bopaque\\b",
+      "needs": [
+        "impl-trait-arg"
+      ]
+    },
+    {
+      "id": "conditional-impl",
+      "from": "ch10.p13",
+      "at": "10.2",
+      "why": "impl<T: Display + PartialOrd> Pair<T> adds a method only for some T",
+      "code": "\\bimpl\\s*<\\s*T\\s*:\\s*[^>]+>\\s*[A-Z]\\w*\\s*<\\s*T\\s*>",
+      "prose": "\\b[Cc]onditional(?:ly)? (?:implement|method)\\w*",
+      "needs": [
+        "generic-impl",
+        "multiple-bounds-plus"
+      ]
+    },
+    {
+      "id": "blanket-impl",
+      "from": "ch10.p13",
+      "at": "10.2",
+      "why": "impl<T: Display> ToString for T",
+      "code": "\\bimpl\\s*<\\s*T\\b[^>]*>\\s*[A-Z]\\w*(?:<[^>]*>)?\\s+for\\s+T\\b",
+      "prose": "\\b[Bb]lanket\\b",
+      "needs": [
+        "conditional-impl"
+      ]
+    },
+    {
+      "id": "lifetime-annotation",
+      "from": "ch10.p16",
+      "at": "10.3",
+      "why": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str",
+      "code": "&'(?!static\\b)[a-z_]+(?![a-z_'])|<'(?!static\\b)[a-z_]+\\s*[,>:]",
+      "prose": "\\blifetime (?:annotation|parameter|specifier)s?\\b|'a\\b",
+      "needs": [
+        "lifetime-word",
+        "dangling-reference",
+        "generic-function"
+      ]
+    },
+    {
+      "id": "lifetime-struct",
+      "from": "ch10.p19",
+      "at": "10.3",
+      "why": "struct Excerpt<'a> { part: &'a str }",
+      "code": "\\bstruct\\s+\\w+\\s*<\\s*'[a-z]",
+      "prose": "",
+      "needs": [
+        "lifetime-annotation",
+        "struct-define"
+      ]
+    },
+    {
+      "id": "lifetime-elision",
+      "from": "ch10.p20",
+      "at": "10.3",
+      "why": "the three elision rules; input and output lifetimes",
+      "code": "",
+      "prose": "\\b[Ee]li(?:sion|ded)\\b|\\binput lifetimes?\\b|\\boutput lifetimes?\\b",
+      "needs": [
+        "lifetime-annotation"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "lifetime-method",
+      "from": "ch10.p21",
+      "at": "10.3",
+      "why": "impl<'a> Excerpt<'a> { } and the third elision rule with &self",
+      "code": "\\bimpl\\s*<\\s*'[a-z]\\w*\\s*>",
+      "prose": "",
+      "needs": [
+        "lifetime-struct",
+        "lifetime-elision"
+      ]
+    },
+    {
+      "id": "static-lifetime",
+      "from": "ch10.p21",
+      "at": "10.3",
+      "why": "'static: lives for the whole program; string literals are &'static str",
+      "code": "'static\\b",
+      "prose": "'static\\b|\\bstatic lifetime\\b",
+      "needs": [
+        "lifetime-annotation"
+      ]
+    },
+    {
+      "id": "generics-bounds-lifetimes-together",
+      "from": "ch10.p23",
+      "at": "10.3",
+      "why": "fn f<'a, T: Display>(x: &'a str, ann: T) -> &'a str",
+      "code": "<\\s*'[a-z]\\w*\\s*,\\s*[A-Z]\\w*\\s*:",
+      "prose": "",
+      "needs": [
+        "lifetime-annotation",
+        "multiple-bounds-plus"
+      ]
+    },
+    {
+      "id": "test-attribute-meaning",
+      "from": "ch11.p1",
+      "at": "11.1",
+      "why": "what #[test] really does: a harness binary, one thread per test, panic = fail. The attribute itself is engine syntax and exempt",
+      "code": "",
+      "prose": "\\btest harness\\b|\\brustc --test\\b|\\bcargo test\\b|\\bexit code 101\\b",
+      "needs": [
+        "panic-macro",
+        "module-mod"
+      ]
+    },
+    {
+      "id": "custom-assert-message",
+      "from": "ch11.p3",
+      "at": "11.1",
+      "why": "assert!(cond, \"msg {}\", x)",
+      "code": "\\bassert(?:_eq|_ne)?!\\([^;]*,\\s*\"[^\"]*\\{",
+      "prose": "",
+      "needs": [
+        "test-attribute-meaning"
+      ]
+    },
+    {
+      "id": "should-panic",
+      "from": "ch11.p4",
+      "at": "11.1",
+      "why": "#[should_panic(expected = \"...\")]",
+      "code": "#\\[should_panic",
+      "prose": "\\bshould_panic\\b",
+      "needs": [
+        "test-attribute-meaning",
+        "panic-macro"
+      ]
+    },
+    {
+      "id": "test-returns-result",
+      "from": "ch11.p5",
+      "at": "11.1",
+      "why": "a test fn that returns Result<(), E> so ? works inside",
+      "code": "#\\[test\\]\\s*\\n\\s*fn\\s+\\w+\\s*\\(\\)\\s*->\\s*Result",
+      "prose": "",
+      "needs": [
+        "test-attribute-meaning",
+        "question-mark-operator"
+      ]
+    },
+    {
+      "id": "test-cli-flags",
+      "from": "ch11.p6",
+      "at": "11.2",
+      "why": "--test-threads, --show-output, --nocapture, filters, --exact, --skip, --ignored, --include-ignored",
+      "code": "",
+      "prose": "--test-threads|--show-output|--nocapture|--include-ignored|--ignored\\b|--exact\\b|--skip\\b|\\bfiltered out\\b",
+      "needs": [
+        "test-attribute-meaning"
+      ]
+    },
+    {
+      "id": "ignore-attribute",
+      "from": "ch11.p7",
+      "at": "11.2",
+      "why": "#[ignore] and #[ignore = \"why\"]",
+      "code": "#\\[ignore",
+      "prose": "",
+      "needs": [
+        "test-cli-flags"
+      ]
+    },
+    {
+      "id": "cfg-test-meaning",
+      "from": "ch11.p8",
+      "at": "11.3",
+      "why": "what #[cfg(test)] means (compiled only under --test; not about privacy); cfg!(test). The attribute itself is exempt",
+      "code": "\\bcfg!\\(test\\)|#\\[cfg\\(not\\(test\\)\\)\\]",
+      "prose": "\\b[Uu]nit tests?\\b|\\bconditional compilation\\b",
+      "needs": [
+        "test-attribute-meaning",
+        "module-mod"
+      ]
+    },
+    {
+      "id": "private-fn-tests",
+      "from": "ch11.p8",
+      "at": "11.3",
+      "why": "a child module sees private items; a sibling does not (E0603)",
+      "code": "",
+      "prose": "\\bprivate function tests?\\b",
+      "needs": [
+        "cfg-test-meaning",
+        "pub-visibility"
+      ]
+    },
+    {
+      "id": "integration-tests",
+      "from": "ch11.p9",
+      "at": "11.3",
+      "why": "tests/*.rs is its own crate; sees only pub; tests/common/mod.rs; binary crates cannot be tested this way",
+      "code": "",
+      "prose": "\\b[Ii]ntegration tests?\\b|\\btests/\\w+(?:/mod)?\\.rs\\b|\\btests directory\\b",
+      "needs": [
+        "private-fn-tests",
+        "package-crate"
+      ]
+    },
+    {
+      "id": "env-args",
+      "from": "ch12",
+      "at": "12.1",
+      "why": "std::env::args().collect() into Vec<String>",
+      "code": "\\benv::args\\(\\)|\\bstd::env\\b",
+      "prose": "\\bcommand.line arguments?\\b",
+      "needs": [
+        "vec-api",
+        "use-std-import",
+        "iterator"
+      ]
+    },
+    {
+      "id": "fs-read-file",
+      "from": "ch12",
+      "at": "12.2",
+      "why": "fs::read_to_string(path)",
+      "code": "\\bfs::read_to_string\\b|\\bstd::fs\\b|\\bFile::open\\b",
+      "prose": "",
+      "needs": [
+        "result-type",
+        "expect-unwrap"
+      ]
+    },
+    {
+      "id": "process-exit",
+      "from": "ch12",
+      "at": "12.3",
+      "why": "process::exit(1) from main after printing the error",
+      "code": "\\bprocess::exit\\(",
+      "prose": "\\bexit code\\b",
+      "needs": [
+        "result-type"
+      ]
+    },
+    {
+      "id": "lib-plus-thin-main",
+      "from": "ch12",
+      "at": "12.3",
+      "why": "logic in lib.rs with run() -> Result, main.rs only parses args and prints errors",
+      "code": "\\bfn\\s+run\\s*\\(",
+      "prose": "\\bthin main\\b|\\bseparat\\w+ concerns?\\b",
+      "needs": [
+        "package-crate",
+        "box-dyn-error",
+        "main-returns-result"
+      ]
+    },
+    {
+      "id": "env-var",
+      "from": "ch12",
+      "at": "12.5",
+      "why": "env::var(\"NAME\").is_ok()",
+      "code": "\\benv::var\\(",
+      "prose": "\\benvironment variables?\\b",
+      "needs": [
+        "env-args"
+      ]
+    },
+    {
+      "id": "eprintln",
+      "from": "ch12",
+      "at": "12.6",
+      "why": "errors go to stderr with eprintln!",
+      "code": "\\beprintln!",
+      "prose": "\\bstderr\\b|\\bstandard error\\b|\\bstdout\\b",
+      "needs": [
+        "process-exit"
+      ]
+    },
+    {
+      "id": "tdd-lines-contains",
+      "from": "ch12",
+      "at": "12.4",
+      "why": "write the failing test first; .lines() and .contains() on &str",
+      "code": "\\.lines\\(\\)",
+      "prose": "\\bTDD\\b|\\b[Tt]est-driven\\b",
+      "needs": [
+        "test-attribute-meaning",
+        "iter-for-loop",
+        "slice"
+      ]
+    },
+    {
+      "id": "closure",
+      "from": "ch13",
+      "at": "13.1",
+      "why": "closures are taught in ch13",
+      "code": "(?:[(,=\\s]|^)\\|(?:[a-z_&(][\\w, :&()]*)?\\|(?=\\s*[\\w({&*!\"'\\-\\[])|\\bmove\\s*\\|",
+      "prose": "\\b[Cc]losures?\\b|\\|\\w+\\|",
+      "needs": [
+        "function-signature",
+        "move-semantics",
+        "reference-borrow"
+      ]
+    },
+    {
+      "id": "closure-capture",
+      "from": "ch13",
+      "at": "13.1",
+      "why": "a closure borrows, mutably borrows or moves what it uses; move forces the move",
+      "code": "",
+      "prose": "\\b[Cc]aptur\\w+\\b",
+      "needs": [
+        "closure",
+        "mutable-reference"
+      ]
+    },
+    {
+      "id": "fn-traits",
+      "from": "ch13",
+      "at": "13.1",
+      "why": "Fn/FnMut/FnOnce come with closures",
+      "code": "\\bFn(?:Mut|Once)?\\b|\\bimpl\\s+Fn",
+      "prose": "\\bFn(?:Mut|Once)?\\b",
+      "needs": [
+        "closure",
+        "trait-definition"
+      ]
+    },
+    {
+      "id": "option-combinators",
+      "from": "ch13",
+      "at": "13.1",
+      "why": "unwrap_or_else, map, and_then, ok_or take closures; sort_by_key",
+      "code": "\\.unwrap_or_else\\(|\\.unwrap_or\\(|\\.map_or\\(|\\.and_then\\(|\\.ok_or\\(|\\.sort_by(?:_key)?\\(",
+      "prose": "",
+      "needs": [
+        "closure",
+        "option-type"
+      ]
+    },
+    {
+      "id": "iterator",
+      "from": "ch13",
+      "at": "13.2",
+      "why": "the Iterator trait, next, adapters (map/filter/collect) are taught in ch13; a bare `.iter()` inside a for header is ch8",
+      "code": "\\.(?:iter|iter_mut|into_iter|map|filter|collect|fold|enumerate|zip|next|flat_map|filter_map|for_each|cloned|copied|sum|count|skip|take|any|all|find|position|max|min|chain|last)\\s*(?:::<[^>]*>)?\\(\\s*\\)?\\s*(?:\\.|;|\\)|,|$)|\\bIterator\\b|\\bIntoIterator\\b|\\btype\\s+Item\\b|\\.iter(?:_mut)?\\(\\)\\s*\\.",
+      "prose": "\\b[Ii]terators?\\b|\\biter\\(\\)|\\.iter\\b|\\badapters?\\b|\\blazy\\b|\\bconsum(?:es|ing) (?:the )?iterator",
+      "needs": [
+        "iter-for-loop",
+        "closure",
+        "trait-definition",
+        "option-type"
+      ],
+      "early_ok": true,
+      "note": "An iterator hands out items one at a time, and `.collect()` gathers them into a `Vec`. Chapter 13 covers this fully."
+    },
+    {
+      "id": "iterator-trait-impl",
+      "from": "ch13",
+      "at": "13.2",
+      "why": "impl Iterator for Counter { type Item = u32; fn next(&mut self) }",
+      "code": "\\bimpl\\s+Iterator\\s+for\\b",
+      "prose": "",
+      "needs": [
+        "iterator",
+        "associated-type-word"
+      ]
+    },
+    {
+      "id": "associated-type-word",
+      "from": "ch13",
+      "at": "13.2",
+      "why": "`type Item` is named with one plain line ('a type the impl fills in'); defining your own is ch20.2",
+      "code": "",
+      "prose": "\\b[Aa]ssociated types?\\b",
+      "needs": [
+        "iterator"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "turbofish",
+      "from": "ch13",
+      "at": "13.2",
+      "why": "collect::<Vec<_>>() and parse::<i32>(); Brown never names 'turbofish', we give it one plain line here. Brown shows ::< once in 9.1 (open question 6)",
+      "code": "::<",
+      "prose": "\\b[Tt]urbofish\\b",
+      "needs": [
+        "iterator",
+        "generic-function"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "zero-cost-abstraction",
+      "from": "ch13",
+      "at": "13.4",
+      "why": "iterators compile to the same code as loops",
+      "code": "",
+      "prose": "\\b[Zz]ero-cost\\b",
+      "needs": [
+        "iterator",
+        "monomorphization"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "release-profile",
+      "from": "ch14",
+      "at": "14.1",
+      "why": "[profile.release] opt-level",
+      "code": "",
+      "prose": "\\[profile\\.|\\bopt-level\\b|\\brelease profiles?\\b",
+      "needs": [
+        "cargo-basics"
+      ]
+    },
+    {
+      "id": "doc-comments",
+      "from": "ch14",
+      "at": "14.2",
+      "why": "/// and //! with Markdown; doc tests; cargo doc",
+      "code": "(?:^|\\n)\\s*//[/!](?!/)",
+      "prose": "\\b[Dd]oc(?:umentation)? comments?\\b|\\bcargo doc\\b|\\b[Dd]oc.?tests?\\b",
+      "needs": [
+        "pub-visibility"
+      ]
+    },
+    {
+      "id": "crates-io-publish",
+      "from": "ch14",
+      "at": "14.2",
+      "why": "metadata, cargo publish, yank, pub use for a clean API",
+      "code": "",
+      "prose": "\\bcargo publish\\b|\\byank\\w*\\b|\\bsemver\\b",
+      "needs": [
+        "pub-use-reexport",
+        "external-crate"
+      ]
+    },
+    {
+      "id": "workspace",
+      "from": "ch14",
+      "at": "14.3",
+      "why": "[workspace] with several packages and one Cargo.lock",
+      "code": "",
+      "prose": "\\b[Ww]orkspaces?\\b|\\[workspace\\]",
+      "needs": [
+        "package-crate"
+      ]
+    },
+    {
+      "id": "cargo-install-extend",
+      "from": "ch14",
+      "at": "14.4",
+      "why": "cargo install and cargo-xyz custom commands",
+      "code": "",
+      "prose": "\\bcargo install\\b|\\bcustom commands?\\b",
+      "needs": [
+        "cargo-basics"
+      ]
+    },
+    {
+      "id": "smart-pointer",
+      "from": "ch15",
+      "at": "15.0",
+      "why": "a struct that acts like a pointer and owns extra data: Rc, RefCell, Cell, Mutex, Arc belong to ch15/16",
+      "code": "\\b(?:Rc|Arc|RefCell|Cell|Mutex|RwLock)\\b",
+      "prose": "\\b[Ss]mart pointers?\\b|\\b(?:Rc|Arc|RefCell|Cell|Mutex)\\b",
+      "needs": [
+        "box-basic",
+        "trait-definition"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "box-recursive-type",
+      "from": "ch15",
+      "at": "15.1",
+      "why": "Box<T> gives a recursive enum a known size (E0072); cons list; indirection",
+      "code": "\\benum\\s+\\w+\\s*\\{[^}]*Box\\s*<",
+      "prose": "\\b[Cc]ons list\\b|\\b[Rr]ecursive types?\\b|\\bindirection\\b|\\bE0072\\b",
+      "needs": [
+        "box-basic",
+        "enum-define"
+      ]
+    },
+    {
+      "id": "deref-trait",
+      "from": "ch15",
+      "at": "15.2",
+      "why": "impl Deref: *x on your own type; deref coercion &Box<String> -> &str",
+      "code": "\\bimpl(?:<[^>]*>)?\\s+Deref(?:Mut)?\\s+for\\b|\\bDeref(?:Mut)?\\b|\\btype\\s+Target\\b",
+      "prose": "\\bDeref\\b|\\b[Dd]eref coercion\\b",
+      "needs": [
+        "dereference",
+        "trait-definition",
+        "associated-type-word"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "drop-trait",
+      "from": "ch15",
+      "at": "15.3",
+      "why": "impl Drop runs code on cleanup; std::mem::drop to drop early; E0040 no explicit .drop()",
+      "code": "\\bimpl(?:<[^>]*>)?\\s+Drop\\s+for\\b|\\bmem::drop\\b|\\bdrop\\(\\s*\\w+\\s*\\)",
+      "prose": "\\bDrop\\b|\\b[Dd]estructor\\b|\\bE0040\\b",
+      "needs": [
+        "trait-definition",
+        "move-semantics"
+      ]
+    },
+    {
+      "id": "rc",
+      "from": "ch15",
+      "at": "15.4",
+      "why": "Rc<T>: several owners, Rc::clone counts, strong_count; single thread only",
+      "code": "\\bRc\\s*(?:<|::)",
+      "prose": "\\bRc\\b|\\b[Rr]eference.count\\w*\\b|\\bstrong_count\\b",
+      "needs": [
+        "smart-pointer",
+        "box-recursive-type",
+        "clone-method"
+      ]
+    },
+    {
+      "id": "refcell-interior-mutability",
+      "from": "ch15",
+      "at": "15.5",
+      "why": "RefCell<T>: borrow rules checked at run time; borrow()/borrow_mut() panic on a double borrow",
+      "code": "\\bRefCell\\s*(?:<|::)|\\bCell\\s*(?:<|::)|\\.borrow_mut\\(\\)|\\.borrow\\(\\)",
+      "prose": "\\bRefCell\\b|\\b[Ii]nterior mutability\\b|\\bBorrowMutError\\b|\\balready borrowed\\b",
+      "needs": [
+        "rc",
+        "mutable-reference"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "mock-object",
+      "from": "ch15",
+      "at": "15.5",
+      "why": "a test double that records calls (the MockMessenger example)",
+      "code": "",
+      "prose": "\\b[Mm]ock\\w*\\b|\\btest doubles?\\b",
+      "needs": [
+        "refcell-interior-mutability",
+        "trait-definition",
+        "test-attribute-meaning"
+      ]
+    },
+    {
+      "id": "rc-refcell-combo",
+      "from": "ch15",
+      "at": "15.5",
+      "why": "Rc<RefCell<T>>: many owners that can all mutate",
+      "code": "Rc\\s*<\\s*RefCell\\s*<",
+      "prose": "",
+      "needs": [
+        "rc",
+        "refcell-interior-mutability"
+      ]
+    },
+    {
+      "id": "weak-reference-cycle",
+      "from": "ch15",
+      "at": "15.6",
+      "why": "Rc cycles leak; Weak<T>, upgrade/downgrade, weak_count",
+      "code": "\\bWeak\\s*(?:<|::)|\\.upgrade\\(\\)|\\.downgrade\\(|\\bweak_count\\b",
+      "prose": "\\bWeak\\b|\\b[Rr]eference cycles?\\b|\\b[Mm]emory leaks?\\b",
+      "needs": [
+        "rc-refcell-combo"
+      ]
+    },
+    {
+      "id": "concurrency-vs-parallelism",
+      "from": "ch16",
+      "at": "16.0",
+      "why": "concurrent = parts run independently; parallel = at the same time; data races",
+      "code": "",
+      "prose": "\\b[Cc]oncurren\\w+\\b|\\b[Pp]arallel\\w*\\b|\\b[Dd]ata races?\\b|\\brace conditions?\\b",
+      "needs": [
+        "undefined-behavior"
+      ]
+    },
+    {
+      "id": "thread-spawn",
+      "from": "ch16",
+      "at": "16.1",
+      "why": "thread::spawn, JoinHandle, join; move closures give the thread ownership",
+      "code": "\\bthread::spawn\\b|\\bstd::thread\\b|\\bJoinHandle\\b|\\.join\\(\\)|\\bthread::sleep\\b|\\bDuration::from_",
+      "prose": "(?<![-\\w])[Tt]hreads?\\b|\\bspawn\\w*\\b|\\bjoin handle\\b",
+      "needs": [
+        "closure-capture",
+        "concurrency-vs-parallelism"
+      ]
+    },
+    {
+      "id": "channel-mpsc",
+      "from": "ch16",
+      "at": "16.2",
+      "why": "mpsc::channel, tx.send, rx.recv, iterating rx, cloning tx",
+      "code": "\\bmpsc\\b|\\bchannel\\(\\)|\\.recv\\(\\)|\\.try_recv\\(\\)|\\b(?:tx|sender)\\w*\\.send\\(",
+      "prose": "\\b[Cc]hannels?\\b|\\b[Mm]essage.passing\\b|\\btransmitter\\b|\\breceiver\\b",
+      "needs": [
+        "thread-spawn",
+        "iterator"
+      ]
+    },
+    {
+      "id": "mutex",
+      "from": "ch16",
+      "at": "16.3",
+      "why": "Mutex<T>, lock() returns a guard; the guard drops to unlock; deadlock",
+      "code": "\\bMutex\\s*(?:<|::)|\\.lock\\(\\)",
+      "prose": "\\bMutex\\b|\\b[Mm]utual exclusion\\b|\\bdeadlock\\w*\\b|\\bMutexGuard\\b|\\bpoison\\w*\\b",
+      "needs": [
+        "thread-spawn",
+        "refcell-interior-mutability",
+        "drop-trait"
+      ]
+    },
+    {
+      "id": "arc",
+      "from": "ch16",
+      "at": "16.3",
+      "why": "Arc<T>: Rc that is safe across threads; Arc<Mutex<T>>",
+      "code": "\\bArc\\s*(?:<|::)",
+      "prose": "\\bArc\\b|\\batomic\\w*\\b",
+      "needs": [
+        "mutex",
+        "rc"
+      ]
+    },
+    {
+      "id": "send-sync",
+      "from": "ch16",
+      "at": "16.4",
+      "why": "Send = can move to another thread; Sync = &T is Send; auto traits; unsafe impl",
+      "code": "\\bSend\\b|\\bSync\\b",
+      "prose": "\\bSend\\b|\\bSync\\b|\\bmarker traits?\\b|\\bauto traits?\\b",
+      "needs": [
+        "arc",
+        "trait-definition"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "async-await",
+      "from": "ch17.p1",
+      "at": "17.1",
+      "why": "async fn and .await; a future does nothing until awaited",
+      "code": "\\basync\\s+(?:fn|\\{)|\\.await\\b",
+      "prose": "\\b[Aa]sync\\w*\\b|\\bawait\\b|\\b[Ff]utures?\\b",
+      "needs": [
+        "closure",
+        "trait-definition",
+        "concurrency-vs-parallelism"
+      ]
+    },
+    {
+      "id": "future-runtime",
+      "from": "ch17.p2",
+      "at": "17.1",
+      "why": "Future trait, poll, executor/runtime (trpl::run); lazy futures",
+      "code": "\\btrpl::run\\b|\\bblock_on\\b",
+      "prose": "\\bFuture\\b|\\bpoll\\w*\\b|\\bexecutors?\\b|\\bruntime\\b|\\bawait point\\b",
+      "needs": [
+        "async-await"
+      ],
+      "jargon": true,
+      "early_ok": true,
+      "note": "From p1 every program sits in a fixed frame `trpl::run(async { ... })`: it lets the async code run; Chapter 17 covers this fully, in part 2."
+    },
+    {
+      "id": "io-vs-cpu-bound",
+      "from": "ch17.p0",
+      "at": "17.0",
+      "why": "I/O-bound waits, CPU-bound computes; blocking",
+      "code": "",
+      "prose": "\\bI/O-bound\\b|\\bCPU-bound\\b|\\bcompute-bound\\b|\\bblocking\\b",
+      "needs": [
+        "concurrency-vs-parallelism"
+      ]
+    },
+    {
+      "id": "spawn-task-join",
+      "from": "ch17.p4",
+      "at": "17.2",
+      "why": "trpl::spawn_task, JoinHandle, async move; tasks vs threads",
+      "code": "\\bspawn_task\\b|\\basync\\s+move\\b",
+      "prose": "\\btasks?\\b(?= (?:are|is|run|that))",
+      "needs": [
+        "future-runtime",
+        "thread-spawn"
+      ]
+    },
+    {
+      "id": "async-channel",
+      "from": "ch17.p5",
+      "at": "17.2",
+      "why": "trpl::channel, rx.recv().await, moving tx into an async block",
+      "code": "\\btrpl::channel\\b|\\.recv\\(\\)\\.await",
+      "prose": "",
+      "needs": [
+        "spawn-task-join",
+        "channel-mpsc"
+      ]
+    },
+    {
+      "id": "async-sleep",
+      "from": "ch17.p1",
+      "at": "17.1",
+      "why": "trpl::sleep: a plain wait inside async code (std::time::Duration)",
+      "code": "\\btrpl::sleep\\b",
+      "prose": "",
+      "needs": [
+        "async-await"
+      ]
+    },
+    {
+      "id": "async-race",
+      "from": "ch17.p3",
+      "at": "17.1",
+      "why": "trpl::race and Either: take the first finished future, drop the other",
+      "code": "\\btrpl::race\\b|\\bEither\\b",
+      "prose": "",
+      "needs": [
+        "async-sleep",
+        "future-runtime"
+      ]
+    },
+    {
+      "id": "join-futures",
+      "from": "ch17.p6",
+      "at": "17.2",
+      "why": "trpl::join!, join_all over futures of one type; one task, no parallelism",
+      "code": "\\bjoin!|\\bjoin_all\\b|\\btrpl::join\\b",
+      "prose": "",
+      "needs": [
+        "async-channel"
+      ]
+    },
+    {
+      "id": "yield-timeout",
+      "from": "ch17.p7",
+      "at": "17.3",
+      "why": "yield_now, building timeout; cooperative multitasking and starving",
+      "code": "\\byield_now\\b|\\btimeout\\b",
+      "prose": "\\b[Cc]ooperative multitasking\\b|\\bstarv\\w+\\b|\\bfair\\w*\\b",
+      "needs": [
+        "async-race",
+        "join-futures"
+      ]
+    },
+    {
+      "id": "stream",
+      "from": "ch17.p9",
+      "at": "17.4",
+      "why": "Stream = async iterator; StreamExt, next().await, ReceiverStream",
+      "code": "\\bStream(?:Ext)?\\b|\\.next\\(\\)\\.await|\\bReceiverStream\\b",
+      "prose": "\\b[Ss]treams?\\b",
+      "needs": [
+        "async-channel",
+        "iterator"
+      ]
+    },
+    {
+      "id": "pin-unpin",
+      "from": "ch17.p11",
+      "at": "17.5",
+      "why": "Pin<Box<dyn Future>>, pin!, Unpin: a future must not move while polled",
+      "code": "\\bPin\\s*<|\\bUnpin\\b|\\bpin!\\(|\\bBox::pin\\b",
+      "prose": "\\bPin\\b|\\bUnpin\\b|\\b[Pp]inn\\w+\\b",
+      "needs": [
+        "future-runtime",
+        "dyn-trait-object",
+        "box-basic"
+      ],
+      "jargon": true,
+      "early_ok": true,
+      "note": "`Pin<&mut Self>` in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11."
+    },
+    {
+      "id": "oop-vocabulary",
+      "from": "ch18",
+      "at": "18.1",
+      "why": "encapsulation = pub/private; inheritance is absent; polymorphism = generics + traits",
+      "code": "",
+      "prose": "\\b[Ee]ncapsulat\\w+\\b|\\b[Ii]nherit\\w+\\b|\\b[Pp]olymorphi\\w+\\b",
+      "needs": [
+        "pub-visibility",
+        "trait-definition"
+      ]
+    },
+    {
+      "id": "dyn-trait-object",
+      "from": "ch18",
+      "at": "18.2",
+      "why": "trait objects (dyn), vtables and dyn compatibility come with the trait-objects chapter; the fixed phrase Box<dyn Error> is ch9",
+      "code": "\\bdyn\\b(?!\\s+(?:std::error::)?Error\\b)",
+      "prose": "\\b[Tt]rait objects?\\b|\\b[Vv]-?tables?\\b|\\bdyn\\b(?! Error)|\\b[Dd]yn compatib\\w*|\\b[Oo]bject.safe\\w*",
+      "needs": [
+        "trait-definition",
+        "box-basic",
+        "impl-trait-return"
+      ],
+      "jargon": true,
+      "early_ok": true,
+      "note": "`dyn Future<Output = i32>` means \"some future that produces an i32, whatever kind it is\". It is used in chapter 17 only to put different futures in one list. Chapter 18 covers this fully."
+    },
+    {
+      "id": "static-vs-dynamic-dispatch",
+      "from": "ch18",
+      "at": "18.2",
+      "why": "static dispatch = monomorphized call; dynamic dispatch = vtable lookup at run time (home of the parked ch10 p14)",
+      "code": "",
+      "prose": "\\b[Ss]tatic dispatch\\b|\\b[Dd]ynamic dispatch\\b",
+      "needs": [
+        "dyn-trait-object",
+        "monomorphization"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "vec-box-dyn",
+      "from": "ch18",
+      "at": "18.2",
+      "why": "Vec<Box<dyn Draw>>: different types in one list",
+      "code": "Vec\\s*<\\s*Box\\s*<\\s*dyn\\b",
+      "prose": "",
+      "needs": [
+        "dyn-trait-object",
+        "vec-basic"
+      ],
+      "early_ok": true,
+      "note": "A `Vec` of boxed `dyn Future` values holds futures of different kinds in one list. Chapter 18 covers this fully."
+    },
+    {
+      "id": "state-pattern",
+      "from": "ch18",
+      "at": "18.3",
+      "why": "Option<Box<dyn State>>, self: Box<Self>, take(); then states as types",
+      "code": "self\\s*:\\s*Box\\s*<\\s*Self\\s*>|\\.take\\(\\)|\\.as_ref\\(\\)|\\.as_deref\\(\\)",
+      "prose": "\\b[Ss]tate pattern\\b|\\bstate objects?\\b|\\btypestate\\b",
+      "needs": [
+        "dyn-trait-object",
+        "option-type",
+        "box-basic"
+      ]
+    },
+    {
+      "id": "while-let",
+      "from": "ch19.p1",
+      "at": "19.1",
+      "why": "while let Some(x) = stack.pop()",
+      "code": "\\bwhile\\s+let\\b",
+      "prose": "\\bwhile let\\b",
+      "needs": [
+        "if-let",
+        "while-loop"
+      ]
+    },
+    {
+      "id": "pattern-params",
+      "from": "ch19.p2",
+      "at": "19.1",
+      "why": "fn f(&(x, y): &(i32, i32)); patterns in for and let",
+      "code": "\\bfn\\s+\\w+\\s*\\(\\s*&?\\(\\s*\\w+\\s*,",
+      "prose": "",
+      "needs": [
+        "tuple",
+        "function-signature"
+      ]
+    },
+    {
+      "id": "refutability",
+      "from": "ch19.p3",
+      "at": "19.2",
+      "why": "let needs an irrefutable pattern; if let takes a refutable one (E0005)",
+      "code": "",
+      "prose": "\\b[Ii]rrefutab\\w+\\b|\\b[Rr]efutab\\w+\\b|\\bE0005\\b",
+      "needs": [
+        "if-let",
+        "let-else"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "or-and-range-patterns",
+      "from": "ch19.p4",
+      "at": "19.3",
+      "why": "1 | 2 =>, 1..=5 =>, 'a'..='j' =>",
+      "code": "\\b\\w+\\s*\\|\\s*\\w+\\s*=>|\\d\\s*\\.\\.=\\s*\\d+\\s*=>|'.'\\s*\\.\\.=\\s*'.'",
+      "prose": "",
+      "needs": [
+        "match-expression"
+      ]
+    },
+    {
+      "id": "destructuring-patterns",
+      "from": "ch19.p5",
+      "at": "19.3",
+      "why": "struct, enum, nested and tuple destructuring in match and let",
+      "code": "\\blet\\s+[A-Z]\\w*\\s*\\{|[A-Z]\\w*\\s*\\{\\s*\\w+\\s*:\\s*(?:\\d+|[A-Z]\\w*\\s*\\()[^}]*\\}\\s*=>",
+      "prose": "\\b[Nn]ested (?:struct|enum|pattern)s?\\b",
+      "needs": [
+        "match-expression",
+        "struct-define",
+        "tuple"
+      ]
+    },
+    {
+      "id": "ignore-patterns",
+      "from": "ch19.p7",
+      "at": "19.3",
+      "why": "_ inside a pattern, _name, .. for the rest",
+      "code": "\\(\\s*_\\s*,|,\\s*_\\s*[,)]|\\.\\.\\s*[,})]|\\(\\w+,\\s*\\.\\.,",
+      "prose": "",
+      "needs": [
+        "destructuring-patterns"
+      ]
+    },
+    {
+      "id": "match-guard",
+      "from": "ch19.p8",
+      "at": "19.3",
+      "why": "Some(x) if x > 5 =>",
+      "code": "\\)\\s+if\\s+[^=\\n]+=>|\\b\\w+\\s+if\\s+[\\w!=<>&|. ()]+=>",
+      "prose": "\\b[Mm]atch guards?\\b",
+      "needs": [
+        "match-expression"
+      ]
+    },
+    {
+      "id": "at-binding",
+      "from": "ch19.p8",
+      "at": "19.3",
+      "why": "id @ 3..=7 binds and tests at once",
+      "code": "\\b\\w+\\s*@\\s*(?:\\d|[A-Z]|'|\\()",
+      "prose": "@ bindings?",
+      "needs": [
+        "or-and-range-patterns"
+      ]
+    },
+    {
+      "id": "binding-modes",
+      "from": "ch19.p6",
+      "at": "19.3",
+      "why": "match opt moves a non-Copy payload, match &opt borrows it (E0382 partial move); no ref keyword",
+      "code": "",
+      "prose": "\\bbinding modes?\\b",
+      "needs": [
+        "match-ownership"
+      ]
+    },
+    {
+      "id": "slice-patterns",
+      "from": "ch19.p7",
+      "at": "19.3",
+      "why": "[first, .., last] and [tag, rest @ ..] match a slice by shape",
+      "code": "\\[\\s*\\w+\\s*,\\s*\\.\\.|\\.\\.\\s*,\\s*\\w+\\s*\\]|\\w+\\s*@\\s*\\.\\.\\s*\\]",
+      "prose": "\\bslice patterns?\\b",
+      "needs": [
+        "match-expression",
+        "slice",
+        "ignore-patterns"
+      ]
+    },
+    {
+      "id": "unsafe-block",
+      "from": "ch20.p1",
+      "at": "20.1",
+      "why": "unsafe { } and the five superpowers; the programmer, not the compiler, keeps the promise",
+      "code": "\\bunsafe\\b",
+      "prose": "\\b[Uu]nsafe\\b|\\bsuperpowers?\\b|\\bSAFETY:",
+      "needs": [
+        "undefined-behavior",
+        "reference-borrow"
+      ]
+    },
+    {
+      "id": "raw-pointer",
+      "from": "ch20.p1",
+      "at": "20.1",
+      "why": "*const T and *mut T; deref only in unsafe; aliasing allowed",
+      "code": "\\*const\\s+\\w|\\*mut\\s+\\w|\\bas\\s+\\*(?:const|mut)\\b|\\b(?:\\w*ptr|raw\\w*|p)\\.add\\(\\s*\\w+\\s*\\)|\\bptr::",
+      "prose": "\\b[Rr]aw pointers?\\b",
+      "needs": [
+        "unsafe-block",
+        "dereference"
+      ]
+    },
+    {
+      "id": "unsafe-fn-and-abstraction",
+      "from": "ch20.p2",
+      "at": "20.1",
+      "why": "unsafe fn; a safe wrapper around unsafe code (split_at_mut)",
+      "code": "\\bunsafe\\s+fn\\b|\\bslice::from_raw_parts",
+      "prose": "\\bsafe abstraction\\b",
+      "needs": [
+        "raw-pointer"
+      ]
+    },
+    {
+      "id": "extern-ffi",
+      "from": "ch20.p3",
+      "at": "20.1",
+      "why": "extern \"C\" blocks, #[unsafe(no_mangle)], ABI",
+      "code": "\\bextern\\s+\"C\"|no_mangle",
+      "prose": "\\bFFI\\b|\\bABI\\b|\\b[Mm]angl\\w+\\b|\\bForeign Function Interface\\b",
+      "needs": [
+        "unsafe-fn-and-abstraction"
+      ]
+    },
+    {
+      "id": "static-item",
+      "from": "ch20.p3",
+      "at": "20.1",
+      "why": "static (one address) vs const; static mut needs unsafe and is a data-race hazard",
+      "code": "\\bstatic\\s+(?:mut\\s+)?[A-Z_][A-Z0-9_]*\\s*:",
+      "prose": "\\bstatic mut\\b|\\b[Gg]lobal variables?\\b|\\bstatic variables?\\b",
+      "needs": [
+        "const-item",
+        "unsafe-block"
+      ],
+      "early_ok": true,
+      "note": "A `static` is one value that the whole program shares, for the whole run. Chapter 20 covers this fully, in part 1."
+    },
+    {
+      "id": "unsafe-trait-union",
+      "from": "ch20.p3",
+      "at": "20.1",
+      "why": "unsafe trait / unsafe impl; union fields; Miri",
+      "code": "\\bunsafe\\s+(?:trait|impl)\\b|(?:^|\\n)\\s*union\\s+[A-Z]",
+      "prose": "\\b[Uu]nions?\\b|\\bMiri\\b",
+      "needs": [
+        "unsafe-block",
+        "send-sync"
+      ]
+    },
+    {
+      "id": "associated-type-define",
+      "from": "ch20.p4",
+      "at": "20.2",
+      "why": "defining your own trait with type X; vs a generic parameter (one impl per type)",
+      "code": "(?:^|\\n)\\s*type\\s+(?!Item\\b|Target\\b|Output\\b)[A-Z]\\w*\\s*[;:]",
+      "prose": "",
+      "needs": [
+        "associated-type-word",
+        "trait-definition"
+      ]
+    },
+    {
+      "id": "default-generic-param",
+      "from": "ch20.p5",
+      "at": "20.2",
+      "why": "trait Add<Rhs = Self>: a default type parameter",
+      "code": "<\\s*(?!Item\\b|Output\\b)[A-Z]\\w*\\s*=\\s*[A-Z]",
+      "prose": "\\b[Dd]efault (?:type|generic) parameters?\\b",
+      "needs": [
+        "generic-function",
+        "trait-definition"
+      ]
+    },
+    {
+      "id": "operator-overloading",
+      "from": "ch20.p5",
+      "at": "20.2",
+      "why": "impl Add for Point via std::ops; type Output",
+      "code": "\\bimpl(?:<[^>]*>)?\\s+(?:Add|Sub|Mul|Div|Neg|Index|IndexMut|AddAssign|Not)\\s*(?:<[^>]*>)?\\s+for\\b|\\bstd::ops::(?!Deref(?:Mut)?\\b)|\\btype\\s+Output\\b(?!\\s*(?:=\\s*[^;]+)?;\\s*fn\\s+poll\\b)",
+      "prose": "\\b[Oo]perator overloading\\b|\\bstd::ops\\b(?!::Deref)",
+      "needs": [
+        "associated-type-define",
+        "default-generic-param"
+      ]
+    },
+    {
+      "id": "fully-qualified-syntax",
+      "from": "ch20.p6",
+      "at": "20.2",
+      "why": "<Type as Trait>::method(); Trait::method(&x) when names clash",
+      "code": "<\\s*[A-Z]\\w*(?:<[^>]*>)?\\s+as\\s+[A-Z][\\w:]*(?:<[^>]*>)?\\s*>::|\\b(?!Rc::|Arc::|Box::)[A-Z]\\w*::\\w+\\(\\s*&\\w+\\s*\\)",
+      "prose": "\\b[Ff]ully qualified\\b",
+      "needs": [
+        "trait-definition",
+        "associated-function"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "supertrait",
+      "from": "ch20.p7",
+      "at": "20.2",
+      "why": "trait OutlinePrint: Display { } requires Display first",
+      "code": "\\btrait\\s+\\w+\\s*:\\s*[A-Z]",
+      "prose": "\\b[Ss]upertraits?\\b",
+      "needs": [
+        "trait-definition",
+        "display-impl"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "newtype",
+      "from": "ch20.p8",
+      "at": "20.2",
+      "why": "struct Wrapper(Vec<String>) to implement a foreign trait on a foreign type, or for type safety",
+      "code": "",
+      "prose": "\\b[Nn]ewtype\\b|\\bwrapper type\\b",
+      "needs": [
+        "tuple-struct",
+        "orphan-rule-coherence"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "type-alias",
+      "from": "ch20.p9",
+      "at": "20.3",
+      "why": "type Kilometers = i32; type Result<T> = std::result::Result<T, io::Error>",
+      "code": "(?:^|\\n)(?:pub\\s+)?type\\s+(?!(?:Item|Target|Output)\\b)[A-Z]\\w*(?:<[^>]*>)?\\s*=",
+      "prose": "\\b[Tt]ype alias\\w*\\b|\\b[Ss]ynonyms?\\b",
+      "needs": [
+        "generic-struct"
+      ]
+    },
+    {
+      "id": "never-type",
+      "from": "ch20.p9",
+      "at": "20.3",
+      "why": "-> ! for functions that never return; continue, panic!, loop have type !",
+      "code": "->\\s*!(?=\\s*[{\\n])",
+      "prose": "\\b[Nn]ever type\\b|\\b[Dd]iverging\\b|\\bempty type\\b",
+      "needs": [
+        "panic-macro",
+        "loop-break-value"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "sized-dst",
+      "from": "ch20.p10",
+      "at": "20.3",
+      "why": "str and dyn Trait are unsized; Sized is implicit on generics; ?Sized lifts it",
+      "code": "\\?Sized\\b|\\bSized\\b",
+      "prose": "\\?Sized\\b|\\bSized\\b|\\bDSTs?\\b|\\b[Dd]ynamically.sized\\b|\\bunsized\\b",
+      "needs": [
+        "slice",
+        "dyn-trait-object",
+        "generic-function"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "fn-pointer",
+      "from": "ch20.p11",
+      "at": "20.4",
+      "why": "fn(i32) -> i32 as a type; closures coerce to it; enum variants as functions",
+      "code": "[:<(]\\s*fn\\s*\\([^)]*\\)\\s*(?:->\\s*[\\w<>&'\\[\\]]+)?\\s*[,>)]",
+      "prose": "\\b[Ff]unction pointers?\\b|\\bfn pointers?\\b",
+      "needs": [
+        "fn-traits",
+        "closure"
+      ],
+      "jargon": true
+    },
+    {
+      "id": "returning-closures",
+      "from": "ch20.p11",
+      "at": "20.4",
+      "why": "-> impl Fn and Box<dyn Fn> when the types differ",
+      "code": "->\\s*impl\\s+Fn|Box\\s*<\\s*dyn\\s+Fn",
+      "prose": "",
+      "needs": [
+        "fn-traits",
+        "impl-trait-return",
+        "dyn-trait-object"
+      ]
+    },
+    {
+      "id": "macro-rules",
+      "from": "ch20.p12",
+      "at": "20.5",
+      "why": "macro_rules! with $x:expr and repetition $( )*",
+      "code": "\\bmacro_rules!|\\$\\w+\\s*:\\s*(?:expr|ident|ty|tt|pat|block|literal)\\b|\\$\\(",
+      "prose": "\\b[Dd]eclarative macros?\\b|\\b[Mm]etaprogramming\\b|\\bmacro_rules\\b",
+      "needs": [
+        "vec-basic",
+        "match-expression"
+      ]
+    },
+    {
+      "id": "proc-macro",
+      "from": "ch20.p13",
+      "at": "20.5",
+      "why": "custom derive, attribute-like and function-like macros with syn and quote",
+      "code": "#\\[proc_macro|\\bproc_macro_derive\\b|\\bsyn::|\\bquote!",
+      "prose": "\\b[Pp]rocedural macros?\\b|\\b[Dd]erive macros?\\b|\\b[Aa]ttribute-like\\b|\\bTokenStream\\b",
+      "needs": [
+        "macro-rules",
+        "derive-is-impl",
+        "package-crate"
+      ]
+    },
+    {
+      "id": "tcp-http-basics",
+      "from": "ch21",
+      "at": "21.1",
+      "why": "TcpListener::bind, incoming(), TcpStream, BufReader lines, request line, status line, CRLF",
+      "code": "\\bTcpListener\\b|\\bTcpStream\\b|\\bstd::net\\b|\\bBufReader\\b|\\bBufRead\\b|\\.write_all\\(|\\bHTTP/1\\.1\\b",
+      "prose": "\\bTCP\\b|\\bHTTP\\b|\\bsockets?\\b|\\brequest line\\b|\\bstatus line\\b|\\bCRLF\\b",
+      "needs": [
+        "result-type",
+        "iterator",
+        "string-api",
+        "fs-read-file"
+      ]
+    },
+    {
+      "id": "thread-pool",
+      "from": "ch21",
+      "at": "21.2",
+      "why": "ThreadPool with Workers, Box<dyn FnOnce + Send + 'static> jobs over a channel behind Arc<Mutex<Receiver>>",
+      "code": "\\bThreadPool\\b|\\bWorker\\b|Box\\s*<\\s*dyn\\s+FnOnce",
+      "prose": "\\b[Tt]hread pools?\\b|\\b[Ww]orkers?\\b|\\bcompiler-driven\\b",
+      "needs": [
+        "thread-spawn",
+        "channel-mpsc",
+        "arc",
+        "mutex",
+        "returning-closures",
+        "send-sync",
+        "static-lifetime"
+      ]
+    },
+    {
+      "id": "graceful-shutdown",
+      "from": "ch21",
+      "at": "21.3",
+      "why": "impl Drop for ThreadPool: drop the sender, join every worker; Option<JoinHandle> + take()",
+      "code": "",
+      "prose": "\\b[Gg]raceful\\w*\\b",
+      "needs": [
+        "thread-pool",
+        "drop-trait",
+        "state-pattern"
+      ]
+    },
+    {
+      "id": "as-cast",
+      "from": "ch9",
+      "at": "13.2",
+      "why": "a number cast: `n as i32` turns a usize count into an i32",
+      "code": "\\bas\\s+(?:i32|u32|u64|usize|isize|f64|f32)\\b",
+      "prose": "",
+      "needs": [
+        "scalar-types"
+      ]
+    }
+  ],
+  "_open_questions": [
+    "1. Chapter 2 previews (match, Result/Ok/Err, use std::io, .expect, loop). Choice A: allow them inside ch2 cards only (ch2 = read-along, never tests them) and re-teach at ch6/ch9. Choice B: skip ch2 in the playground and start at ch3. The map keeps `match-expression` at ch6, `result-type` at ch9, `expect-unwrap` and `use-std-import` at ch2. Owner picks A or B.",
+    "2. `.iter()` in a for header. Brown 8.1 teaches `for n in v.iter()`, so the map allows it from ch8. The owner said at ch10 p10 that `iter` was not taught. Either our ch8 must teach it with one worked example, or keep it at ch13 as today's taught.json does. The map follows Brown (ch8); say if you want ch13.",
+    "3. `Box::new` from ch4.1 (Brown teaches it there) vs ch15 (today's taught.json). Allowing it from ch4 lets a ch10 card write `Box<i32>`; `Box<dyn ...>` is still caught by `dyn`. Owner decides; if ch15, change `box-basic.from` to `ch15`.",
+    "4. `unwrap_or_else(|e| ...)` in Brown 9.2 uses a closure before ch13. The map puts the call at ch9 but `closure` fires on the `|e|`, so a ch9 card cannot show it. Plan: our ch9 uses match; Brown's shortcut is shown in ch13.1 as 'what ch9 could not write yet'. OK?",
+    "5. `Default`, `Eq`, `Ord`, `Hash` are only in Appendix C. The map allows the names in derive lists from ch5.2 and the explicit `Default::default()` from ch10.p9. If the owner wants a separate 'Appendix C derivable traits' part at the end of ch10, move `default-trait` there.",
+    "6. `::<` (turbofish). Brown shows `parse::<T>` once in 9.1 without a name and `collect::<Vec<_>>` nowhere; ch12 uses `let v: Vec<String> = ...collect()` (annotation, no turbofish). The map puts it at ch13.2 with the name. Earlier (ch9, with parse) is also defensible.",
+    "7. Chapter 17 (async) needs the `trpl` crate. The single-file rustc engine cannot compile it, so predict/bug/build cards cannot be verified. Options: (a) add an offline cargo mode to build.js with trpl vendored, (b) teach ch17 with worked examples + concept cards only and mark it 'not rustc-checked', (c) write ch17 last. The map marks ch17 hard and on the spine either way.",
+    "8. `static-vs-dynamic-dispatch` sits at ch18.2 with the parked ch10 p14. `monomorphization` stays at ch10.p6 and does NOT use the words 'static dispatch'. If the owner prefers to name static dispatch at p6, move the prose regex.",
+    "9. `dangling-reference`: Brown uses the word only in 10.3, but the idea (returning a reference to the stack, E0515) is 4.3 where Brown calls it 'flow permission'. The map names it at 4.3 with one plain line. Owner: fine, or keep the word for ch10?",
+    "10. Engine exemption for the test box (`#[test]`, `assert_eq!`, `#[cfg(test)] mod tests`, `use super::*`): the learner sees it from the first exercise. One plain card in ch3 ('the test box runs your function and compares the result') is enough? Or hide the test code until ch11 and show only the expected values?",
+    "11. ch11-mastery-plan.md has 17 parts for an easy chapter (template budget: 8-10). Merge p3+p4 (assert / assert_eq), p9+p10+p11 (output, filter, ignore), p15+p16 (submodules, binaries) and move p17 (property tests) to a bonus track?",
+    "12. Error codes in `expect` fields are skipped by the regex (E0382 etc. only appear as data). Should check-taught.js also scan `expect` strings against a per-concept `codes` list (e.g. E0502 -> mutable-reference, E0277 -> trait bounds)? Cheap to add; I did not add a `codes` field to avoid guessing which code belongs to which concept for all 40 codes."
+  ],
+  "_decisions": [
+    "2026-11-10 (owner) EARLY-USE RULE: replaces open questions 1-4. A concept may appear before its `from` part only with a short note in the same card: what it does, how to use it (1-3 plain lines), and 'chapter N covers this fully'. The note stands in for teaching it. Without the note the checker still fails the card.",
+    "Applies to: `.iter()` in a for header (note: full at ch13), `Box::new` (full at ch15), ch2 previews (match, Result, expect: full at ch6/ch9), `unwrap_or_else(|e| ...)` (full at ch13), and any similar case. Async (ch17): concept-only for now, written last.",
+    "Checker change to make when this map is wired in: a concept may carry `early_ok: true` and a `note` text; a card that uses it early must contain the marker `{{early:<id>}}` which the build expands into the note. Not built yet.",
+    "2026-11-10 (owner, 'go with Fable') ch11 = 8-10 parts (open question 11 closed): merge p3+p4, p9+p10+p11, p15+p16, move p17 (property tests) to a bonus track. Template table says easy chapters 5-8 parts; ch11 is the named exception (8-10).",
+    "2026-11-10 (owner, 'defaults') ch1-3 = one opening chapter numbered 3 (the chapter plan (private)): ch2 guessing game is NOT a lesson, so its six concepts moved to the chapters that teach them (use-std-import ch7, cmp-ordering ch6, parse-str + expect-unwrap ch9, stdin-read-line ch12, external-crate ch14). ch3 concepts now carry part numbers ch3.p1..p7. scalar-types is early_ok (used as `const X: u32` in p2).",
+    "2026-11-11 (owner, 'defaults') ch11 = 10 parts per the chapter plan (private) (approved merges p3+p4, p9+p10+p11, p15+p16, plus p1+p2 and p12+p13); ch11.pN numbers renumbered: old p2->p1, p5->p3, p6->p4, p7->p5, p8->p6, p11->p7, p12 and p13->p8, p14->p9. Property tests (old p17) = bonus track. Filter lab and Visibility grid later; real cargo output shown as static captured blocks; mini-project = Mutant hunter."
+  ]
+}

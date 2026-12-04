@@ -1,0 +1,482 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch7",
+  "number": 7,
+  "title": "Packages, crates, modules",
+  "slug": "packages-crates-modules",
+  "program_count": 67,
+  "parts": [
+   {
+    "id": "rust:ch7:p1",
+    "number": 1,
+    "title": "Modules: boxes with a lid",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch7:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch7:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch7:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch7:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch7:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A module is a named box inside a crate that keeps names apart. Everything in it is private by default. `pub` on an item opens only that item to code outside the module, and `pub` on the module itself does not open what is inside."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch7:p2",
+    "number": 2,
+    "title": "Paths: from the top or from here",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch7:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch7:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch7:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch7:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch7:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An absolute path starts with `crate::` and always begins at the crate root. A relative path starts in the module you are in, with a plain name, `self::` or `super::`. `super::` steps up one module to the parent."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch7:p3",
+    "number": 3,
+    "title": "Private fields: the struct has a lid for each field",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch7:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch7:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch7:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch7:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch7:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A `pub struct` opens only the name of the struct. Each field has its own privacy: `toast` has `pub`, so `main` can read it, and `seasonal_fruit` has none, so it is private. To let `main` read the fruit, add a `pub fn` inside the module that returns the field, or put `pub` on the field."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch7:p4",
+    "number": 4,
+    "title": "use: say the long name once",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch7:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch7:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch7:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p4:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch7:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch7:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A `use` line gives a long path a short name, but only in the module where it is written. It does not move code, and a child module does not get it. When two names are the same, `as` gives one of them a new name, an alias, so both can be used."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch7:p5",
+    "number": 5,
+    "title": "Shorter paths: re-export, nested and glob use",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch7:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch7:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch7:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch7:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`pub use path::name;` gives an item a short public path in the module that holds the re-export. The item does not move. A caller uses the short path, so it does not need to know the inside of the module tree. The long path still needs every module on it to be visible."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch7:p6",
+    "number": 6,
+    "title": "Modules in their own files",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch7:p6:q3",
+    "steps": [
+     {
+      "id": "rust:ch7:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch7:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch7:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch7:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch7:p6:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch7:p6:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch7:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Cut a long file into modules, and give a module its own file when it grows. Write `mod name;` with a semicolon. Rust looks for `src/name.rs` or `src/name/mod.rs`. A `mod` line inside that file looks in the folder `src/name/`. A module with braces needs no file."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch7:project",
+    "number": 7,
+    "title": "Bank",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch7:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch7:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch7:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch7:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch7:exam",
+    "number": 8,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch7:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch7:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

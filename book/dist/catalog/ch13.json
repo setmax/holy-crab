@@ -1,0 +1,777 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch13",
+  "number": 13,
+  "title": "Closures and iterators",
+  "slug": "closures-and-iterators",
+  "program_count": 149,
+  "parts": [
+   {
+    "id": "rust:ch13:p1",
+    "number": 1,
+    "title": "Closures: a function that sees the variables around it",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch13:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch13:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p1:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p1:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A closure is a small function with no name, written `|input| body`. Unlike a `fn`, it can use the variables of the code around it. It is built where it is written and runs when you call it. `unwrap_or_else` runs its closure only when the value is `None`. For `Some` the closure is never called."
+     },
+     {
+      "id": "rust:ch13:p1:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:p1:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p2",
+    "number": 2,
+    "title": "Closure types: optional, and fixed by the first call",
+    "kind": "part",
+    "role": "core",
+    "cards": 11,
+    "skim_check": "rust:ch13:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch13:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p2:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p2:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p2:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A closure may name its input and result types, but usually does not have to. When the types are left out, the compiler reads the first call and keeps those types. A later call with another type is a type mismatch (E0308). One closure takes one set of types, so two types need two closures."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p3",
+    "number": 3,
+    "title": "How a closure holds a variable: borrow, change or move",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch13:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch13:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p3:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p3:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A closure holds a variable in the lightest way that works. If it only reads, it holds a shared borrow. If it changes the variable, it holds a mutable borrow, so nobody else may use the variable until the closure is last called. If the closure must own the value, it takes ownership. `move` in front of the bars forces ownership: a Vec or String is moved out of the outer code, while a number is copied."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p4",
+    "number": 4,
+    "title": "Fn, FnMut and FnOnce: what a closure does with what it holds",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch13:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch13:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p4:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p4:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The three traits say what a closure does with the values it holds. `FnOnce` closures may move a value out, so they can be called only once, and every closure is at least this. `FnMut` closures may change a value and can be called many times. `Fn` closures only read and can be called many times. Rust picks them from the closure body. A function should ask for the loosest trait it needs, for example `FnOnce` when it calls the closure once."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p5",
+    "number": 5,
+    "title": "An iterator is something with next",
+    "kind": "part",
+    "role": "core",
+    "cards": 11,
+    "skim_check": "rust:ch13:p5:q2",
+    "steps": [
+     {
+      "id": "rust:ch13:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p5:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p5:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p5:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An iterator hands out items one at a time. Its method `next` returns `Some(item)` while there are items and `None` after the last one. `next` changes the iterator, so the variable is `let mut`. A `for` loop calls `next` until `None`. To make your own struct an iterator you write `impl Iterator for X` with `type Item = ...;` and `fn next(&mut self) -> Option<Self::Item>`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p6",
+    "number": 6,
+    "title": "sum, count, max and min: methods that use up the iterator",
+    "kind": "part",
+    "role": "core",
+    "cards": 11,
+    "skim_check": "rust:ch13:p6:q2",
+    "steps": [
+     {
+      "id": "rust:ch13:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p6:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p6:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p6:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`sum`, `count`, `max` and `min` call `next` until the end and give back one answer. `max` and `min` give an `Option` because an empty iterator has no biggest or smallest item: they give `None`. These methods take the iterator itself, so it is used up, like a moved value. To go over the items again you build a new iterator from the vec."
+     },
+     {
+      "id": "rust:ch13:p6:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:p6:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p7",
+    "number": 7,
+    "title": "map and collect: build a new collection from an iterator",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch13:p7:q3",
+    "steps": [
+     {
+      "id": "rust:ch13:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p7:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p7:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p7:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p7:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p7:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`map` gives a new iterator whose items are the old items changed by a closure. It is lazy: it only sets things up, and the closure runs when something asks for the items, such as `collect`, `sum` or a `for` loop. `collect` gathers the items into a collection, and many collections are possible, so it needs a type: on the variable, or written after `collect` with `::<Vec<_>>`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p8",
+    "number": 8,
+    "title": "filter and fold: closures that use the variables around them",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch13:p8:q2",
+    "steps": [
+     {
+      "id": "rust:ch13:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p8:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p8:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p8:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p8:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p8:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p8:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`filter` runs its closure on each item and keeps the items for which it gives `true`. The closure can use variables around it, like a limit, because it is a closure. Without `move` it only takes what it needs, here a borrow, so the variable is still usable afterwards. `fold` takes a start value and a closure with two inputs, the answer so far and the next item, and returns the final answer."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p9",
+    "number": 9,
+    "title": "minigrep again: build and search with iterators",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch13:p9:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p9:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p9:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p9:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p9:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p9:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p9:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p9:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The ch12 build took the words out of a vec by index, so it had to `clone` them. With an iterator, each `next` hands out the `String` itself, so `build` keeps it and nothing is copied. It calls `next` once to skip the program name, then once for the query and once for the file name, and `None` means a word is missing. `search` becomes `contents.lines().filter(|line| line.contains(query)).collect()`: `filter` keeps the matching lines and `collect` gathers them."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:p10",
+    "number": 10,
+    "title": "Loop or chain: the same cost, so pick the one that reads better",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch13:p10:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch13:p10:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p10:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p10:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch13:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch13:p10:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch13:p10:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p10:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p10:ex1",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch13:p10:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch13:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "No. The book says the chain and the hand-written loop cost the same, because the compiler turns both into the same kind of steps; this is called zero-cost. So the choice is about reading. A chain reads well for keep, change and add up (filter, map, sum). A loop reads better when each step does several jobs, like printing and testing, or when it must stop early."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch13:exam",
+    "number": 11,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch13:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch13:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

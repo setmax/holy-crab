@@ -1,0 +1,54 @@
+{
+ "args": {
+  "role": "core",
+  "cards": {}
+ },
+ "read_file": {
+  "role": "core",
+  "cards": {}
+ },
+ "config_struct": {
+  "role": "core",
+  "cards": {}
+ },
+ "config_build": {
+  "role": "core",
+  "cards": {}
+ },
+ "build_result": {
+  "role": "core",
+  "cards": {}
+ },
+ "run_result": {
+  "role": "core",
+  "cards": {}
+ },
+ "search_red": {
+  "role": "core",
+  "cards": {}
+ },
+ "search_green": {
+  "role": "core",
+  "cards": {}
+ },
+ "search_print": {
+  "role": "core",
+  "cards": {}
+ },
+ "case_insensitive": {
+  "role": "core",
+  "cards": {}
+ },
+ "ignore_case_env": {
+  "role": "core",
+  "cards": {}
+ },
+ "stderr": {
+  "role": "core",
+  "cards": {}
+ },
+ "real_crate": {
+  "role": "deep-dive",
+  "cards": {}
+ }
+}

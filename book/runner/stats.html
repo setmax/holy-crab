@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Holy Crab</title>
+<link rel="stylesheet" href="/learn/app.css">
+</head>
+<body>
+<div id="appbar" data-page-name="Stats"></div>
+<main class="wrap">
+  <header class="page-head">
+    <div class="hero">
+      <p class="eyebrow">YOUR PROGRESS</p>
+      <h1>Stats</h1>
+      <p class="page-sub">This page gives you a clearer picture of how you are doing. Use it to improve your performance and to find more energy to keep going on your self-study path.</p>
+    </div>
+  </header>
+  <div id="report" aria-live="polite"><p class="muted">Loading…</p></div>
+</main>
+<script src="/learn/app.js"></script>
+<script>
+(async () => {
+  const S = BBApp.stats, esc = BBApp.esc;
+  const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const cell = (title, body, note) => '<div class="st-cell"><h3>' + esc(title) + '</h3>' + body + (note ? '<div class="pnote">' + note + '</div>' : '') + '</div>';
+  const delta = (n, unit, word) => (n == null || n === 0 ? '' : '<span class="d' + (n < 0 ? ' down' : '') + '">' + (n > 0 ? '↑ ' : '↓ ') + Math.abs(n) + (unit || '') + ' ' + word + '</span>');
+  function render(s) {
+    const e = s.effort, r = s.reviews, p = s.progress, g = s.gotchas, a = s.accuracy;
+    const rate = r.pass.rate;
+    const strip = '<div class="st-strip"><div><div class="st-sent">' + esc(S.headline(s)) + '</div></div>'
+      + '<div><b class="n">' + e.thisWeek + '</b><span class="l">MIN THIS WEEK</span>' + delta(e.thisWeek - e.lastWeek, ' min', 'vs last week') + '</div>'
+      + '<div><b class="n">' + e.streak + '</b><span class="l">DAY STREAK</span>' + (e.bestStreak ? '<span class="d down">best ' + e.bestStreak + '</span>' : '') + '</div>'
+      + '<div><b class="n">' + (rate == null ? '–' : rate + '%') + '</b><span class="l">REVIEWS PASSED</span>' + delta(r.pass.change, ' points', 'vs the 30 days before') + '</div>'
+      + '<div><b class="n">' + p.done + '</b><span class="l">PARTS DONE</span>' + (p.doneThisWeek ? '<span class="d">' + p.doneThisWeek + ' this week</span>' : '') + '</div></div>';
+    // 1. Do I show up?
+    const wmax = Math.max(...e.weeks), bestWeek = e.thisWeek > 0 && e.thisWeek === wmax;
+    const labels = e.weeks.map((_, i) => (i === 7 ? 'NOW' : 'W' + (i + 1)));
+    const wdLabels = [0, 1, 2, 3, 4, 5, 6].map((i) => DAYS[i]);
+    const topIdx = e.weekdayAvg.indexOf(Math.max(...e.weekdayAvg));
+    const show = '<h2 class="st-sec-title">Do I <em>show up?</em></h2><div class="st-row c3">'
+      + cell('Last 35 days', S.dayHeader(e.firstWeekday) + S.heat(e.last35, 'green'), e.activeDays35 + ' active day' + (e.activeDays35 === 1 ? '' : 's') + ' out of 35')
+      + cell('Minutes, last 8 weeks', S.bars(e.weeks, labels, 7), bestWeek ? 'Your best week yet' : wmax > 0 ? 'Your best week: ' + wmax + ' min' : 'No study time logged yet')
+      + cell('Best days to study', S.bars(e.weekdayAvg, wdLabels, e.bestWeekday ? topIdx : -1), e.bestWeekday ? esc(e.bestWeekday) + 's: ' + e.bestWeekdayMinutes + ' min on average' : 'Your best day shows after a few weeks') + '</div>';
+    // 2. Do I remember?
+    const names = ['DAY 1', 'DAY 3', 'DAY 7', 'DAY 14', 'DAY 30'];
+    const stageRows = r.byStage.map((x, i) => [names[i], x.rate == null ? 0 : x.rate, x.rate == null ? '–' : x.rate]);
+    const remember = '<h2 class="st-sec-title">Do I <em>remember?</em></h2><div class="st-row c21">'
+      + cell('Review ladder', S.ladder(r.ladder, r.mastered), r.onLadder + r.mastered ? (r.onLadder + r.mastered) + ((r.onLadder + r.mastered) === 1 ? ' part · ' : ' parts · ') + r.mastered + ' mastered · ' + r.due + ' due today · ' + r.late + ' late' : 'Finish a part and it joins the ladder')
+      + cell('Passed, by review day', S.hbars(stageRows), rate == null ? 'No review finished yet' : rate + '% overall, last 30 days') + '</div>';
+    // 3. Am I getting there?
+    const cur = p.chapters.find((c) => c.n === p.current);
+    const finish = p.total && p.done >= p.total ? '<b>You finished the book.</b>' : (p.etaWeeks != null ? (p.etaWeeks > 52 ? 'More than a year' : 'About ' + S.weeksText(p.etaWeeks)) + ' at ' + p.pace + ' parts a week.<br><b>' + p.milestone.pct + '% is ' + S.weeksText(p.milestone.weeks) + ' away.</b>' : 'Your pace shows after a few more parts.');
+    const getting = '<h2 class="st-sec-title">Am I <em>getting there?</em></h2><div class="st-row c21">'
+      + cell('The whole book', S.chapterMap(p.chapters, 'big'), '<span style="display:flex;justify-content:space-between"><span>Chapter ' + (p.chapters[0] ? p.chapters[0].n : '') + '</span><span>' + (cur ? 'You are in chapter ' + cur.n : '') + '</span><span>Chapter ' + (p.chapters.length ? p.chapters[p.chapters.length - 1].n : '') + '</span></span>')
+      + cell('Finish line', '<div class="big">' + p.pct + '%</div>', p.done + ' of ' + p.total + ' parts.<br>' + finish) + '</div>';
+    // 4. Where do I slip?
+    const gmax = g.byChapter.length ? g.byChapter[0].open : 1;
+    const slip = '<h2 class="st-sec-title">Where do I <em>slip?</em></h2><div class="st-row c2">'
+      + cell('Open Gotchas by chapter', g.byChapter.length ? S.hbars(g.byChapter.map((c) => ['CH ' + c.chapter, c.open / gmax * 100, c.open]), 'bad') : '<p class="empty">No open mistakes. Wrong answers you give will show up here until you answer them right.</p>', g.total ? g.total + ' open. Reviews bring them back.' : '')
+      + cell('First try vs now', a ? S.hbars([['FIRST', a.first, a.first + '%'], ['NOW', a.now, a.now + '%']]) + '<div class="big" style="margin-top:18px">' + (a.now - a.first >= 0 ? '+' : '−') + Math.abs(a.now - a.first) + '</div>' : '<p class="empty">Answer a few bug cards and exercises. This compares your first answer with your latest one.</p>', a ? (a.now >= a.first ? 'points since you started. Second tries are getting better.' : 'points since you started. Look at your Gotchas.') : '') + '</div>';
+    $('report').innerHTML = strip + show + remember + getting + slip;
+  }
+  const $ = (id) => document.getElementById(id);
+  try { render(await S.load()); } catch (e) { $('report').innerHTML = '<p class="muted">Could not load your numbers: ' + esc(e.message || e) + '</p>'; }
+})();
+</script>
+</body>
+</html>

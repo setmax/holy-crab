@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart pointers</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 15</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">15</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 15</p><p class="hero-title" id="lesson-title">Smart <em>pointers</em></p><p class="hero-sub">10 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Box and types that hold themselves</h2>
+<p>A type that holds itself has no size. A Box is a pointer, and a pointer has a size, so the recursive part goes in a Box.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>enum List {
+    Cons(i32, Box&lt;List&gt;),
+    Nil,
+}
+
+use List::{Cons, Nil};
+
+fn main() {
+    let list = Cons(1, Box::new(Cons(2, Box::new(Nil))));
+
+    match list {
+        Cons(first, rest) =&gt; match *rest {
+            Cons(second, after) =&gt; println!(&quot;{} then {}&quot;, first, second),
+            Nil =&gt; println!(&quot;only {}&quot;, first),
+        },
+        Nil =&gt; println!(&quot;empty&quot;),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">1 then 2
+</pre>
+<ul class="read"><li>A List is either Cons, one number plus the rest of the list, or Nil, the end. The rest of the list is another List, so the type holds itself.</li><li>The rest sits inside a Box&lt;List&gt;. A Box keeps its value on the heap, and the Box itself is one pointer. So the compiler knows the size of Cons: one number and one pointer.</li><li>*rest takes the List back out of the box (chapter 4). Chain more Cons and the list can be any length.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>Cons(i32, List)                  no Box
+  size of List = size of Cons
+  size of Cons = a number + size of List
+  size of List = a number + a number + size of List ...   never ends
+
+Cons(i32, Box&lt;List&gt;)             with Box
+  size of Cons = a number + one pointer
+  a pointer has the same size for any List
+  size of List = known                                     stops here
+</code></pre>
+<ul class="read"><li>Without the Box, to find the size of a List the compiler must add the size of another List inside it, and then another, and the sum never ends.</li><li>With the Box, the inside is one pointer. A pointer has a fixed size, so the sum stops after one step.</li><li>The List inside the Box can still be any length: it sits on the heap, away from the Cons.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A type that holds itself directly has no size (E0072).</li><li>A Box&lt;T&gt; is one pointer to data on the heap. Its size is known, whatever T holds.</li><li>Put the recursive part in a Box: Cons(i32, Box&lt;List&gt;). Option&lt;List&gt; does not help.</li><li>*rest takes the value out of a Box.</li><li>A smart pointer points to data and does a little more than a plain reference. Box is the simplest.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Deref: using * on your own type</h2>
+<p>The * operator follows a reference. A type that implements Deref gets the same * for free: Rust runs *(y.deref()).</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::ops::Deref;
+
+struct MyBox&lt;T&gt;(T);
+
+impl&lt;T&gt; MyBox&lt;T&gt; {
+    fn new(x: T) -&gt; MyBox&lt;T&gt; {
+        MyBox(x)
+    }
+}
+
+impl&lt;T&gt; Deref for MyBox&lt;T&gt; {
+    type Target = T;
+
+    fn deref(&amp;self) -&gt; &amp;T {
+        &amp;self.0
+    }
+}
+
+fn main() {
+    let x = 5;
+    let y = MyBox::new(x);
+
+    println!(&quot;{}&quot;, 5 == *y);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">true
+</pre>
+<ul class="read"><li>Deref is a trait with one method, deref. It gives back a plain reference to the inner value. type Target = T says what type * gives.</li><li>When you write *y, Rust runs *(y.deref()): it calls deref to get a &amp;T, then follows that reference.</li><li>Without the Deref impl, *y does not work on MyBox. A Box already has this impl, so *b works.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let y = MyBox::new(5)      y owns a MyBox that holds 5
+5 == *y                    Rust sees * on y
+*(y.deref())               it runs deref first
+y.deref()                  returns &amp;5, a plain reference to the inner 5
+*(&amp;5)                      follows the reference and gives 5
+5 == 5                     true
+</code></pre>
+<ul class="read"><li>Each line is one step Rust takes for 5 == *y. The * you typed becomes a call to deref and then a plain * on a reference.</li><li>This is why deref [b:returns a reference, not the value]: the value stays inside MyBox, and * follows the reference to it.</li><li>You never call deref yourself here. Rust inserts the call.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>* follows a reference to the value. A smart pointer such as Box works with * too.</li><li>Deref has type Target and one method: fn deref(&amp;self) -&gt; &amp;Self::Target.</li><li>*y runs *(y.deref()): call deref, then follow the reference.</li><li>Return a reference: &amp;self.0, not self.0 (E0308).</li><li>A type without Deref cannot use * (E0614).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Deref coercion: why &amp;String fits &amp;str</h2>
+<p>When a function wants one reference type and gets another, Rust calls deref for you, as many times as it takes, until the types match.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::ops::Deref;
+
+struct MyBox&lt;T&gt;(T);
+
+impl&lt;T&gt; MyBox&lt;T&gt; {
+    fn new(x: T) -&gt; MyBox&lt;T&gt; {
+        MyBox(x)
+    }
+}
+
+impl&lt;T&gt; Deref for MyBox&lt;T&gt; {
+    type Target = T;
+
+    fn deref(&amp;self) -&gt; &amp;T {
+        &amp;self.0
+    }
+}
+
+fn hello(name: &amp;str) {
+    println!(&quot;Hello, {}!&quot;, name);
+}
+
+fn main() {
+    let m = MyBox::new(String::from(&quot;Rust&quot;));
+
+    hello(&amp;m);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Hello, Rust!
+</pre>
+<ul class="read"><li>&amp;m is a &amp;MyBox&lt;String&gt;, but hello wants a &amp;str. The types differ, so Rust looks for a way to turn one into the other.</li><li>Because MyBox implements Deref, Rust calls deref on &amp;m and gets a &amp;String. String also has a Deref impl whose Target is str, so Rust calls deref again and gets a &amp;str.</li><li>This is deref coercion. It happens by itself when you pass a reference to a function. You write hello(&amp;m); Rust adds the deref calls.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let m = MyBox::new(String::from(&quot;Rust&quot;))   m owns a MyBox that holds a String
+hello(&amp;m)                                  &amp;m is a &amp;MyBox&lt;String&gt;, hello wants a &amp;str
+&amp;MyBox&lt;String&gt; to &amp;String                  Rust calls deref: Target of MyBox&lt;String&gt; is String
+&amp;String to &amp;str                            Rust calls deref again: Target of String is str
+hello(&amp;str)                                the types match, hello runs
+</code></pre>
+<ul class="read"><li>Each line is one step. The steps repeat until the type fits, and the program only ever names &amp;m.</li><li>Without coercion you would have to write the steps yourself: hello(&amp;(*m)[..]). Coercion saves you that line noise.</li><li>All of this is worked out when the program is built, so it costs nothing when the program runs.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Deref coercion turns &amp;MyBox&lt;String&gt; into &amp;String, then into &amp;str, by calling deref as often as needed.</li><li>It happens when you pass a reference to a function whose parameter is a different reference type.</li><li>It only works on references: pass &amp;b, not b (E0308).</li><li>The type needs a Deref impl. Without it, Rust cannot turn &amp;MyBox&lt;String&gt; into &amp;str (E0308).</li><li>Rust works this out when the program is built, so it costs nothing at run time.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Drop: clean up when a value leaves</h2>
+<p>Rust runs the drop method of a value when it leaves its scope, in reverse order of creation. To clean up early, call drop(x), never x.drop().</p>
+<h3>Read it this way (1 of 4)</h3>
+<pre><code>struct Guard {
+    name: String,
+}
+
+impl Drop for Guard {
+    fn drop(&amp;mut self) {
+        println!(&quot;bye {}&quot;, self.name);
+    }
+}
+
+fn main() {
+    let g = Guard { name: String::from(&quot;a&quot;) };
+
+    println!(&quot;made&quot;);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">made
+bye a
+</pre>
+<ul class="read"><li>Drop is a trait with one method, drop(&amp;mut self). Rust calls it for you when the value leaves its scope. You never write g.drop().</li><li>Here g leaves its scope at the closing brace of main. So &quot;made&quot; prints first, and &quot;bye a&quot; prints after the last line of main.</li><li>The body of drop is your own code. It can print, write to a log, or close a file. Rust frees the memory after drop has run.</li></ul>
+<h3>Read it this way (2 of 4)</h3>
+<pre><code>let g = Guard { name: String::from(&quot;a&quot;) }   g is created and owns the name &quot;a&quot;
+println!(&quot;made&quot;)                            prints made
+} the end of main                           g leaves its scope
+g.drop() runs                               Rust calls it, so &quot;bye a&quot; prints
+the memory of g is freed                    after drop has finished
+</code></pre>
+<ul class="read"><li>The drop call is not in your code. It is added at the closing brace, at the point where g leaves its scope.</li><li>It runs once per value, always after the value is last used and before its memory goes.</li><li>A move does not run it: if g is moved into a function, the function now owns it and drop runs when that function ends.</li></ul>
+<h3>Read it this way (3 of 4)</h3>
+<pre><code>struct Guard {
+    name: String,
+}
+
+impl Drop for Guard {
+    fn drop(&amp;mut self) {
+        println!(&quot;bye {}&quot;, self.name);
+    }
+}
+
+fn main() {
+    let g = Guard { name: String::from(&quot;a&quot;) };
+
+    println!(&quot;made&quot;);
+    drop(g);
+    println!(&quot;after&quot;);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">made
+bye a
+after
+</pre>
+<ul class="read"><li>drop(g) is a plain function that comes with Rust. It takes g by value, so g is moved into it and leaves its scope right there.</li><li>That is how you clean up early: &quot;bye a&quot; now prints before &quot;after&quot;, not at the end of main.</li><li>After drop(g) the name g is gone. Using g again is a move error, as in chapter 4.</li></ul>
+<h3>Read it this way (4 of 4)</h3>
+<pre><code>#[derive(Clone, Copy)]
+struct Tag;
+impl Drop for Tag { fn drop(&amp;mut self) {} }   // error[E0184]: Copy and Drop cannot be on one type
+
+struct Pair { first: Loud, second: Loud }
+let p = Pair { second: Loud(&quot;2&quot;), first: Loud(&quot;1&quot;) };
+// Loud prints its name when dropped. End of the block prints: drop 1, then drop 2
+
+rule: fields drop in the order they are DECLARED, not the order you wrote them
+</code></pre>
+<ul class="read"><li>A type with Drop cannot also be Copy. A copy would run the cleanup twice for one value, so the compiler stops you with E0184.</li><li>The fields of a struct are cleaned up in the order they are written in the struct definition. Here first is declared first, so it drops first, even though the value was built second.</li><li>This is the same rule as for variables in a block, but for fields it follows the definition, not your let.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Drop has one method: fn drop(&amp;mut self). Rust runs it when a value leaves its scope.</li><li>Values are dropped in reverse order of creation: the last one made goes first.</li><li>A move does not run drop. It runs once, when the final owner leaves its scope.</li><li>To clean up early, write drop(x). Never write x.drop() (E0040).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Rc: one value, many owners</h2>
+<p>Rc keeps a count of owners. Rc::clone adds an owner and copies nothing. The value is freed when the count reaches 0. Through an Rc you can only read.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::rc::Rc;
+
+enum List {
+    Cons(i32, Rc&lt;List&gt;),
+    Nil,
+}
+
+use List::{Cons, Nil};
+
+fn main() {
+    let a = Rc::new(Cons(5, Rc::new(Cons(10, Rc::new(Nil)))));
+    println!(&quot;count after creating a = {}&quot;, Rc::strong_count(&amp;a));
+
+    let b = Cons(3, Rc::clone(&amp;a));
+    println!(&quot;count after creating b = {}&quot;, Rc::strong_count(&amp;a));
+
+    {
+        let c = Cons(4, Rc::clone(&amp;a));
+        println!(&quot;count after creating c = {}&quot;, Rc::strong_count(&amp;a));
+    }
+
+    println!(&quot;count after c goes out of scope = {}&quot;, Rc::strong_count(&amp;a));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">count after creating a = 1
+count after creating b = 2
+count after creating c = 3
+count after c goes out of scope = 2
+</pre>
+<ul class="read"><li>Rc&lt;T&gt; (short for reference counted) holds a value and a count of its owners. Rc::new makes the first owner. use std::rc::Rc; brings the name in.</li><li>Rc::clone(&amp;a) adds one owner. It does not copy the list: b and c both point to the one list that a points to. Rc::strong_count(&amp;a) reads the count.</li><li>When an owner leaves its scope, the count goes down by one. The list is freed only when the count reaches 0.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let a = Rc::new(the list 5, 10)           a is the only owner                      count 1
+let b = Cons(3, Rc::clone(&amp;a))            the list b also owns the tail            count 2
+{ let c = Cons(4, Rc::clone(&amp;a))          the list c owns the tail too             count 3
+} the block ends                          c leaves its scope: one owner less       count 2
+the end of main                           b, then a leave: the count reaches 0, the tail is freed
+</code></pre>
+<ul class="read"><li>Read the right column from top to bottom: 1, 2, 3, 2. A clone adds one, a scope end takes one away.</li><li>Nobody copies the tail. There is one tail with a growing and shrinking number of owners.</li><li>With Box only one owner is allowed, so c would have had to take a away from b. Rc is the answer to that.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Rc&lt;T&gt; lets several variables own one value. The value is freed when the last owner leaves.</li><li>Rc::clone(&amp;a) adds an owner and raises the count. It copies no data.</li><li>Rc::strong_count(&amp;a) reads the number of owners.</li><li>Through an Rc you can only read. Trying to change the value is E0596.</li><li>A Box has one owner. Moving it into a second list is E0382.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · RefCell: change data through &amp;self</h2>
+<p>RefCell lets you change a value behind a shared reference. It checks the borrow rules while the program runs: breaking them is a panic, not a compile error.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>use std::cell::RefCell;
+
+fn main() {
+    let c = RefCell::new(5);
+
+    println!(&quot;{}&quot;, c.borrow());
+
+    *c.borrow_mut() += 1;
+
+    println!(&quot;{}&quot;, c.borrow());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">5
+6
+</pre>
+<ul class="read"><li>RefCell&lt;T&gt; holds a value. c.borrow() gives read access and c.borrow_mut() gives write access. use std::cell::RefCell; brings the name in.</li><li>Look at let c: there is no mut, and the value still changes. The change goes through borrow_mut, not through the name c.</li><li>The borrow rules still hold: many readers, or one writer. But RefCell checks them while the program runs, instead of when it is built.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>let c = RefCell::new(5)                  no borrow alive
+let r = c.borrow()                       one reader alive: allowed
+let r2 = c.borrow()                      two readers alive: allowed
+let w = c.borrow_mut()                   a writer is asked while readers live: panic
+</code></pre>
+<ul class="read"><li>The rule is the same as for &amp; and &amp;mut: any number of readers, or exactly one writer, never both together.</li><li>The difference is the moment of the check. The compiler cannot see it, so the check runs at the line borrow_mut and stops the program there.</li><li>A borrow ends when the value that borrow() or borrow_mut() gave you leaves its scope or is dropped.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>use std::cell::RefCell;
+
+struct Meter {
+    total: RefCell&lt;i32&gt;,
+}
+
+impl Meter {
+    fn plus(&amp;self, n: i32) {
+        *self.total.borrow_mut() += n;
+    }
+
+    fn read(&amp;self) -&gt; i32 {
+        *self.total.borrow()
+    }
+}
+
+fn main() {
+    let meter = Meter { total: RefCell::new(0) };
+
+    meter.plus(2);
+    meter.plus(3);
+
+    println!(&quot;{}&quot;, meter.read());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">5
+</pre>
+<ul class="read"><li>This is the answer to the hook: plus takes &amp;self, and still changes the total, because the number sits inside a RefCell.</li><li>*self.total.borrow_mut() += n takes the write access and adds n to the value it points to.</li><li>meter is not mut, and you can call plus as often as you like. The RefCell decides who may write.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>RefCell&lt;T&gt; checks the borrow rules while the program runs, not when it is built.</li><li>c.borrow() reads and c.borrow_mut() writes. Both work through &amp;self, and c does not need mut.</li><li>Many readers, or one writer, never both at once. Break it and the program panics.</li><li>A borrow ends when the value you got leaves its scope or is dropped.</li><li>Reach for RefCell only when you know the rules hold but the compiler cannot see it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · A test double that records calls</h2>
+<p>A mock object stands in for the real thing and records every call. The trait method takes &amp;self, so the record sits in a RefCell.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::cell::RefCell;
+
+trait Messenger {
+    fn send(&amp;self, msg: &amp;str);
+}
+
+struct MockMessenger {
+    sent: RefCell&lt;Vec&lt;String&gt;&gt;,
+}
+
+impl MockMessenger {
+    fn new() -&gt; MockMessenger {
+        MockMessenger { sent: RefCell::new(Vec::new()) }
+    }
+}
+
+impl Messenger for MockMessenger {
+    fn send(&amp;self, msg: &amp;str) {
+        self.sent.borrow_mut().push(String::from(msg));
+    }
+}
+
+fn check&lt;T: Messenger&gt;(messenger: &amp;T, percent: usize) {
+    if percent &gt;= 90 {
+        messenger.send(&quot;over 90%&quot;);
+    } else if percent &gt;= 75 {
+        messenger.send(&quot;over 75%&quot;);
+    }
+}
+
+fn main() {
+    let mock = MockMessenger::new();
+
+    check(&amp;mock, 80);
+    check(&amp;mock, 95);
+    check(&amp;mock, 10);
+
+    println!(&quot;{:?}&quot;, mock.sent.borrow());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[&quot;over 75%&quot;, &quot;over 90%&quot;]
+</pre>
+<ul class="read"><li>A mock object is a stand-in for the real thing. MockMessenger implements the same trait as Printer, so check accepts it. But instead of printing, send writes the message into a list.</li><li>The trait says send(&amp;self, ..), so the impl must take &amp;self too. A plain Vec field could not be pushed to. A RefCell&lt;Vec&lt;String&gt;&gt; can: borrow_mut().push(..) works through &amp;self.</li><li>After the calls, the test (here main) reads the record with mock.sent.borrow(). check(&amp;mock, 10) sent nothing, so there are two messages.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let mock = MockMessenger::new()          the record is an empty list inside a RefCell
+check(&amp;mock, 80)                         80 &gt;= 75, so send(&quot;over 75%&quot;) runs
+  send takes &amp;self                       it pushes through borrow_mut: the record has 1 line
+check(&amp;mock, 95)                         95 &gt;= 90, so send(&quot;over 90%&quot;) runs: 2 lines
+check(&amp;mock, 10)                         10 is below 75: send is not called: still 2 lines
+mock.sent.borrow()                       the test reads the 2 lines
+</code></pre>
+<ul class="read"><li>The mock never decides anything. check decides, and the mock only writes down what check asked for.</li><li>Every borrow_mut() ends at the end of the line inside send, so the borrow rules from the last part never clash.</li><li>The test compares the record with what it expects. That is how a mock lets you test code that would otherwise print or send.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A mock object has the same trait as the real thing and records the calls it gets.</li><li>A trait method with &amp;self cannot push into a plain Vec field (E0596).</li><li>Keep the record in RefCell&lt;Vec&lt;String&gt;&gt; and write with borrow_mut().</li><li>The impl must match the trait: &amp;self stays &amp;self (E0053).</li><li>The test reads the record after the calls with mock.sent.borrow().</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · Rc and RefCell together</h2>
+<p>Put a RefCell inside an Rc. Many owners share one value, and every owner can change it. The run-time borrow rules still apply.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::cell::RefCell;
+use std::rc::Rc;
+
+fn main() {
+    let counter = Rc::new(RefCell::new(0));
+    let a = Rc::clone(&amp;counter);
+    let b = Rc::clone(&amp;counter);
+
+    *a.borrow_mut() += 1;
+    *b.borrow_mut() += 10;
+
+    println!(&quot;{}&quot;, counter.borrow());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">11
+</pre>
+<ul class="read"><li>Rc&lt;RefCell&lt;i32&gt;&gt; reads from the inside out: a number, inside a RefCell that checks the borrow rules, inside an Rc that counts the owners.</li><li>a, b and counter are three owners of the same cell. a.borrow_mut() reaches the RefCell through the Rc, and += 1 changes the number there.</li><li>There is only one number. b adds 10 to the same value that a added 1 to, so counter reads 11.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let counter = Rc::new(RefCell::new(0))   one cell holds 0, one owner
+let a = Rc::clone(&amp;counter)              the same cell, 2 owners
+let b = Rc::clone(&amp;counter)              the same cell, 3 owners
+*a.borrow_mut() += 1                     a writes through the cell: the cell holds 1
+*b.borrow_mut() += 10                    b writes through the same cell: it holds 11
+counter.borrow()                         reads 11: every owner sees every change
+</code></pre>
+<ul class="read"><li>Rc::clone never copies the cell. The count of owners grows, and the number stays in one place.</li><li>Each borrow_mut() is over at the end of its line, so the writers take turns and nothing panics.</li><li>Two owners can both change the value, but they must not hold borrows at the same moment. That is the part you must watch.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Rc&lt;RefCell&lt;T&gt;&gt; is many owners of one value that all of them can change.</li><li>Add an owner with Rc::clone(&amp;x). Write with x.borrow_mut() and read with x.borrow().</li><li>Every owner sees every change: there is only one value.</li><li>The run-time rules apply to all owners together: a live borrow() and a borrow_mut() panic.</li><li>An Rc alone cannot change its value (E0594). A RefCell alone has one owner.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · Cycles: values that keep each other alive</h2>
+<p>A value is freed when its strong count reaches 0. If two values hold an Rc to each other, neither count ever reaches 0, and nothing is freed.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Node {
+    name: String,
+    next: RefCell&lt;Option&lt;Rc&lt;Node&gt;&gt;&gt;,
+}
+
+impl Drop for Node {
+    fn drop(&amp;mut self) {
+        println!(&quot;drop {}&quot;, self.name);
+    }
+}
+
+fn main() {
+    let a = Rc::new(Node { name: String::from(&quot;a&quot;), next: RefCell::new(None) });
+    let b = Rc::new(Node { name: String::from(&quot;b&quot;), next: RefCell::new(Some(Rc::clone(&amp;a))) });
+
+    println!(&quot;a={} b={}&quot;, Rc::strong_count(&amp;a), Rc::strong_count(&amp;b));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">a=2 b=1
+drop b
+drop a
+</pre>
+<ul class="read"><li>The next link is now inside a RefCell, so it can be changed later. Drop prints a line each time a node is freed, so you can see when that happens.</li><li>At the end of main, b leaves first. Its count goes 1 to 0, so &quot;drop b&quot; prints and the link to a goes with it: the count of a goes 2 to 1.</li><li>Then a leaves: 1 to 0, and &quot;drop a&quot; prints. With a chain, everything is freed, as the chapter has taught so far.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Node {
+    name: String,
+    next: RefCell&lt;Option&lt;Rc&lt;Node&gt;&gt;&gt;,
+}
+
+impl Drop for Node {
+    fn drop(&amp;mut self) {
+        println!(&quot;drop {}&quot;, self.name);
+    }
+}
+
+fn main() {
+    let a = Rc::new(Node { name: String::from(&quot;a&quot;), next: RefCell::new(None) });
+    let b = Rc::new(Node { name: String::from(&quot;b&quot;), next: RefCell::new(Some(Rc::clone(&amp;a))) });
+
+    *a.next.borrow_mut() = Some(Rc::clone(&amp;b));
+
+    println!(&quot;a={} b={}&quot;, Rc::strong_count(&amp;a), Rc::strong_count(&amp;b));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">a=2 b=2
+</pre>
+<ul class="read"><li>One new line: *a.next.borrow_mut() = Some(Rc::clone(&amp;b)) makes a point to b. Now a and b point to each other: this is a reference cycle.</li><li>Both counts are 2: each node has its own name and the link from the other node.</li><li>Look at the output: no &quot;drop&quot; line prints at all. The program ended, and neither node was freed.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>let a = Rc::new(a node)          count of a is 1
+let b = Rc::new(b node)          b holds a clone of a: count of a is 2, count of b is 1
+a points to b                    count of b is 2
+the end of main: name b leaves   count of b goes 2 to 1: not 0, so b is not freed
+the end of main: name a leaves   count of a goes 2 to 1: not 0, so a is not freed
+what is left                     a holds b and b holds a: nobody can reach them, and nobody frees them
+</code></pre>
+<ul class="read"><li>Every step is fine on its own. The counts only reach 0 when no owner is left, but each node is the last owner of the other.</li><li>Nothing warns you. The program compiles, runs and ends. Rust calls this safe: a leak is not a crash and not a wrong read.</li><li>The only sign is in the numbers and in the missing &quot;drop&quot; lines. The next part gives you a link that does not keep a value alive.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A value is freed when its strong count reaches 0, and not before.</li><li>If a holds an Rc to b and b holds an Rc to a, each keeps the other's count at 1 or more. That is a reference cycle.</li><li>A cycle is never freed. The program still compiles and runs: Rust calls a leak safe.</li><li>The signs are the counts that stay above 0 and the drop lines that never print.</li><li>You can break a cycle by clearing one link (= None), but then the two values no longer point to each other.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · Weak: a link that does not keep a value alive</h2>
+<p>Rc::downgrade makes a Weak link. A Weak link does not own: it does not raise the strong count, so it cannot make a cycle. upgrade gives an Option.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>use std::rc::{Rc, Weak};
+
+fn main() {
+    let a = Rc::new(5);
+    let w: Weak&lt;i32&gt; = Rc::downgrade(&amp;a);
+
+    println!(&quot;{} {}&quot;, Rc::strong_count(&amp;a), Rc::weak_count(&amp;a));
+    println!(&quot;{:?}&quot;, w.upgrade());
+
+    drop(a);
+
+    println!(&quot;{:?}&quot;, w.upgrade());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">1 1
+Some(5)
+None
+</pre>
+<ul class="read"><li>Rc::downgrade(&amp;a) makes a Weak&lt;i32&gt;: a link to the value that does not own it. The strong count stays 1, and a second count, the weak count, becomes 1.</li><li>w.upgrade() asks: is the value still alive? It gives Some(an Rc) while at least one strong owner is left, and None once the value has been freed.</li><li>The value is freed when the strong count reaches 0, whatever the weak count is. After drop(a) the last owner is gone, so upgrade gives None.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+struct Node {
+    value: i32,
+    parent: RefCell&lt;Weak&lt;Node&gt;&gt;,
+    children: RefCell&lt;Vec&lt;Rc&lt;Node&gt;&gt;&gt;,
+}
+
+impl Node {
+    fn parent_value(&amp;self) -&gt; Option&lt;i32&gt; {
+        match self.parent.borrow().upgrade() {
+            Some(p) =&gt; Some(p.value),
+            None =&gt; None,
+        }
+    }
+}
+
+fn main() {
+    let leaf = Rc::new(Node { value: 3, parent: RefCell::new(Weak::new()), children: RefCell::new(Vec::new()) });
+    println!(&quot;{:?}&quot;, leaf.parent_value());
+
+    let branch = Rc::new(Node { value: 5, parent: RefCell::new(Weak::new()), children: RefCell::new(vec![Rc::clone(&amp;leaf)]) });
+    *leaf.parent.borrow_mut() = Rc::downgrade(&amp;branch);
+
+    println!(&quot;{:?}&quot;, leaf.parent_value());
+    println!(&quot;{} {}&quot;, Rc::strong_count(&amp;branch), Rc::weak_count(&amp;branch));
+    println!(&quot;{} {}&quot;, Rc::strong_count(&amp;leaf), Rc::weak_count(&amp;leaf));
+
+    drop(branch);
+
+    println!(&quot;{:?}&quot;, leaf.parent_value());
+    println!(&quot;{} {}&quot;, Rc::strong_count(&amp;leaf), Rc::weak_count(&amp;leaf));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">None
+Some(5)
+1 1
+2 0
+None
+1 0
+</pre>
+<ul class="read"><li>The parent owns its children through Rc, and a child points up through Weak. Weak::new() is a link to nothing yet, and Rc::downgrade(&amp;branch) fills it in.</li><li>The counts show there is no cycle: branch has strong count 1 (only its name) and weak count 1 (the leaf). leaf has strong count 2: its name and the branch's children.</li><li>After drop(branch) the branch is freed, because only strong owners count. That releases its hold on leaf: the strong count of leaf falls back to 1, and parent_value gives None.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>leaf = a node with no parent                     leaf: strong 1, weak 0     parent_value is None
+branch = a node that owns leaf                   leaf: strong 2             branch: strong 1, weak 0
+leaf.parent points down to branch (Weak)         branch: strong 1, weak 1   parent_value is Some(5)
+drop(branch)                                     branch strong 1 to 0: it is freed, weak does not matter
+                                                 its hold on leaf goes: leaf strong 2 to 1
+leaf.parent.upgrade()                            None: the branch is gone
+</code></pre>
+<ul class="read"><li>Compare with the last part: if the parent link had been an Rc, branch would have had strong count 2, and drop(branch) would not have freed it.</li><li>A good rule for a tree: the owner points down with Rc, and the way back up is a Weak.</li><li>Because upgrade gives an Option, a child can ask &quot;is my parent still there?&quot; and handle both answers.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Rc::downgrade(&amp;a) makes a Weak. It raises the weak count, not the strong count.</li><li>A value is freed when its strong count reaches 0, whatever the weak count is.</li><li>w.upgrade() gives Some(Rc) while the value is alive and None after it is freed.</li><li>In a tree, the parent owns children with Rc and a child points up with Weak. That makes no cycle.</li><li>Rc::strong_count and Rc::weak_count show both counts.</li></ul>
+</article>
+<article class="rpart"><h2>Project · A tree with parents</h2>
+<p>A small tree like the one in the book. A parent owns its children with Rc, and a child finds its parent with Weak, so there is no cycle. Five steps, each with its own test box. Do them in order: every step uses the ones before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch15.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

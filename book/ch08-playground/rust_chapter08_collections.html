@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Collections</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 08</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">08</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 08</p><p class="hero-title" id="lesson-title">Common <em>Collections</em></p><p class="hero-sub">6 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Vec: a list that can grow</h2>
+<p>An array has a fixed size. A vector (Vec) holds many values of one type and can grow while the program runs. This part shows how to make one, grow it and read from it.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let mut v = vec![10, 20, 30];
+    v.push(40);
+    println!(&quot;{:?}&quot;, v);
+    println!(&quot;second: {}&quot;, v[1]);
+    println!(&quot;length: {}&quot;, v.len());
+    match v.get(2) {
+        Some(n) =&gt; println!(&quot;third: {}&quot;, n),
+        None =&gt; println!(&quot;no third&quot;),
+    }
+    match v.get(10) {
+        Some(n) =&gt; println!(&quot;tenth: {}&quot;, n),
+        None =&gt; println!(&quot;no tenth&quot;),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[10, 20, 30, 40]
+second: 20
+length: 4
+third: 30
+no tenth
+</pre>
+<ul class="read"><li>vec![10, 20, 30] makes a Vec with three numbers. v.push(40) adds one at the end, so the list grows to four. The Vec must be mut to grow.</li><li>Two ways to read. v[1] gives the item at index 1, and the first item is index 0, so this is 20. v.len() gives how many items there are.</li><li>v.get(2) does not give the number. It gives an Option (chapter 6): Some(30) when the place exists, None when it does not. So v.get(10) is None, and the match reaches its None arm.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let v = vec![10, 20, 30];
+
+v[1]        the item at place 1            20
+v[10]       place 10 does not exist        the program PANICS
+v.get(1)    maybe an item                  Some(20)
+v.get(10)   maybe an item                  None
+v.len()     how many items                 3
+
+places are numbered 0, 1, 2: the last place is len - 1
+</code></pre>
+<ul class="read"><li>v[i] is short but it trusts you. If i is past the end, the program stops with a panic at run time, and the compiler cannot warn you.</li><li>v.get(i) never panics. It gives you an Option and you decide what to do for None.</li><li>Use v[i] when a missing place would be a bug in your program. Use v.get(i) when the place may really not exist.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>vec![a, b, c] makes a Vec. v.push(x) adds at the end, and v must be mut.</li><li>The first item is index 0. v.len() is how many items there are.</li><li>v[i] gives the item, and it panics at run time when i is past the end.</li><li>v.get(i) gives Some(item) or None and never panics.</li><li>A panic stops the program. Chapter 9 covers panics fully.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Loop over a Vec, and change it</h2>
+<p>A for loop can hand you the items of a Vec one by one. You can read them, or change them in place. A Vec that holds an enum can keep different kinds of value in one list.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let mut v = vec![100, 32, 57];
+    for x in &amp;v {
+        println!(&quot;{}&quot;, x);
+    }
+    for x in &amp;mut v {
+        *x += 50;
+    }
+    for x in &amp;v {
+        println!(&quot;{}&quot;, x);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">100
+32
+57
+150
+82
+107
+</pre>
+<ul class="read"><li>for x in &amp;v goes through the items one by one. To iterate is to visit every item in turn. Here x is a reference to the item, and v is still yours after the loop.</li><li>for x in &amp;mut v gives x as a &amp;mut reference, so you can change the item. To reach the number itself you write *x: *x += 50 adds 50 to the item in place.</li><li>The second loop reads the changed items: 150, 82 and 107. The Vec itself is mut, because the items inside it change.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>enum Value {
+    Num(f64),
+    Text(String),
+}
+
+let values = vec![Value::Num(3.5), Value::Text(String::from(&quot;hi&quot;)), Value::Num(1.0)];
+
+for c in &amp;values {
+    match c {
+        Value::Num(n) =&gt; println!(&quot;number {}&quot;, n),
+        Value::Text(t) =&gt; println!(&quot;text {}&quot;, t),
+    }
+}
+
+prints:  number 3.5
+         text hi
+         number 1
+</code></pre>
+<ul class="read"><li>A Vec holds one type only. All three items here are Value, so the list is fine, even though one holds a number and one holds text.</li><li>The enum is the trick: each item is exactly one variant, and the match in the loop tells you which one you got.</li><li>When the Vec goes out of scope, it is dropped, and so are all the items inside it, including the String.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>for x in &amp;v reads each item through a reference, and v stays usable afterward.</li><li>for x in &amp;mut v gives &amp;mut references; write *x to change the item itself.</li><li>A Vec of an enum can hold different kinds of value: read each item with match.</li><li>When a Vec goes out of scope, it and all its items are dropped.</li><li>E0502 = a reference into a Vec is still used after something changed the Vec.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Build a String</h2>
+<p>A String can grow. You add text to it, join two of them with +, or build a new one with format!. Each way treats the values on its sides in a different way.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let mut s = String::from(&quot;tea&quot;);
+    s.push_str(&quot; time&quot;);
+    s.push('!');
+    println!(&quot;{}&quot;, s);
+    let a = String::from(&quot;one&quot;);
+    let b = String::from(&quot;two&quot;);
+    let c = format!(&quot;{}-{}&quot;, a, b);
+    println!(&quot;{}&quot;, c);
+    println!(&quot;{} {}&quot;, a, b);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">tea time!
+one-two
+one two
+</pre>
+<ul class="read"><li>A String must be mut to grow. s.push_str(&quot; time&quot;) adds a piece of text at the end. The piece is a &amp;str, so it has double quotes.</li><li>s.push('!') adds one char at the end. A char has single quotes, and it is a different type from a piece of text.</li><li>format! works like println!, but it gives back a new String and prints nothing. It only borrows a and b, so both are still usable on the last line.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let mut s = String::new();      an empty String
+s.push_str(&quot;ab&quot;);             s is &quot;ab&quot;
+s.push('c');                  s is &quot;abc&quot;
+let t = s + &quot;!&quot;;              s is moved into t: t is &quot;abc!&quot;
+let u = format!(&quot;{}{}&quot;, t, 1); t is only borrowed: u is &quot;abc!1&quot;
+</code></pre>
+<ul class="read"><li>The + moves the left String into the result. After let t = s + &quot;!&quot; you cannot use s again.</li><li>format! borrows t, so t is still usable after that line.</li><li>String::new() makes an empty String. Use push_str for a piece of text and push for one char.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>String::from(&quot;x&quot;) makes a String, and String::new() makes an empty one.</li><li>push_str adds a piece of text at the end, and push adds one char. The String must be mut.</li><li>s + &amp;t moves s into the result and adds the borrowed t at its end. s cannot be used afterward.</li><li>format! gives back a new String and only borrows its parts, so nothing is moved.</li><li>a + b with two String values does not compile: the right side must be a &amp;str.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Letters, bytes and UTF-8</h2>
+<p>A String holds text as UTF-8 bytes. A letter can take more than one byte, so a number of bytes is not a number of letters. This part shows how to count and visit the letters right.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let s = &quot;Здравствуйте&quot;;
+    println!(&quot;bytes: {}&quot;, s.len());
+    let mut count = 0;
+    for _ in s.chars() {
+        count += 1;
+    }
+    println!(&quot;chars: {}&quot;, count);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">bytes: 24
+chars: 12
+</pre>
+<ul class="read"><li>Each Cyrillic letter takes two bytes in UTF-8. The word has 12 letters, so s.len() counts 24 bytes.</li><li>s.chars() goes through the text one char at a time. A char is one scalar value. The counter goes up once for each char, so it ends at 12.</li><li>The loop variable is _ because we do not need the letter itself. We only count the turns.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let s = &quot;café&quot;;
+
+s.len()       bytes               5
+s.bytes()     each byte           5 items
+s.chars()     each char           4 items: c, a, f, é
+
+the é takes two bytes, so 4 chars make 5 bytes
+</code></pre>
+<ul class="read"><li>A grapheme is what a reader sees as one letter. It can be more than one char, such as e plus an accent mark. The standard library does not count graphemes.</li><li>Pick s.bytes() when you need the raw bytes, and s.chars() when you need the letters.</li><li>You cannot pick a letter with s[0]. A slice like &amp;s[0..1] cuts by bytes, and it panics at run time when a cut falls inside a letter: a char boundary problem.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>s.len() counts bytes. In UTF-8 a letter can take more than one byte.</li><li>s.chars() goes through the chars one at a time. Use it in a for loop to visit the letters.</li><li>s[0] does not compile on a String: the compiler stops with E0277.</li><li>&amp;s[a..b] panics at run time when a cut falls inside a letter.</li><li>A grapheme is what a reader sees as one letter. The standard library does not count graphemes.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · A hash map: find a value by its key</h2>
+<p>A hash map stores pairs. You put in a key and a value, and later you ask for the value with the key. Use it when you want a value by its name, not by its place number.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::collections::HashMap;
+
+fn main() {
+    let mut scores: HashMap&lt;String, u32&gt; = HashMap::new();
+    scores.insert(String::from(&quot;Blue&quot;), 50);
+    scores.insert(String::from(&quot;Red&quot;), 30);
+    match scores.get(&quot;Blue&quot;) {
+        Some(s) =&gt; println!(&quot;Blue: {}&quot;, s),
+        None =&gt; println!(&quot;no Blue score&quot;),
+    }
+    match scores.get(&quot;Green&quot;) {
+        Some(s) =&gt; println!(&quot;Green: {}&quot;, s),
+        None =&gt; println!(&quot;no Green score&quot;),
+    }
+    let mut total = 0;
+    for pair in &amp;scores {
+        total += *pair.1;
+    }
+    println!(&quot;total: {}&quot;, total);
+    println!(&quot;players: {}&quot;, scores.len());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Blue: 50
+no Green score
+total: 80
+players: 2
+</pre>
+<ul class="read"><li>HashMap::new() makes an empty hash map. insert(key, value) adds one pair: a key such as &quot;Blue&quot; and a value such as 50. The use line at the top brings the type in, as in chapter 7, and the map is mut because it changes.</li><li>scores.get(&quot;Blue&quot;) gives Some(&amp;50) when the key is there and None when it is not, like Vec::get in part 1. get takes a reference to the key, so the key &quot;Blue&quot; works for a String key.</li><li>for pair in &amp;scores visits each pair. pair.1 is the value, the second part of the pair, the same way a tuple works in chapter 3. The total is 80 in any order, because the order of a map is random and this code never prints the whole map.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let mut ages: HashMap&lt;&amp;str, u32&gt; = HashMap::new();
+ages.insert(&quot;Ann&quot;, 31);
+ages.insert(&quot;Bob&quot;, 27);
+
+ages.len()          2
+ages.get(&quot;Ann&quot;)     Some(&amp;31)
+ages.get(&quot;Cy&quot;)      None
+</code></pre>
+<ul class="read"><li>len() counts the pairs, so two different keys give 2.</li><li>get gives Some(&amp;31) when the key is there and None when it is not, so you still read it with a match.</li><li>A &amp;str key is copied into the map, so it can still be used after insert. A String key is moved, as the bug card shows.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>use std::collections::HashMap; brings the type in. HashMap::new() makes an empty map, and the map must be mut to insert.</li><li>m.insert(key, value) adds a pair. Inserting the same key again replaces the old value.</li><li>m.get(key) gives Some(&amp;value) or None, and it never adds anything.</li><li>The order of a map is random, so print one lookup or a sum, never the whole map.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Count with a map: entry and or_insert</h2>
+<p>Counting by hand needs two lists and a search for each word. A hash map can find the count from the word itself, and it can start a new count at 0 when the word is new.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::collections::HashMap;
+
+fn main() {
+    let words = vec![&quot;a&quot;, &quot;b&quot;, &quot;a&quot;];
+    let mut counts: HashMap&lt;String, u32&gt; = HashMap::new();
+    for word in &amp;words {
+        let count = counts.entry(word.to_string()).or_insert(0);
+        *count += 1;
+    }
+    match counts.get(&quot;a&quot;) {
+        Some(n) =&gt; println!(&quot;a: {}&quot;, n),
+        None =&gt; println!(&quot;no a&quot;),
+    }
+    match counts.get(&quot;b&quot;) {
+        Some(n) =&gt; println!(&quot;b: {}&quot;, n),
+        None =&gt; println!(&quot;no b&quot;),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">a: 2
+b: 1
+</pre>
+<ul class="read"><li>counts.entry(word.to_string()) looks at one key. When the key is missing, or_insert(0) puts 0 in. When the key is there, it keeps the old value, so the second a finds the count that the first a made.</li><li>or_insert(0) gives back a &amp;mut u32: a reference to the number inside the map, not the number. So *count += 1 adds one to that number in the map.</li><li>counts.get(&quot;a&quot;) reads one count, as in part 5, and gives Some(&amp;2). The map is never printed whole, so the order of its keys does not matter.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let mut counts: HashMap&lt;&amp;str, u32&gt; = HashMap::new();
+counts.entry(&quot;red&quot;).or_insert(0);
+
+counts.get(&quot;red&quot;)       Some(&amp;0)
+counts.get(&quot;blue&quot;)      None
+</code></pre>
+<ul class="read"><li>entry(&quot;red&quot;).or_insert(0) adds the key &quot;red&quot; with the value 0, because it was missing.</li><li>get(&quot;red&quot;) finds it and gives Some(&amp;0). The key &quot;blue&quot; was never added, so get gives None.</li><li>So a count that starts at 0 is ready for a word the first time it is seen.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>m.entry(key).or_insert(v) puts v in when the key is missing, and keeps the old value when the key is there.</li><li>or_insert gives back a &amp;mut reference to the value, so write *count += 1 to change the number.</li><li>m.get(key) gives Some(&amp;value) or None, and it never adds a key.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Word stats</h2>
+<p>Build word stats for one text in four steps, about 25 minutes. Step 1 counts the words. Step 2 finds the longest word. Step 3 counts how often each word appears. Step 4 gives the count of one word. Each step has its own test box. todo!() marks a place where you write code: replace it. Do them in order: every starter already holds the steps before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch08.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

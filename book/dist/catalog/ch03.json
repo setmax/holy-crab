@@ -1,0 +1,575 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch3",
+  "number": 3,
+  "title": "Start: your first Rust program",
+  "slug": "start-your-first-rust-program",
+  "program_count": 140,
+  "parts": [
+   {
+    "id": "rust:ch3:p1",
+    "number": 1,
+    "title": "Your first program",
+    "kind": "part",
+    "role": "refresher",
+    "cards": 8,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch3:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch3:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch3:p1:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`fn main` is where the program starts. `println!` prints a line of text, and `{}` holes get filled with values. `cargo build` only compiles the project. `cargo run` compiles it and then runs it."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch3:p2",
+    "number": 2,
+    "title": "Variables: let, mut, shadowing, const",
+    "kind": "part",
+    "role": "refresher",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch3:p2:h2",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch3:p2:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p2:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p2:w5",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch3:p2:q2",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p2:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p2:b2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "You need `mut` when a variable must get a new value later. Shadowing is a new `let` with the same name: it makes a new variable that hides the old one, so nothing is changed in the old one. Shadowing can also change the value by working it out from the old one."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch3:p3",
+    "number": 3,
+    "title": "Number types and overflow",
+    "kind": "part",
+    "role": "skimmable",
+    "cards": 12,
+    "skim_check": "rust:ch3:p3:q5",
+    "steps": [
+     {
+      "id": "rust:ch3:p3:h3",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch3:p3:w6",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p3:w7",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p3:w8",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p3:w9",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p3:w10",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch3:p3:q4",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p3:q5",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p3:b3",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`i` means the number can be negative and `u` means it can never be negative. The number is how many bits the type uses, which sets how big it can get. Overflow is when a result does not fit in the type: in debug mode the program panics, unless you ask for wrapping or saturating."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch3:p4",
+    "number": 4,
+    "title": "Tuples and arrays",
+    "kind": "part",
+    "role": "skimmable",
+    "cards": 9,
+    "skim_check": "rust:ch3:p4:q7",
+    "steps": [
+     {
+      "id": "rust:ch3:p4:h4",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch3:p4:w10",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p4:w11",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch3:p4:q6",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p4:q7",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p4:b4",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A tuple groups a few values that may have different types, and you read them with `.0`, `.1`. An array holds many values of one type and its length is fixed, and you read them with an index in square brackets. The first index is 0."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch3:p5",
+    "number": 5,
+    "title": "Functions: parameters, return values, expressions",
+    "kind": "part",
+    "role": "skimmable",
+    "cards": 10,
+    "skim_check": "rust:ch3:p5:q9",
+    "steps": [
+     {
+      "id": "rust:ch3:p5:h5",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch3:p5:w12",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p5:w13",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p5:w14",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch3:p5:q8",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p5:q9",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p5:b5",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The last line of the function, written without a `;`, is the value it gives back, and its type is written after `->`. A statement does something and has no value and ends with `;`. An expression works out to a value and has no `;`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch3:p6",
+    "number": 6,
+    "title": "Choices and repeating: if and loop",
+    "kind": "part",
+    "role": "skimmable",
+    "cards": 11,
+    "skim_check": "rust:ch3:p6:q11",
+    "steps": [
+     {
+      "id": "rust:ch3:p6:h6",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch3:p6:w15",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p6:w16",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p6:w17",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p6:w18",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch3:p6:q10",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p6:q11",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p6:b6",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An `if` needs a `bool` condition, such as `n > 5`, not a plain number. Because `if` is an expression, it can give a value if both branches have the same type. In a `loop`, `break value;` stops the loop and hands out that value."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch3:p7",
+    "number": 7,
+    "title": "Repeating with while and for",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch3:p7:q13",
+    "steps": [
+     {
+      "id": "rust:ch3:p7:h7",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch3:p7:w19",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p7:w20",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p7:w21",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch3:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch3:p7:q12",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p7:q13",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p7:b7",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch3:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch3:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch3:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Use `for` to walk through a known range or an array, `while` to repeat while a condition is true, and `loop` when you do not know when to stop and will `break` yourself. The range `1..4` does not include the 4: it gives 1, 2 and 3."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch3:project",
+    "number": 8,
+    "title": "Number helpers",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch3:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch3:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch3:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch3:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch3:exam",
+    "number": 9,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch3:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch3:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

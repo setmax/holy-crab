@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final project: web server</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 21</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">21</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 21</p><p class="hero-title" id="lesson-title">Final project: web <em>server</em></p><p class="hero-sub">A hands-on project, step by step.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart"><h2>Project · hello_server</h2>
+<p>In this chapter you write the heart of a small web server. A browser sends a request, the server reads it, and the server sends back a page. When it is finished, the server can answer many browsers at once and stop cleanly. It does six jobs:
+1. read the first line of a request
+2. choose the answer for that line
+3. build the exact text of the answer
+4. answer one connection, from any stream
+5. serve many connections with a fixed pool of workers
+6. stop the pool cleanly
+
+This page has no network, so it cannot open a port. Steps 1 to 7 write the real logic and test it without a network: first with bytes kept in memory, then with a fake stream that the page gives you, then with small tests that the page adds to your file. The last step is in your terminal: you put the same code in a real crate, run the server, and ask it for a page with curl.
+
+Each step starts from your own code. Some steps open with a short card: a program, its real output and what it means. Then you write the code and press Run: the page compiles your program on this Mac, runs it and checks the result. The checks name the exact line that is wrong.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 10 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch21.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

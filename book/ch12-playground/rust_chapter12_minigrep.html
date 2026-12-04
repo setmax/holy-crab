@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I/O project: minigrep</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 12</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">12</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 12</p><p class="hero-title" id="lesson-title">I/O project: <em>minigrep</em></p><p class="hero-sub">A hands-on project, step by step.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart"><h2>Project · minigrep</h2>
+<p>In this chapter you write minigrep, a small program you run in a terminal. You type minigrep frog poem.txt and it prints every line of poem.txt that has the word frog. By the end it does six jobs:
+1. read the word and the file name you type
+2. read the file
+3. print only the lines that have the word
+4. say clearly when you forgot an input or the file is missing
+5. ignore upper or lower case when you ask it to
+6. print error messages apart from the results
+
+About the command lines you will see: minigrep frog poem.txt means &quot;run your finished program with the two inputs frog and poem.txt&quot;. In your own terminal you would write cargo run -- frog poem.txt: cargo builds the program and runs it, and -- means &quot;what comes next goes to my program&quot;. In this page there is no terminal, so the page builds your code and runs it with those inputs, and $ minigrep ... is only the label of that run.
+
+Each step does one job, or a small piece of one. When a step needs something you have not seen yet, a short demo comes first: a command, its real output, and what it means. Then you write the code in the editor and press Run: the page compiles your program on this Mac, runs it, and checks what it printed, line by line. The output must be exactly what the task asks. If a line is wrong or extra, the page shows that exact line. The next step opens when this one passes, and it starts from your own code. The last step is in your terminal: you turn the finished file into a real crate for chapter 13.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 5 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch12.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

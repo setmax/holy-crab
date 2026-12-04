@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start: your first Rust program</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 03</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">03</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 03</p><p class="hero-title" id="lesson-title">Start: your first Rust <em>program</em></p><p class="hero-sub">7 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Your first program</h2>
+<p>Every Rust program starts at fn main. println! prints a line. A tool called Cargo builds and runs bigger projects.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    println!(&quot;Two plus three is {}&quot;, 2 + 3);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Two plus three is 5
+</pre>
+<ul class="read"><li>fn main is where every Rust program starts. The code between the curly braces runs top to bottom.</li><li>println! prints one line. The ! means it is a macro: a helper the compiler expands into longer code for you.</li><li>{} in the text is a hole. The value after the comma fills it. Here 2 + 3 is worked out first, so the hole shows 5.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>// What cargo does for you in a real project (read only; this page compiles single files):
+//   cargo new hello     makes a folder with Cargo.toml and src/main.rs
+//   cargo build         compiles the project
+//   cargo run           compiles it and runs it
+fn main() {
+    println!(&quot;cargo run prints this&quot;);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">cargo run prints this
+</pre>
+<ul class="read"><li>A real Rust project is a folder. Cargo.toml names it, and src/main.rs holds the code.</li><li>cargo new makes that folder. cargo build only compiles. cargo run compiles and then runs.</li><li>Cargo is a tool you run in the terminal, so you will not practise it on this page. You only need to know what the three commands do.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Every program starts at fn main.</li><li>println! prints one line. The ! marks a macro.</li><li>{} in the text is filled by the values after the comma, in order.</li><li>Each line of code inside fn main ends with ;.</li><li>E0423 = you wrote println(...) like a function. Add the !.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Variables: let, mut, shadowing, const</h2>
+<p>A variable cannot change unless you write mut. Shadowing makes a new variable with the same name. const is a fixed value with a written type.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let mut total = 10;
+    println!(&quot;Start: {}&quot;, total);
+    total = total + 5;
+    println!(&quot;Now: {}&quot;, total);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Start: 10
+Now: 15
+</pre>
+<ul class="read"><li>let total = 10; makes a variable: a name that holds a value. Variables cannot change by default.</li><li>mut (short for mutable) allows the value to change. Without it, total = total + 5; would be refused.</li><li>Reading it top to bottom: total starts at 10, then it becomes 15, so the second line prints 15.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let x = 5;
+    println!(&quot;{}&quot;, x);
+    let x = x * 2;
+    println!(&quot;{}&quot;, x);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">5
+10
+</pre>
+<ul class="read"><li>The second let x makes a brand new variable that happens to have the same name. This is called shadowing.</li><li>The new x is worked out from the old one: 5 * 2 is 10. After that line, x means the new one.</li><li>Shadowing is not mut: the old x was never changed. A new one took over its name.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>const MAX_SCORE: u32 = 100;
+
+fn main() {
+    println!(&quot;{}&quot;, MAX_SCORE);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">100
+</pre>
+<ul class="read"><li>const makes a fixed value. It can never change, and it can never be mut.</li><li>A const must have its type written after a colon. u32 is a whole number that is never negative. Chapter 3 covers this fully, in part 3.</li><li>By habit the name is in CAPITAL LETTERS with underscores, and it can be written outside fn main.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A variable made with let cannot change. Add mut to allow it.</li><li>Shadowing = a new let with an old name. It makes a new variable; nothing is changed.</li><li>const is fixed. It needs a written type and, by habit, a CAPITAL name.</li><li>E0384 = you gave a new value to a variable that is not mut.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Number types and overflow</h2>
+<p>Whole numbers are i (can be negative) or u (never negative) plus a number that sets how big they can get. f64 has decimals. A number that is too big for its type overflows.</p>
+<h3>Read it this way (1 of 5)</h3>
+<pre><code>fn main() {
+    let small: u8 = 200;
+    let big: i64 = -5000000000;
+    println!(&quot;{} {}&quot;, small, big);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">200 -5000000000
+</pre>
+<ul class="read"><li>The letter says if a number can be negative: i (signed) can, u (unsigned) never can. The number says how many bits it uses (a bit is one 0 or 1; more bits hold bigger numbers).</li><li>u8 holds 0 to 255. i64 holds very big numbers, positive and negative. i32 is what Rust picks when you write no type.</li><li>The type goes after a colon: let small: u8 = 200;. If the value does not fit the type, the compiler says so.</li></ul>
+<h3>Read it this way (2 of 5)</h3>
+<pre><code>fn main() {
+    let price: f64 = 2.5;
+    let ready: bool = true;
+    let letter: char = 'R';
+    println!(&quot;{} {} {}&quot;, price, ready, letter);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">2.5 true R
+</pre>
+<ul class="read"><li>f64 is a number with decimals. f32 is the smaller version. If you write no type, Rust picks f64.</li><li>bool has only two values: true and false.</li><li>char is exactly one letter, digit or symbol, written in single quotes: 'R'.</li></ul>
+<h3>Read it this way (3 of 5)</h3>
+<pre><code>fn main() {
+    println!(&quot;{}&quot;, 17 / 5);
+    println!(&quot;{}&quot;, 17 % 5);
+    println!(&quot;{}&quot;, 17.0 / 5.0);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">3
+2
+3.4
+</pre>
+<ul class="read"><li>Dividing whole numbers gives a whole number: the decimal part is cut off. So 17 / 5 is 3.</li><li>% gives the remainder. 17 divided by 5 is 3, and 2 is left over.</li><li>If you want decimals, use numbers with a decimal point: 17.0 / 5.0 is 3.4. Round brackets work as in school: what is inside happens first.</li></ul>
+<h3>Read it this way (4 of 5)</h3>
+<pre><code>fn main() {
+    let x: u8 = 250;
+    println!(&quot;{}&quot;, x.wrapping_add(10));
+    println!(&quot;{}&quot;, x.saturating_add(10));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">4
+255
+</pre>
+<ul class="read"><li>u8 stops at 255. Adding 10 to 250 does not fit: this is called overflow.</li><li>While you learn, your programs are built in debug mode, with extra safety checks switched on. When the numbers are only known while the program runs, a plain x + 10 that overflows stops it at once with a message. That stop is called a panic. (If the compiler can already see the overflow, it refuses to build the program instead.)</li><li>If you want a different result, ask for it. The dot calls a ready-made tool that belongs to a number: x.wrapping_add(10) goes round to 4, and x.saturating_add(10) stays at the top, 255.</li></ul>
+<h3>Read it this way (5 of 5)</h3>
+<pre><code>let a: i32 = 100000;
+let b: i32 = 100000;
+
+let wrong = (a * b) as i64;      // error: this arithmetic operation will overflow
+let right = (a as i64) * (b as i64);   // 10000000000
+
+rule: `as` changes the type of ONE value; it cannot rescue math that already overflowed
+</code></pre>
+<ul class="read"><li>The multiplication happens first, in i32, and the answer does not fit. Only then does as i64 run, which is too late.</li><li>Here the compiler sees both numbers and refuses the program. If the compiler could not see the numbers, the same line would panic with &quot;attempt to multiply with overflow&quot; in a debug build, and print a wrong number in a release build.</li><li>Change the type of each value first, then do the math: (a as i64) * (b as i64).</li></ul>
+<h3>Rules</h3><ul class="rules"><li>i = can be negative, u = never negative, the number = bits. u8 is 0 to 255. With no type Rust picks i32 and f64.</li><li>bool is true or false. char is one character in single quotes.</li><li>/ on whole numbers cuts the decimals. % is the remainder.</li><li>Overflow: a plain + panics in debug mode. wrapping_add goes round. saturating_add stops at the top.</li><li>E0308 = the types do not match. E0277 = this + cannot add a u32 to a u8. Both sides of + must be the same type.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Tuples and arrays</h2>
+<p>A tuple groups a few values that can be different types. An array holds many values of one type, in a fixed length. Arrays count from 0.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let point: (i32, f64, bool) = (500, 6.4, true);
+    println!(&quot;{}&quot;, point.0);
+    let (a, b, c) = point;
+    println!(&quot;{} {} {}&quot;, a, b, c);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">500
+500 6.4 true
+</pre>
+<ul class="read"><li>A tuple groups a few values in round brackets. The values may have different types, and the length never changes.</li><li>point.0 is the first value, point.1 the second, and so on. Counting starts at 0.</li><li>let (a, b, c) = point; pulls the tuple apart into three variables in one line. A name that starts with _ tells Rust that you will not use it.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn main() {
+    let days: [i32; 4] = [31, 28, 31, 30];
+    println!(&quot;{}&quot;, days[1]);
+    let zeros = [0; 3];
+    println!(&quot;{}&quot;, zeros[2]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">28
+0
+</pre>
+<ul class="read"><li>An array holds many values in square brackets. Every value has the same type, and the length is fixed.</li><li>days[1] is the second value, 28. The number in the brackets is the index, and it starts at 0.</li><li>[0; 3] is a shortcut for [0, 0, 0]: the value, then how many times to repeat it. The type [i32; 4] says the type and the length.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Tuple: (a, b, c), mixed types, fixed length. Read with t.0, t.1, or pull apart with let (x, y, z) = t;.</li><li>Array: [a, b, c], one type, fixed length. [0; 3] repeats a value. Type: [i32; 3].</li><li>The first index is 0. An index past the end is stopped (compiler or panic), never read.</li><li>E0308 = the items of an array must all be the same type, and the length must match.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Functions: parameters, return values, expressions</h2>
+<p>A function has inputs with types and says what type it gives back. The last line without a ; is the value it gives back. A line with a ; gives no value.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>// square gives back a number times itself
+fn square(n: u32) -&gt; u32 {
+    n * n
+}
+
+fn main() {
+    println!(&quot;{}&quot;, square(5));
+    println!(&quot;{}&quot;, square(12));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">25
+144
+</pre>
+<ul class="read"><li>fn square(n: u32) -&gt; u32 reads: a function called square, one input n of type u32, and it gives back a u32. Every input needs its type.</li><li>The last line, n * n, has no ;. That is the value the function gives back.</li><li>square(5) calls it: 5 goes in as n, and 25 comes out. The line that starts with // is a comment: the compiler ignores it, and it is there for people to read.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let y = {
+        let a = 3;
+        a + 1
+    };
+    println!(&quot;{}&quot;, y);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">4
+</pre>
+<ul class="read"><li>A block is the code inside curly brackets { }. It can give back a value: here the block works out a + 1 and y becomes 4.</li><li>A line that ends with ; is a statement: it does something and has no value. A line that works out to a value, with no ; after it, is an expression.</li><li>That is why the last line of a function has no ;. Adding one turns the value into a statement, and the function then gives back nothing.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn double(n: u32) -&gt; u32 {
+    n * 2
+}
+
+fn main() {
+    println!(&quot;{}&quot;, double(4));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn doubles() {
+        assert_eq!(double(4), 8);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">8
+</pre>
+<ul class="read"><li>The box at the bottom is a test box. It is only used by the exercises; the program above it runs on its own.</li><li>assert_eq!(double(4), 8); calls your function and checks that the answer is 8. If it is not, the test fails and you see why.</li><li>In an exercise, you press Run, and the test box runs your function. Green means every check passed.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>fn name(a: Type, b: Type) -&gt; Type { ... }. Every parameter needs a type.</li><li>The last line without ; is the value the function gives back.</li><li>With ; a line is a statement (no value). Without it, it is an expression (a value).</li><li>// starts a comment. The compiler ignores it.</li><li>E0308 = a ; on the last line, or an input of the wrong type.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Choices and repeating: if and loop</h2>
+<p>if picks a path from a bool. if is an expression, so it can give a value. loop repeats until you break, and break can carry a value.</p>
+<h3>Read it this way (1 of 4)</h3>
+<pre><code>fn main() {
+    let n = 7;
+    if n &gt; 10 {
+        println!(&quot;big&quot;);
+    } else if n &gt; 5 {
+        println!(&quot;medium&quot;);
+    } else {
+        println!(&quot;small&quot;);
+    }
+    if n == 7 {
+        println!(&quot;seven&quot;);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">medium
+seven
+</pre>
+<ul class="read"><li>An if needs a condition that is a bool: n &gt; 10 is true or false. A number alone is not a condition.</li><li>else if adds another question and else catches the rest. Only the first branch whose condition is true runs.</li><li>== asks &quot;are these equal?&quot;. One = gives a value to a variable; two == compare.</li></ul>
+<h3>Read it this way (2 of 4)</h3>
+<pre><code>fn main() {
+    let n = 7;
+    let label = if n &gt; 5 { 1 } else { 0 };
+    println!(&quot;{}&quot;, label);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">1
+</pre>
+<ul class="read"><li>if is an expression, so it can give a value. Here label becomes 1.</li><li>Each branch is a block whose last line has no ;. That last line is the value of the branch.</li><li>Both branches must have the same type, because label can only have one type.</li></ul>
+<h3>Read it this way (3 of 4)</h3>
+<pre><code>fn main() {
+    let mut count = 0;
+    let result = loop {
+        count = count + 1;
+        if count == 4 {
+            break count * 10;
+        }
+    };
+    println!(&quot;{}&quot;, result);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">40
+</pre>
+<ul class="read"><li>loop repeats its block again and again until you write break. There is no condition.</li><li>break count * 10; stops the loop and hands out the value 40. The value goes to result.</li><li>Always put a break somewhere. A loop without one never stops.</li></ul>
+<h3>Read it this way (4 of 4)</h3>
+<pre><code>fn main() {
+    let mut a = 0;
+    'outer: loop {
+        loop {
+            a = a + 1;
+            if a == 3 {
+                break 'outer;
+            }
+        }
+    }
+    println!(&quot;{}&quot;, a);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">3
+</pre>
+<ul class="read"><li>A plain break leaves only the loop it is in. Here that would leave the inner loop, and the outer one would start it again forever.</li><li>'outer: is a label for the outer loop. break 'outer; leaves that loop, and so both loops stop.</li><li>Labels are rare. Remember that they exist, and look them up when you need one.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>if needs a bool condition. == compares, = gives a value.</li><li>if is an expression: let x = if c { 1 } else { 2 };. Both branches must have the same type.</li><li>loop repeats until break. break value; hands out a value.</li><li>break 'label; leaves the loop with that label. A plain break leaves only the inner loop.</li><li>E0308 = the condition is not a bool, or the branches have different types.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · Repeating with while and for</h2>
+<p>while repeats as long as a condition is true. for walks through a range or an array. The numbers a..b stop just before b.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let mut n = 3;
+    while n &gt; 0 {
+        println!(&quot;{}&quot;, n);
+        n = n - 1;
+    }
+    println!(&quot;liftoff&quot;);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">3
+2
+1
+liftoff
+</pre>
+<ul class="read"><li>while n &gt; 0 checks the condition before every round. While it is true, the block runs again.</li><li>Something inside must change n, here n = n - 1;. If nothing changes it, the loop never stops.</li><li>When the condition becomes false, the loop ends and the program goes on with the next line.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    for i in 1..4 {
+        println!(&quot;{}&quot;, i);
+    }
+    for i in (1..4).rev() {
+        println!(&quot;{}&quot;, i);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">1
+2
+3
+3
+2
+1
+</pre>
+<ul class="read"><li>for i in 1..4 walks i through 1, 2, 3. The end of a range is not included, so 4 is never reached.</li><li>The loop makes i for you in every round. You do not write let, and you do not count by hand.</li><li>(1..4).rev() walks the same numbers backwards: 3, 2, 1. rev means reverse, and the dot calls it on the range.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn main() {
+    let a = [10, 20, 30];
+    for x in a {
+        println!(&quot;{}&quot;, x);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">10
+20
+30
+</pre>
+<ul class="read"><li>for x in a walks through an array one item at a time. x is each item in turn.</li><li>You never write an index here, so you can never go past the end by mistake.</li><li>This is why for is the usual choice. Use while when you wait for a condition, and loop when you do not know when to stop.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>while cond { ... } repeats while cond is true. Something inside must change what cond looks at.</li><li>for i in a..b walks i from a up to, but not including, b. (a..b).rev() goes backwards.</li><li>for x in array walks through every item. No index is needed.</li><li>loop when you do not know when to stop, while for a condition, for for a known list or range.</li><li>E0384 = the for variable cannot be changed. Make a new variable with let.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Number helpers</h2>
+<p>Four small helpers for a number toolkit. Each one has its own test box. Do them in order: every step uses an idea from the parts before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch03.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

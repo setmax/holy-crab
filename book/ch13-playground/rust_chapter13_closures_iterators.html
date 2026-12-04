@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closures and iterators</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 13</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">13</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 13</p><p class="hero-title" id="lesson-title">Closures and <em>iterators</em></p><p class="hero-sub">10 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Closures: a function that sees the variables around it</h2>
+<p>A closure is a small function without a name, written as |input| body. Unlike a fn, it can use the variables of the code around it. unwrap_or_else runs a closure only when the Option is None.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let x = 4;
+
+    let equal_to_x = |z| z == x;
+
+    let y = 4;
+    println!(&quot;{}&quot;, equal_to_x(y));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">true
+</pre>
+<ul class="read"><li>|z| z == x is a closure: a small function with no name. The input goes between the two bars. The body comes after them.</li><li>Unlike a fn, a closure can use a variable from the code around it. This one reads x from main.</li><li>The closure is stored in equal_to_x. You run it like a function: equal_to_x(y).</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn main() {
+    let some = Some(String::from(&quot;Ana&quot;));
+    let none: Option&lt;String&gt; = None;
+
+    let a = some.unwrap_or_else(|| {
+        println!(&quot;fallback runs for ana&quot;);
+        String::from(&quot;guest&quot;)
+    });
+    let b = none.unwrap_or_else(|| {
+        println!(&quot;fallback runs for guest&quot;);
+        String::from(&quot;guest&quot;)
+    });
+
+    println!(&quot;{} {}&quot;, a, b);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">fallback runs for guest
+Ana guest
+</pre>
+<ul class="read"><li>unwrap_or_else takes an Option. For Some you get the value inside. For None it calls the closure you give it and returns what the closure returns.</li><li>|| { ... } is a closure with no inputs. The two bars have nothing between them.</li><li>Only b is None, so only its closure runs: &quot;fallback runs for guest&quot; prints once, not twice. a keeps its name Ana and its closure never runs.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>|x| body is a closure: a function with no name, written in place.</li><li>A closure can use the variables around it. A fn cannot.</li><li>The closure is built where you write it and runs when you call it: name(input).</li><li>unwrap_or_else(|| ...) runs its closure only when the value is None.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Closure types: optional, and fixed by the first call</h2>
+<p>A closure may name the types of its inputs and result, but usually does not have to. Without them the compiler reads the first call and keeps those types for every later call.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let add_one_v3 = |x: u32| -&gt; u32 { x + 1 };
+    let add_one_v4 = |x| x + 1;
+
+    println!(&quot;{} {}&quot;, add_one_v3(4), add_one_v4(4));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">5 5
+</pre>
+<ul class="read"><li>add_one_v3 names the type of its input and of its result, like a fn does. The body needs a block { } when you write -&gt; u32.</li><li>add_one_v4 names nothing. It still works, because the compiler looks at how the closure is used.</li><li>Both closures do the same job. The short form is what you will write most of the time.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let same = |x| x;
+
+    let s = same(String::from(&quot;hi&quot;));
+
+    println!(&quot;{}&quot;, s);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">hi
+</pre>
+<ul class="read"><li>same has no annotations. The first call, same(String::from(&quot;hi&quot;)), gives it a String.</li><li>From then on, x is a String and the result is a String. The compiler does not change its mind.</li><li>So one closure takes one set of types. A second call with a number would be an error.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn first(s: &amp;str) -&gt; &amp;str { &amp;s[..1] }               // fn: elision ties the output to the input
+
+let first = |s: &amp;str| -&gt; &amp;str { &amp;s[..1] };          // error: lifetime may not live long enough
+
+rule: the elision rules are for fn and method signatures; a closure does not get them
+</code></pre>
+<ul class="read"><li>Elision is a rule about fn signatures. A closure does not get it, so the lifetime of its output is not tied to the lifetime of its input.</li><li>Here the closure treats the input and the output as unrelated borrows, so returning a piece of s fails.</li><li>When you need a reference out of a reference, write a small fn, or return an owned value from the closure.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A closure may name its input types and its result type. Usually you leave them out.</li><li>With the types left out, the first call fixes them for every later call.</li><li>One closure takes one set of types. Two types need two closures.</li><li>The long form |x: u32| -&gt; u32 { ... } needs the block { }.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · How a closure holds a variable: borrow, change or move</h2>
+<p>A closure holds each variable it uses in the lightest way that works: a shared borrow if it only reads, a mutable borrow if it changes, ownership if it must. The word move forces ownership.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let list = vec![1, 2, 3];
+    // main owns the vec
+    println!(&quot;Before defining closure: {:?}&quot;, list);
+
+    let only_borrows = || println!(&quot;From closure: {:?}&quot;, list);
+    // the closure only reads list, so it holds a shared borrow; main still owns the vec
+
+    println!(&quot;Before calling closure: {:?}&quot;, list);
+    // main may read too: many readers are fine
+    only_borrows();
+    println!(&quot;After calling closure: {:?}&quot;, list);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Before defining closure: [1, 2, 3]
+Before calling closure: [1, 2, 3]
+From closure: [1, 2, 3]
+After calling closure: [1, 2, 3]
+</pre>
+<ul class="read"><li>The closure only prints list. Reading needs the least, so the closure holds a shared borrow of list.</li><li>A shared borrow lets other code read at the same time. That is why main can print list while the closure exists.</li><li>The vec still belongs to main the whole time. The closure just looks at it.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let mut list = vec![1, 2, 3];
+    // main owns the vec
+
+    let mut borrows_mutably = || list.push(7);
+    // the closure changes list, so it holds a mutable borrow
+    // until its last call, main must not touch list
+
+    borrows_mutably();
+    // last call: the mutable borrow ends here
+    println!(&quot;After calling closure: {:?}&quot;, list);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">After calling closure: [1, 2, 3, 7]
+</pre>
+<ul class="read"><li>The closure changes list, so it holds a mutable borrow. There can be only one mutable borrow, and nobody else may look while it lives.</li><li>A closure that changes something must be stored with let mut, because calling it changes what it holds.</li><li>The borrow lasts until the last call of the closure. After that, main may use list again.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn main() {
+    let list = vec![1, 2, 3];
+    // main owns the vec
+
+    let owns_it = move || println!(&quot;From closure: {:?}&quot;, list);
+    // move: the closure now owns the vec; main's list is empty
+
+    owns_it();
+    // main cannot print list here any more
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">From closure: [1, 2, 3]
+</pre>
+<ul class="read"><li>move in front of the bars forces the closure to take ownership of the variables it uses, even if reading would be enough.</li><li>move moves the value in. For a Vec or a String that means main loses it, the same as passing it to a function.</li><li>A number or a bool is copied, not moved, so main can still use it after move.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A closure holds each variable in the lightest way that works: reading = shared borrow, changing = mutable borrow, moving out = ownership.</li><li>A closure that changes something is stored with let mut. While it lives, nobody else may use that variable.</li><li>move before the bars forces ownership. A Vec or a String is gone from the outer code. A number is copied.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Fn, FnMut and FnOnce: what a closure does with what it holds</h2>
+<p>Every closure gets one or more of three traits, named after what it does with the values it holds: FnOnce (called once, may move a value out), FnMut (may change a value), Fn (only reads). A function that takes a closure names the trait it needs. Take a closure when the caller should choose the behaviour or the timing: unwrap_or_else, sort_by, a helper that calls the same code twice.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let name = String::from(&quot;Ana&quot;);
+    let mut count = 0;
+
+    let read_only = || println!(&quot;name is {}&quot;, name);
+    // only reads name: can be called again and again -&gt; Fn
+    read_only();
+    read_only();
+
+    let mut changes = || count += 1;
+    // changes count: can be called again and again, but needs let mut -&gt; FnMut
+    changes();
+    changes();
+
+    let gives_away = move || name;
+    // returns name, so the String leaves the closure: only one call -&gt; FnOnce
+    let back = gives_away();
+
+    println!(&quot;{} {}&quot;, back, count);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">name is Ana
+name is Ana
+Ana 2
+</pre>
+<ul class="read"><li>Rust gives each closure these traits on its own. It looks at what the body does with the values the closure holds.</li><li>read_only only reads, so it is an Fn. changes changes count, so it is an FnMut. gives_away returns name and so moves it out: it is an FnOnce, which may be called only once.</li><li>A closure that only reads can be used wherever a more demanding closure is not required. The reverse does not hold: an FnOnce closure cannot be used where Fn is asked.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let mut words = vec![&quot;pear&quot;, &quot;fig&quot;, &quot;banana&quot;];
+    let mut calls = 0;
+
+    words.sort_by_key(|w| {
+        calls += 1;
+        w.len()
+    });
+
+    println!(&quot;{:?} {}&quot;, words, calls &gt; 0);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[&quot;fig&quot;, &quot;pear&quot;, &quot;banana&quot;] true
+</pre>
+<ul class="read"><li>sort_by_key asks for an FnMut closure. It calls the closure many times, once per item it compares.</li><li>This closure changes calls, so it is an FnMut. That is allowed here, so the program builds.</li><li>A closure that moved a value out of itself would be an FnOnce and would not be accepted: it could not be called again.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn call_it&lt;F: Fn()&gt;(f: F) {
+    f();
+    f();
+}
+
+fn main() {
+    let name = String::from(&quot;Ana&quot;);
+
+    call_it(|| println!(&quot;hi {}&quot;, name));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">hi Ana
+hi Ana
+</pre>
+<ul class="read"><li>F: Fn() is a bound: F is some closure type, Fn means it may be called again and again and only reads, and () means it takes no inputs. fn call_it&lt;F: Fn()&gt;(f: F) then takes a value of that type.</li><li>Write the loosest trait the function needs. FnOnce accepts every closure, FnMut more than Fn, and Fn the fewest. A bound like F: Fn() -&gt; String also says what the closure returns.</li><li>If the body calls an FnMut more than once, the parameter is mut f: F: calling the closure changes what the parameter holds, so Rust needs mut on it.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Rust gives a closure Fn, FnMut and FnOnce by what its body does with the values it holds.</li><li>FnOnce: may move a value out, so it can be called once. Every closure is at least this.</li><li>FnMut: may change a value, can be called many times. Fn: only reads, can be called many times.</li><li>A function that takes a closure names the loosest trait it needs: F: FnOnce(), F: FnMut() or F: Fn().</li><li>A closure in a bound is how the caller chooses the behaviour: unwrap_or_else (only when needed), sort_by (the order), call_twice (run the same code again).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · An iterator is something with next</h2>
+<p>An iterator hands out items one at a time through next. next returns Some(item) while items remain and None at the end. It changes the iterator, so the variable is mut. To make your own, write type Item and fn next.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![1, 2, 3];
+
+    let mut it = v.iter();
+    // it points before the first item
+
+    println!(&quot;{:?}&quot;, it.next()); // hands out 1, moves on
+    println!(&quot;{:?}&quot;, it.next()); // hands out 2, moves on
+    println!(&quot;{:?}&quot;, it.next()); // hands out 3, moves on
+    println!(&quot;{:?}&quot;, it.next()); // nothing is left
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Some(1)
+Some(2)
+Some(3)
+None
+</pre>
+<ul class="read"><li>v.iter() builds an iterator that hands out references, not the numbers themselves: every item is &amp;i32. Printing shows 1, but the item points at the number inside the vec.</li><li>next returns an Option: Some(item) while there is an item, and None after the last one. That None is how a for loop knows to stop.</li><li>Each call to next moves the iterator along, so it changes the iterator itself. That is why it is written let mut.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>struct Counter {
+    count: u32,
+}
+
+impl Counter {
+    fn new() -&gt; Counter {
+        Counter { count: 0 }
+    }
+}
+
+impl Iterator for Counter {
+    type Item = u32;
+
+    fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt; {
+        if self.count &lt; 3 {
+            self.count += 1;
+            Some(self.count)
+        } else {
+            None
+        }
+    }
+}
+
+fn main() {
+    let mut c = Counter::new();
+    println!(&quot;{:?} {:?}&quot;, c.next(), c.next());
+
+    for n in Counter::new() {
+        println!(&quot;{}&quot;, n);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Some(1) Some(2)
+1
+2
+3
+</pre>
+<ul class="read"><li>impl Iterator for Counter makes Counter an iterator. You write two things: type Item, and fn next.</li><li>type Item = u32; says what next hands out. next returns Option&lt;Self::Item&gt;, which here is Option&lt;u32&gt;.</li><li>Once next exists, a for loop works on Counter for free: it calls next until it gets None.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>let v = vec![10, 20];
+
+for x in &amp;v      { }     // x is &amp;i32   v is still yours
+for x in v.iter() { }    // x is &amp;i32   the same thing
+for x in v       { }     // x is i32    v is moved into the loop
+
+rule: `for` asks the thing after `in` for an iterator: it calls `into_iter()` on it
+</code></pre>
+<ul class="read"><li>A for loop does not need a special case for vectors. It calls into_iter() on whatever comes after in.</li><li>&amp;v is a reference, so its into_iter() hands out references and v stays usable. v itself is moved in, so its into_iter() hands out the values, and v is gone after the loop.</li><li>The trait behind that call is named IntoIterator. An iterator (something with next) is one thing that can be turned into an iterator, and so is a plain Vec.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>An iterator has next. It returns Some(item) while items remain, then None.</li><li>next changes the iterator, so a variable that you call next on is let mut.</li><li>A for loop calls next on every turn and stops at None.</li><li>impl Iterator for X needs type Item = ...; and fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · sum, count, max and min: methods that use up the iterator</h2>
+<p>Some iterator methods keep calling next until the end and give back one answer: sum, count, max, min. They take the iterator itself, so it is gone afterwards. max and min give an Option, because an empty iterator has no biggest item.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![3, 9, 4];
+
+    let total: i32 = v.iter().sum();
+    let how_many = v.iter().count();
+    let biggest = v.iter().max();
+    let smallest = v.iter().min();
+
+    println!(&quot;{} {} {:?} {:?}&quot;, total, how_many, biggest, smallest);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">16 3 Some(9) Some(3)
+</pre>
+<ul class="read"><li>Each of these four methods calls next again and again until it gets None, and then gives back one answer: the total, the number of items, the biggest, the smallest.</li><li>sum needs to know what kind of number to make, so the variable has a type: let total: i32. count always gives a usize.</li><li>max and min give an Option&lt;&amp;i32&gt;: the value is a reference into the vec. An iterator with no items has no biggest one, so the answer is None.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![2, 4, 6];
+
+    let it = v.iter();
+    let total: i32 = it.sum();
+    println!(&quot;{}&quot;, total);
+    // it is gone here: sum took it away
+
+    let again: i32 = v.iter().sum();
+    println!(&quot;{}&quot;, again);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">12
+12
+</pre>
+<ul class="read"><li>sum takes the iterator itself, not a borrow of it. After the call it is used up, like a String that was moved into a function.</li><li>v is not used up. Only the iterator was. So v.iter() builds a fresh iterator, and you can sum again.</li><li>The same is true for count, max and min: one iterator, one use.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>let v = vec![1.5f32, 2.5, 0.5];
+
+let top = v.iter().max();        // error[E0277]: the trait bound `f32: Ord` is not satisfied
+
+let mut top = v[0];              // a loop works: &gt; is allowed on f32
+for x in &amp;v { if *x &gt; top { top = *x; } }    // top is 2.5
+
+rule: max and min need numbers that can always be ordered; f32 has NaN, so it cannot be
+</code></pre>
+<ul class="read"><li>max and min compare every pair of values, so the type must have a total order (Ord). Whole numbers do. A float does not, because NaN is not smaller than, larger than or equal to anything.</li><li>The error is not about the iterator. The same call on a list of i32 works.</li><li>For floats, compare with &gt; or &lt; in a loop, as shown. The &gt; operator is allowed because it may answer &quot;no&quot; for NaN.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>sum, count, max and min call next until None and give back one answer.</li><li>sum needs a result type: let total: i32 = v.iter().sum();. count gives a usize.</li><li>max and min give an Option: None when there are no items.</li><li>These methods take the iterator itself. It cannot be used again. Build a new one from the vec.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · map and collect: build a new collection from an iterator</h2>
+<p>map gives an iterator that changes every item with a closure. It is lazy: nothing runs until something asks for the items. collect asks for them and gathers them into a collection, and it needs to be told which one: a type on the variable, or ::&lt;Type&gt; after the name.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![1, 2, 3];
+
+    let doubled: Vec&lt;i32&gt; = v.iter().map(|x| x * 2).collect();
+
+    println!(&quot;{:?}&quot;, doubled);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[2, 4, 6]
+</pre>
+<ul class="read"><li>map takes a closure. It gives back a new iterator whose items are the old items changed by the closure: |x| x * 2 doubles each one. A method like this, which gives back another iterator, is called an adapter.</li><li>collect asks the iterator for all its items and gathers them into a collection, here a Vec.</li><li>collect can build many kinds of collection, so it must be told which one. Here the type of the variable does it: Vec&lt;i32&gt;.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![1, 2, 3];
+
+    let doubled = v.iter().map(|x| {
+        println!(&quot;doubling {}&quot;, x);
+        x * 2
+    });
+    // nothing has printed yet: map did not run the closure
+
+    println!(&quot;before collect&quot;);
+    let out: Vec&lt;i32&gt; = doubled.collect();
+    // collect calls next, and every next runs the closure once
+
+    println!(&quot;{:?}&quot;, out);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">before collect
+doubling 1
+doubling 2
+doubling 3
+[2, 4, 6]
+</pre>
+<ul class="read"><li>An adapter is lazy: calling map only sets things up. The closure does not run, so &quot;doubling&quot; has not printed when &quot;before collect&quot; prints.</li><li>The closure runs when something asks for the items. collect calls next until None, and each next runs the closure once.</li><li>A method that asks for the items, like collect, sum or count, is what makes the work happen. An adapter alone does nothing.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![1, 2, 3];
+
+    let plus_one = v.iter().map(|x| x + 1).collect::&lt;Vec&lt;_&gt;&gt;();
+
+    println!(&quot;{:?}&quot;, plus_one);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[2, 3, 4]
+</pre>
+<ul class="read"><li>There is no type on the variable here. The type is written after the method name instead: collect::&lt;Vec&lt;_&gt;&gt;(). That is the same information in another place.</li><li>The ::&lt; form after a method name is nicknamed the turbofish. It fills in a type for the method.</li><li>The _ inside Vec&lt;_&gt; means &quot;you work that one out&quot;. The compiler sees that the items are numbers, so only the kind of collection had to be said.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>map(|x| ...) gives a new iterator with every item changed. It is lazy: alone it runs nothing.</li><li>The work happens when something asks for the items: collect, sum, count or a for loop.</li><li>collect must be told what to build: let a: Vec&lt;i32&gt; = ...collect(); or collect::&lt;Vec&lt;_&gt;&gt;().</li><li>::&lt;Type&gt; after a method name is called the turbofish. _ inside it means &quot;work this one out&quot;.</li><li>iter() gives &amp;i32 items. |x| x * 2 works without * because arithmetic sees through the reference; a comparison or a pair needs *x.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · filter and fold: closures that use the variables around them</h2>
+<p>filter keeps the items for which its closure says true. The closure may use a variable from the code around it, such as a limit. fold carries one running answer through all the items. enumerate hands out a counter with each item.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![3, 8, 5, 12];
+    let limit = 5;
+
+    let big: Vec&lt;i32&gt; = v.into_iter().filter(|x| *x &gt; limit).collect();
+
+    println!(&quot;{:?}&quot;, big);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[8, 12]
+</pre>
+<ul class="read"><li>filter takes a closure that answers true or false for each item. It keeps the items where the answer is true and drops the others. Like map, it is an adapter, so collect is what makes it run.</li><li>The closure uses limit, a variable of main. It can see it, just as the closures in the first part could.</li><li>into_iter hands out the items themselves and uses up the vec. x in the closure is a borrow of the current item, so *x is the number.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let v = vec![3, 9, 4];
+
+    let total = v.iter().fold(0, |acc, x| acc + x);
+    // acc starts at 0, then 0 + 3, then 3 + 9, then 12 + 4
+
+    println!(&quot;{}&quot;, total);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">16
+</pre>
+<ul class="read"><li>fold carries one running answer through all the items. You give it the starting value, here 0, and a closure with two inputs.</li><li>The first input of the closure, acc, is the answer so far. The second, x, is the next item. What the closure returns becomes the new acc.</li><li>When the items run out, fold gives back the last acc. Here it adds the numbers, like sum does, but you decide what each step does.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn main() {
+    let letters = vec![&quot;a&quot;, &quot;b&quot;, &quot;c&quot;];
+
+    for (i, l) in letters.iter().enumerate() {
+        println!(&quot;{}: {}&quot;, i, l);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">0: a
+1: b
+2: c
+</pre>
+<ul class="read"><li>enumerate is an adapter that hands out each item together with its position, counting from 0.</li><li>Each item now comes as a pair, like (0, &quot;a&quot;). The for takes the pair apart into i and l.</li><li>It saves you from keeping a counter variable by hand.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>filter(|x| ...) keeps the items for which the closure gives true. The closure may use variables around it.</li><li>fold(start, |acc, x| ...) carries a running answer: the closure gives the new acc.</li><li>enumerate() hands out (position, item) pairs, counting from 0.</li><li>Without move, a closure takes only what its body needs: a borrow, or the value itself if the body moves it out. With move it always takes the values, and the old variable is gone.</li><li>iter() still gives &amp;i32 here: *x &gt; limit compares the number, and x * x works without * because arithmetic sees through the reference.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · minigrep again: build and search with iterators</h2>
+<p>The ch12 minigrep copies two words out of a Vec with clone. Taking the words from an iterator with next hands you the Strings themselves, so nothing is copied. search gets shorter too: lines, filter, collect.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>struct Config {
+    query: String,
+    file_path: String,
+}
+
+fn build(mut args: impl Iterator&lt;Item = String&gt;) -&gt; Result&lt;Config, &amp;'static str&gt; {
+    args.next(); // the program name: skip it
+
+    let query = match args.next() {
+        Some(q) =&gt; q,
+        None =&gt; return Err(&quot;no query&quot;),
+    };
+    let file_path = match args.next() {
+        Some(f) =&gt; f,
+        None =&gt; return Err(&quot;no file&quot;),
+    };
+
+    Ok(Config { query, file_path })
+}
+
+fn main() {
+    let words = vec![
+        String::from(&quot;minigrep&quot;),
+        String::from(&quot;frog&quot;),
+        String::from(&quot;poem.txt&quot;),
+    ];
+
+    match build(words.into_iter()) {
+        Ok(c) =&gt; println!(&quot;{} in {}&quot;, c.query, c.file_path),
+        Err(e) =&gt; println!(&quot;problem: {}&quot;, e),
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">frog in poem.txt
+</pre>
+<ul class="read"><li>impl Iterator&lt;Item = String&gt; as a parameter type means: any iterator that hands out Strings. The Item = String part says what each next gives inside its Some. main hands it words.into_iter().</li><li>args is mut because next changes it. The first next throws the program name away. The next two give the query and the file, and None means the word was missing.</li><li>Each next hands out the String itself, not a borrow. build keeps it in the Config and needs no clone.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
+    contents
+        .lines()
+        .filter(|line| line.contains(query))
+        .collect()
+}
+
+fn main() {
+    let text = &quot;frog on a log\ntoad\nfrog song&quot;;
+
+    println!(&quot;{:?}&quot;, search(&quot;frog&quot;, text));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[&quot;frog on a log&quot;, &quot;frog song&quot;]
+</pre>
+<ul class="read"><li>The ch12 search made a results vec, looped over the lines, and pushed the ones that matched. This version says the same in one chain.</li><li>lines() is the iterator of lines. filter keeps a line when the closure says it contains the query. collect gathers the kept lines into the Vec.</li><li>The closure uses query, a variable from the function around it. That is what the first part of this chapter was about.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>impl Iterator&lt;Item = String&gt; as a parameter: any iterator that hands out Strings.</li><li>next hands out the item itself. Keep it and you need no clone.</li><li>The first next of the program arguments is the program name: skip it.</li><li>lines().filter(|line| ...).collect() replaces a loop that pushes into a result vec.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · Loop or chain: the same cost, so pick the one that reads better</h2>
+<p>A chain of filter, map and sum does the same work as the for loop you would write by hand, at the same cost. The book calls this zero-cost. So the choice is about reading: a chain for &quot;keep, change, add up&quot;, a loop when each step does several different things or must stop early.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn squares_loop(numbers: Vec&lt;i32&gt;) -&gt; i32 {
+    let mut total = 0;
+    for n in numbers {
+        if n % 2 == 0 {
+            total += n * n;
+        }
+    }
+    total
+}
+
+fn squares_chain(numbers: Vec&lt;i32&gt;) -&gt; i32 {
+    numbers
+        .into_iter()
+        .filter(|n| *n % 2 == 0)
+        .map(|n| n * n)
+        .sum()
+}
+
+fn main() {
+    let numbers = vec![1, 2, 3, 4, 5, 6];
+
+    println!(&quot;{}&quot;, squares_loop(numbers.clone()));
+    println!(&quot;{}&quot;, squares_chain(numbers));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">56
+56
+</pre>
+<ul class="read"><li>Both functions take the even numbers, square them and add them up. The loop does it with a mut total and an if. The chain does it with filter, map and sum.</li><li>The book says the compiler turns both into about the same steps, so the chain runs as fast as the loop. Nothing extra is made for each method in the chain.</li><li>So you do not pick by speed. You pick by what is easier to read and change.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn main() {
+    let words = vec![&quot;frog&quot;, &quot;toad&quot;, &quot;dragonfly&quot;, &quot;newt&quot;];
+
+    for word in &amp;words {
+        println!(&quot;checking {}&quot;, word);
+        if word.len() &gt; 5 {
+            println!(&quot;found {}&quot;, word);
+            break;
+        }
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">checking frog
+checking toad
+checking dragonfly
+found dragonfly
+</pre>
+<ul class="read"><li>This loop does three different jobs on each word: it prints, it tests the length, and it may stop with break.</li><li>A chain of filter and map has no natural place for the prints and the early stop. Here the loop says it in order, line by line.</li><li>Rule of thumb: keep, change and add up reads well as a chain. Several jobs per item, or stopping early, reads well as a loop.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>for i in 0..n {
+    let c = text.chars().nth(i);     // nth(i) walks i steps from the front EVERY time
+}
+
+for c in text.chars() {              // one walk from front to back
+}
+
+rule: indexing into an iterator is a walk; do the walk once
+</code></pre>
+<ul class="read"><li>An iterator has no way to jump to item i. nth(i) calls next i times, starting from the front.</li><li>Inside a loop, that walk repeats for every i, so the work grows with the square of the length, not with the length.</li><li>If you need each item once, loop over the iterator itself. A loop and a chain cost the same only when each does one walk.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A chain and the loop you would write by hand cost the same. The book calls this zero-cost.</li><li>Choose by reading: a chain for keep, change and add up; a loop for several jobs per item or an early stop.</li><li>for x in v uses the vec up. for x in &amp;v only borrows it.</li></ul>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch13.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "_help": "Cut + merge plan for the SHARED build of ch10 (owner + Fable, 2026-11-12). Read by shared/cut.js through build-shared.js. The old files (lesson-m*.js, exercises-m2.js) are never edited: cards not listed in `keep` are cut from this build only (written to parked/shared-cuts.js). Quota 9 per part = hook 1 + worked 1 + predict 2 + twin 1 + bug 2 + exercise 2 (hook, worked and the twin of p17, p19, p20, p21 and p23 are in shared/new-cards.js).",
+  "_rulesCut": {
+    "note": "2026-11-12: the rules sheet of each merged part is cut to 5 lines (template: <= 5). Chosen with the plan field `rules` (old part:line index). Kept lines are the rule itself, the syntax and the error-code line; cut lines are motivation, repeats or a rule the other half already says. The old lesson-m*.js still hold every line.",
+    "p1": ["p1:0 Duplicate code that differs only in the type is a generic function waiting to happen.", "p1:1 Remove duplication in two steps: extract a function, then make the type a parameter.", "p2:2 Return `&T` if you can. It avoids `Copy` and `Clone` bounds."],
+    "p3": ["p3:2 Use `<T, U>` when fields may differ. Do not add more than you need.", "p4:1 Declare the parameter after the enum name. Use it inside variants. (same as p3:0 for structs)", "p4:2 Every parameter must be used in some variant, and must be knowable at the use site."],
+    "p14": ["p14:1 Rust checks this at compile time. There is no run-time cost and no dangling pointer bug.", "p14:3 A value is dropped at the closing brace of the scope that owns it.", "p15:2 If a reference might point to either of two values, both must outlive its uses."]
+  },
+  "cap": 200,
+  "quota": 11,
+  "_fields": {
+    "merge": "old part ids joined into this part; the first id is the new id. Card refs are then 'pN.cardId'.",
+    "keep": "the 2 predict cards that stay in the lesson path (one mechanism card + one that checks the rule; best `say` first).",
+    "spare": "every other predict card, in order. When twin is true, spare[0] becomes the twin (copy with new names and values, shared/twins.js) and leaves the lesson path.",
+    "bug": "merged parts only: the old part whose bug card stays (the other is parked). Wrong options become text with a why, no rustc run.",
+    "ex": "merged parts only: the old part whose exercise stays. Parts with a ladder keep the MEDIUM one; easy and hard are parked.",
+    "rules": "merged parts only: the rules lines kept (old part:index, in order), at most 5 (see _rulesCut for what was cut).",
+    "twinOf": "keep0 = the twin copies the FIRST KEPT predict card (shared/new-cards.js: p17, p19, p20, p21, p23); without it the twin copies spare[0] (shared/twins.js).",
+    "override": "text fixes for a kept card (card ref -> fields), used when a card pointed at a cut card."
+  },
+  "parts": {
+    "p1":  { "merge": ["p1", "p2"], "title": "Why generics, and generic functions", "brown": "10.0-10.1",
+             "rules": ["p1:2", "p1:3", "p2:0", "p2:1", "p2:3"], "keep": ["p1.c3", "p2.c1"], "spare": ["p1.a2", "p1.a1", "p1.c1", "p1.c2", "p2.a1", "p2.a2", "p2.c2", "p2.c3"], "twin": true, "bug": "p2", "ex": "p1" },
+    "p3":  { "merge": ["p3", "p4"], "title": "Generic structs and enums: Option and Result", "brown": "10.1",
+             "rules": ["p3:0", "p3:1", "p3:3", "p4:0", "p4:3"], "keep": ["p3.c1", "p4.c2"], "spare": ["p3.c2", "p3.a1", "p3.a2", "p3.c3", "p4.a1", "p4.a2", "p4.c1", "p4.c3"], "twin": true, "bug": "p3", "ex": "p4" },
+    "p5":  { "keep": ["c1", "c2"], "spare": ["c3", "a1", "a2"], "twin": true },
+    "p6":  { "keep": ["c1", "c2"], "spare": ["c3", "a1", "a2"], "twin": true },
+    "p7":  { "keep": ["c1", "c3"], "spare": ["a1", "a2", "c2"], "twin": true },
+    "p8":  { "keep": ["c1", "c2"], "spare": ["a1", "a2", "c3"], "twin": true },
+    "p9":  { "keep": ["c1", "c3"], "spare": ["c2", "a1", "a2", "c4"], "twin": true },
+    "p10": { "keep": ["c1", "c2"], "spare": ["a2", "a1", "c3"], "twin": true },
+    "p11": { "keep": ["c1", "c3"], "spare": ["a1", "a2", "c2"], "twin": true },
+    "p12": { "keep": ["c1", "c3"], "spare": ["c2", "a1", "a2", "c4"], "twin": true },
+    "p13": { "keep": ["c1", "c4"], "spare": ["a1", "a2", "c3", "c2"], "twin": true },
+    "p14": { "merge": ["p14", "p15"], "title": "Dangling references and the borrow checker", "brown": "10.3",
+             "rules": ["p14:0", "p14:2", "p15:0", "p15:1", "p15:3"], "keep": ["p14.c1", "p15.c1"], "spare": ["p14.a1", "p14.a2", "p14.c2", "p14.c3", "p15.a1", "p15.a2", "p15.c2", "p15.c3"], "twin": true, "bug": "p15", "ex": "p14",
+    "override": { "p15.c1": { "ask": "This compiles and runs. Why is `push` allowed while `first` exists?" } } },
+    "p16": { "keep": ["c1", "c2"], "spare": ["a1", "a2", "c3"], "twin": true },
+    "p17": { "keep": ["c1", "c3"], "spare": ["a1", "a2", "c2", "c4"], "twin": true, "twinOf": "keep0" },
+    "p19": { "keep": ["c1", "c2"], "spare": ["a1", "a2", "c3"], "twin": true, "twinOf": "keep0" },
+    "p20": { "keep": ["c1", "c3"], "spare": ["a1", "a2", "c2"], "twin": true, "twinOf": "keep0" },
+    "p21": { "keep": ["c2", "c4"], "spare": ["a1", "a2", "c1", "c3"], "twin": true, "twinOf": "keep0" },
+    "p23": { "keep": ["c1", "c3"], "spare": ["a1", "a2", "c2"], "twin": true, "twinOf": "keep0" }
+  }
+}

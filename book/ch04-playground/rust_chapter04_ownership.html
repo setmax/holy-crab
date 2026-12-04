@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownership</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 04</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">04</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 04</p><p class="hero-title" id="lesson-title"><em>Ownership</em></p><p class="hero-sub">11 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · The stack: one frame per call</h2>
+<p>Every time a function is called, Rust makes a frame for it: a block that holds that call's variables. Frames sit on the stack, and a function can only see its own frame.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn g(b: i32) -&gt; i32 {
+    let c = b + 1;
+    println!(&quot;in g: b = {}, c = {}&quot;, b, c);
+    c * 2
+}
+
+fn f(a: i32) -&gt; i32 {
+    let x = a + 1;
+    println!(&quot;in f: a = {}, x = {}&quot;, a, x);
+    let r = g(x);
+    println!(&quot;back in f: x = {}, r = {}&quot;, x, r);
+    r + x
+}
+
+fn main() {
+    let answer = f(1);
+    println!(&quot;main: answer = {}&quot;, answer);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">in f: a = 1, x = 2
+in g: b = 2, c = 3
+back in f: x = 2, r = 6
+main: answer = 8
+</pre>
+<ul class="read"><li>The first number is the order of the calls: main calls f, and f calls g. Each call gets its own frame, so f has a and x, and g has b and c.</li><li>Frames pile up on the stack: main, then f on top of it, then g on top of that. Only the top frame is running.</li><li>When g returns, its frame is removed, and b and c are gone. f is on top again, and its x is still 2.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>step  what runs          the stack (the last frame is on top)
+1     main starts        main { answer = ? }
+2     f(1) is called     main { answer = ? }  f { a = 1, x = ? }
+3     x = a + 1          main { answer = ? }  f { a = 1, x = 2 }
+4     g(2) is called     main { answer = ? }  f { a = 1, x = 2 }  g { b = 2, c = ? }
+5     c = b + 1          main { answer = ? }  f { a = 1, x = 2 }  g { b = 2, c = 3 }
+6     g returns 6        main { answer = ? }  f { a = 1, x = 2 }        g's frame is gone
+7     f returns 8        main { answer = 8 }                            f's frame is gone
+
+at step 6 the variable c does not exist any more
+</code></pre>
+<ul class="read"><li>Read the table from top to bottom. A call adds a frame on the right, and a return removes the last one.</li><li>Each frame holds only its own call's variables. At step 5, g cannot see x, and f cannot see c.</li><li>The only way to get a value out of a call is to return it: g hands back 6 before its frame goes away.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Each function call gets its own frame on the stack, and the frame holds that call's variables.</li><li>A call puts a new frame on top; a return removes it, and its variables are gone.</li><li>A function sees its own frame only, plus what the caller passes in.</li><li>To get a value out of a call, return it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · The heap: where growing data lives</h2>
+<p>A frame has a fixed size, so it cannot hold text that grows. A Box, a String and a Vec keep their contents on the heap, and the variable in the frame holds a pointer to that place.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let b = Box::new(5);
+    let n = *b + 1;
+    let mut text = String::from(&quot;ab&quot;);
+    text.push_str(&quot;cd&quot;);
+    let mut v = Vec::new();
+    v.push(10);
+    v.push(20);
+    println!(&quot;{} {} {}&quot;, n, text, v[0] + v[1]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">6 abcd 30
+</pre>
+<ul class="read"><li>Box::new(5) puts the number 5 on the heap, and b holds a pointer to it. *b follows the pointer to the 5, so *b + 1 is 6.</li><li>String::from(&quot;ab&quot;) also puts its letters on the heap. push_str(&quot;cd&quot;) adds letters, and the heap place can grow, so text ends as abcd. s.len() gives how many bytes a String holds, and s.push_str(&quot;x&quot;) adds text at its end. Chapter 8 covers this fully, in part 3.</li><li>Vec::new() starts with nothing, and each push adds a number on the heap. The frame of main keeps a small fixed-size record per variable: b is one pointer, and text and v are a pointer plus a length and a capacity. The letters and numbers themselves are on the heap.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                              stack (frame of main)          heap
+let b = Box::new(5);              b    -&gt; pointer                [5]
+let mut text = String::from(&quot;ab&quot;); text -&gt; pointer, length 2      [a b]
+text.push_str(&quot;cd&quot;);              text -&gt; pointer, length 4      [a b c d]   (the place grew)
+let mut v = Vec::new();           v    -&gt; pointer, length 0      (nothing yet)
+v.push(10); v.push(20);           v    -&gt; pointer, length 2      [10 20]
+main returns                      the frame is removed           the heap data is freed too
+</code></pre>
+<ul class="read"><li>The stack column holds small, fixed things: one pointer per variable, and a length for the String and the Vec. The text and the numbers sit in the heap column. s.len() gives how many bytes a String holds, and s.push_str(&quot;x&quot;) adds text at its end. Chapter 8 covers this fully, in part 3.</li><li>When the String grows, the heap place grows. The variable in the frame stays the same size, so the frame never has to change.</li><li>A variable that holds a pointer is not the data itself. That is why let n: i32 = b; on a Box&lt;i32&gt; is a different thing from *b.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A frame has a fixed size. A Box, a String and a Vec keep their contents on the heap.</li><li>The variable in the frame holds a pointer to the heap data.</li><li>Box::new(x) puts x on the heap, and *b follows the pointer to it.</li><li>A String or a Vec can grow, because the heap place can grow while the frame stays the same.</li><li>A Box&lt;i32&gt; is not an i32: write *b to get the number (E0308 otherwise).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Move: one owner for each heap value</h2>
+<p>When a String or a Vec goes to another variable, its heap data moves. The new name becomes the owner, and the old name cannot be used any more.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let a = String::from(&quot;abc&quot;);
+    let b = a;
+    let mut c = Vec::new();
+    c.push(1);
+    let d = c;
+    println!(&quot;{} {}&quot;, b, d[0]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">abc 1
+</pre>
+<ul class="read"><li>The line let b = a; does not make a second text. The heap data moves: b is now the owner of abc, and a cannot be used any more.</li><li>The same happens to the Vec. let d = c; gives the whole Vec, which holds the number 1, to d, and c is not used again. Each heap value has one owner at a time.</li><li>When main ends, b and d go out of scope and their heap data is freed. Two owners would free the same data twice, which is undefined behavior.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                            stack (frame of main)                  heap
+let a = String::from(&quot;abc&quot;);    a -&gt; pointer, length 3                 [a b c]
+let b = a;                      a -&gt; moved, do not use                 [a b c]
+                                b -&gt; pointer, length 3                 (the same place)
+let mut c = Vec::new();         c -&gt; pointer, length 0                 (nothing yet)
+c.push(1);                      c -&gt; pointer, length 1                 [1]
+let d = c;                      c -&gt; moved, do not use                 [1]
+                                d -&gt; pointer, length 1                 (the same place)
+end of main                     b and d go out of scope                [a b c] and [1] are freed
+</code></pre>
+<ul class="read"><li>Read the stack column. After let b = a; the name a still exists, but it has no right to the data any more: it is marked moved.</li><li>The heap column does not change at the move. Only the owner in the stack column changes.</li><li>Each heap place is freed once, by its owner, when the owner goes out of scope.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Giving a String or a Vec to a new name, as in let b = a;, moves it: b is the owner and a cannot be used.</li><li>A value has one owner at a time. Passing a value into a function moves it too.</li><li>When the owner goes out of scope, its heap data is freed.</li><li>Two owners would free the same data twice, which is undefined behavior, so Rust refuses it at compile time.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · .clone(): when you really need both</h2>
+<p>A move leaves one owner. When you need two separate values, clone makes a second area on the heap with the same contents, and each name owns its own.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let mut s = String::from(&quot;abc&quot;);
+    let t = s.clone();
+    s.push_str(&quot;d&quot;);
+    println!(&quot;{} {}&quot;, s, t);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">abcd abc
+</pre>
+<ul class="read"><li>The call s.clone() makes a second area on the heap that holds the same letters. t owns that new place, and s keeps the first one.</li><li>Now each name owns its own text. push_str grows only the place that s owns, so t stays abc. s.len() gives how many bytes a String holds, and s.push_str(&quot;x&quot;) adds text at its end. Chapter 8 covers this fully, in part 3.</li><li>Cloning takes time and memory, because the data is made again. Use it when both names are really needed.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                              stack (frame of main)              heap
+let mut s = String::from(&quot;abc&quot;);   s -&gt; pointer, length 3             [a b c]
+let t = s.clone();                 s -&gt; pointer, length 3             [a b c]    (first place)
+                                   t -&gt; pointer, length 3             [a b c]    (second place)
+s.push_str(&quot;d&quot;);                   s -&gt; pointer, length 4             [a b c d]  (first place grew)
+                                   t -&gt; pointer, length 3             [a b c]    (untouched)
+end of main                        s and t go out of scope            both places are freed
+</code></pre>
+<ul class="read"><li>After clone there are two heap areas, and each name points to one of them. Changing one area does not touch the other.</li><li>The push_str call changes only the area that s points to. Read the second area in the table: it does not change. s.len() gives how many bytes a String holds, and s.push_str(&quot;x&quot;) adds text at its end. Chapter 8 covers this fully, in part 3.</li><li>Each area is freed once, by its own owner, at the end of main.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>.clone() makes a second area on the heap with the same contents, and the new name owns it.</li><li>After a clone, both names own their own data, and both can be used.</li><li>A clone needs the name to still own its value: after a move, the old name cannot be cloned.</li><li>Cloning costs time and memory, so use it only when both values are really needed.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · References: lend a value without giving it away</h2>
+<p>A &amp; in front of a name lends the value to a function. The function looks at it, and the owner keeps it.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn shout(word: &amp;String) -&gt; String {
+    format!(&quot;{}!!&quot;, word)
+}
+
+fn main() {
+    let w = String::from(&quot;hey&quot;);
+    let s = shout(&amp;w);
+    let x = 5;
+    let r = &amp;x;
+    println!(&quot;{} {} {}&quot;, s, w, *r + 1);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">hey!! hey 6
+</pre>
+<ul class="read"><li>The &amp; in &amp;w makes a reference: a value that points to w without taking it. Making one is called borrowing. shout borrows w, and main still owns it.</li><li>format!(&quot;{}!!&quot;, word) builds a new String the way println! builds its text, but it returns the text instead of printing it. format! is a macro, so the ! is part of its name.</li><li>*r follows the reference r to the number 5, so *r + 1 is 6. The star is needed, because r itself is not a number.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                         main frame: w                  shout frame: word          heap
+let w = String::from(&quot;hey&quot;);  w -&gt; pointer, length 3          -                          [h e y]
+let s = shout(&amp;w);            w -&gt; pointer, length 3          word -&gt; w (a reference)    [h e y]   no copy made
+format!(&quot;{}!!&quot;, word)         w -&gt; pointer, length 3          word -&gt; w                  [h e y]   [h e y ! !] is made
+shout returns                 w -&gt; pointer, length 3; s too   frame removed              [h e y]   [h e y ! !] kept by s
+</code></pre>
+<ul class="read"><li>Read the table from top to bottom. The line let s = shout(&amp;w); puts no copy on the heap: the frame of shout only holds a reference to w.</li><li>When shout returns, its frame is removed, but w is still in main. Only the new text that s holds is kept.</li><li>The &amp; is a borrow, not a move, so the line after the call can still use w.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A &amp; in front of a name makes a reference: it points to the value and does not take it.</li><li>Making a reference is called borrowing. The owner keeps the value.</li><li>*r follows a reference to the value it points to.</li><li>format! builds a String the way println! builds text, but returns it instead of printing.</li><li>A parameter of type String takes the value, so passing s moves it (E0382 if s is used again).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Permissions: who may read, write, or own</h2>
+<p>Each name has permissions at each line. While a reference is still used later, the owner can be read but not written, so two names for one value must take turns.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let mut v = Vec::new();
+    v.push(10);
+    let r = &amp;v;
+    println!(&quot;{}&quot;, r[0]);
+    v.push(20);
+    println!(&quot;{}&quot;, v[1]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">10
+20
+</pre>
+<ul class="read"><li>Each name has permissions at each line. R is read, W is write, and O is own. v starts with R, W and O: it may be read, written and owned.</li><li>After let r = &amp;v;, r and v are two names for the same numbers. While r is still used later, v is R and O only, so it cannot be written.</li><li>After the last use of r, its permissions are gone and v gets W back. Permissions come back at the last use, so v.push(20) is allowed.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                        v (main frame)               r           permissions            heap
+let mut v = Vec::new();     v -&gt; pointer, length 0       -           v: R W O               (nothing yet)
+v.push(10);                 v -&gt; pointer, length 1       -           v: R W O               [10]
+let r = &amp;v;                 v -&gt; pointer, length 1       r -&gt; v      v: R O   r: R          [10]
+println!(&quot;{}&quot;, r[0]);       v -&gt; pointer, length 1       r -&gt; v      v: R O   r: R          [10]   last use of r
+v.push(20);                 v -&gt; pointer, length 2       -           v: R W O               [10 20]
+println!(&quot;{}&quot;, v[1]);       v -&gt; pointer, length 2       -           v: R W O               [10 20]
+</code></pre>
+<ul class="read"><li>Each row shows the state after its line. R is read, W is write, O is own. The permissions column is the new part.</li><li>From the let r = &amp;v; row to the last use of r, v is R O: it cannot be written while r is still used later.</li><li>On the v.push(20); row r is no longer used, so v has R W O again, and the write is allowed.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Each name has permissions at each line: R (read), W (write) and O (own).</li><li>While a reference is still used later, its owner can be read but not written.</li><li>Permissions come back at the last use of the reference.</li><li>Two names for one value are fine while no write or move happens during the other name's later use.</li><li>A write or a move of the owner while a reference is still used later is an error: E0502 for a write, E0505 for a move.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · Mutable references: changing what you borrow</h2>
+<p>A &amp; reference only reads. A mutable reference, written &amp;mut, lets a function change the value it points to. The borrow checker checks these rules at compile time.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn add_ten(n: &amp;mut i32) {
+    *n = *n + 10;
+}
+
+fn main() {
+    let mut x = 5;
+    add_ten(&amp;mut x);
+    println!(&quot;{}&quot;, x);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">15
+</pre>
+<ul class="read"><li>The type &amp;mut i32 is a mutable reference. *n follows it to the number in main, just like *b followed a box in p2, and the write changes x.</li><li>To lend x this way, write &amp;mut x. The place x must be declared with mut, or the lend is refused.</li><li>The borrow checker checks each lend while the code is compiled, so a broken lend never runs.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                    x (value, R W O)   r (a mutable reference)
+let mut x = 5;          5, R W O           -
+let r = &amp;mut x;         5, - - O           R W     x is lent out: no read, no write
+*r = *r + 10;           15, - - O          R W     the number in x is now 15
+println!(&quot;{}&quot;, x);      15, R W O          (not used again)   the loan ends here
+</code></pre>
+<ul class="read"><li>Read it top to bottom. While r is alive, x has only the O permission: it keeps its value, but main cannot read or write it.</li><li>The lifetime of r is the time it is used. It ends after the last line that uses r, not at the closing brace, so x gets R and W back on the line after that.</li><li>Only the reference r can read and write the number while it is alive. That is why one &amp;mut at a time is safe.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A &amp;mut reference lets a function change the value it points to.</li><li>The place that is lent with &amp;mut must be declared with mut.</li><li>At most one &amp;mut to a value may be alive at a time, and no &amp; while it is alive.</li><li>The lend ends at the last line that uses the reference; then the owner can read and write again.</li><li>The borrow checker checks these rules when the code is compiled.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · Returned references and the flow permission</h2>
+<p>A function may give back a reference, but only into a value that it was given. The flow permission (F) decides where a reference may go. A reference must never outlive the value it points to.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn first_of(list: &amp;Vec&lt;String&gt;) -&gt; &amp;String {
+    &amp;list[0]
+}
+
+fn main() {
+    let mut names = Vec::new();
+    names.push(String::from(&quot;ann&quot;));
+    names.push(String::from(&quot;bo&quot;));
+    let f = first_of(&amp;names);
+    println!(&quot;{}&quot;, f);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">ann
+</pre>
+<ul class="read"><li>first_of takes one reference and gives back a reference. It has only one reference input, so Rust can tell that the result points into list.</li><li>&amp;list[0] makes a reference to the first String. The result f is used by println!, and the function call hands it back.</li><li>The result f carries a flow from names. The lend that &amp;names made is still alive while f is.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                              names (value, R W O)   f (a reference)   F
+let mut names = Vec::new();       empty, R W O           -                -
+names.push(String::from(&quot;ann&quot;));  1 item, R W O          -                -
+names.push(String::from(&quot;bo&quot;));   2 items, R W O         -                -
+let f = first_of(&amp;names);         2 items, R O           f                f flows from names
+println!(&quot;{}&quot;, f);                2 items, R O           f (last use)     -
+(the end of main)                 2 items, R W O         (gone)           -
+</code></pre>
+<ul class="read"><li>Read it top to bottom. While f is alive, names keeps R and O, but loses W: nobody may change it. When f is used for the last time, names gets W back.</li><li>The F column tracks where the reference may go. f may carry the lend out of first_of, because the result points into names.</li><li>A dangling reference points to a value that is already gone. Rust refuses to make one, and that is the reason for the next rules.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A function may return a reference only if Rust can tell which input the reference points into.</li><li>A reference must never outlive the value it points to.</li><li>A function cannot return a reference to a value it made itself: that value is gone when the function returns.</li><li>The F permission lets a reference leave its frame; the owner gets its permissions back at the last use.</li><li>When the result must stand on its own, return an owned String instead of a reference.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · Copy types and taking out of a Vec</h2>
+<p>Certain values are Copy types: assigning them makes a copy, so the old variable stays usable. A Vec keeps every item it owns, so an item that is not Copy cannot be taken out of it by indexing.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let nums = vec![10, 20, 30];
+    let n = nums[0];
+    let names = vec![String::from(&quot;ann&quot;), String::from(&quot;bo&quot;)];
+    let first = &amp;names[0];
+    println!(&quot;{} {} {} {}&quot;, n, nums[0], first, names[1]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">10 10 ann bo
+</pre>
+<ul class="read"><li>Indexing with [0] gives the item. n gets its own copy of the 10, and nums[0] still holds it. Numbers are Copy types, so nums stays usable.</li><li>names[0] is a String, and a String is not Copy: it owns its text on the heap. So first looks at the item with &amp;, and the Vec keeps it.</li><li>The list keeps every item it owns. Taking the String out of it by indexing alone is not allowed, and Rust stops the build.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                          stack (frame of main)                        heap                  permissions
+let nums = vec![10, 20, 30];  nums -&gt; pointer, length 3                    [10 20 30]            nums: R W O
+let n = nums[0];              n = 10 (a copy); nums unchanged              [10 20 30] unchanged  nums: R W O   n: R W O
+let names = vec![ann, bo];    names -&gt; pointer, length 2                   [ann, bo]             nums: R W O   n: R W O   names: R W O
+let first = &amp;names[0];        first -&gt; the item &quot;ann&quot;; nothing is taken    unchanged             names: R O   first: R
+println! line                 all four variables still usable              unchanged             names: R O   first: R (last use)
+</code></pre>
+<ul class="read"><li>Read the table from top to bottom. The permissions column shows R (read), W (write) and O (own) for each name, at each line.</li><li>Nothing is taken away from nums or names. n is a copy, and first points into names, so names keeps R O but loses W while first is still used.</li><li>Only a copy or a pointer goes into a variable. The list keeps its items, which is why names[0] alone cannot be used.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A type that is Copy is copied on assignment, so the old variable stays usable.</li><li>Integers, bool, and tuples of them are Copy. String and Vec are not.</li><li>Indexing with [i] does not take the item out of a Vec.</li><li>To look at a String inside a Vec without taking it, write &amp; in front of the index.</li><li>Taking a non-Copy item out of a Vec by indexing stops the build.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · Slices: a look into part of the data</h2>
+<p>A slice is a view into part of a String, an array or a Vec: a start and an end that point into data that already exists. A &amp;str is a slice of text.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn first_word(s: &amp;str) -&gt; &amp;str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b' ' {
+            return &amp;s[0..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    let text = String::from(&quot;hello world&quot;);
+    let word = first_word(&amp;text);
+    println!(&quot;{}&quot;, word);
+    println!(&quot;{}&quot;, &amp;text[6..11]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">hello
+world
+</pre>
+<ul class="read"><li>The function turns the text into bytes with as_bytes and walks the positions with bytes.len(). It stops at the first space and returns &amp;s[0..i]. x.len() gives how many items a Vec holds, or how many bytes a String holds. Chapter 8 covers this fully, in part 1.</li><li>&amp;s[0..i] is a slice: it looks at the bytes from 0 up to i, and it does not make a new copy of them.</li><li>&amp;text[6..11] is a slice too. It starts at position 6 and stops before 11, so it prints world.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                                     text (a String)            word (a slice)            permissions
+let text = String::from(&quot;hello world&quot;);  text -&gt; [hello world]      (none yet)                text: R W O
+let word = first_word(&amp;text);            unchanged                  word -&gt; bytes 0..5 of text  text: R O   word: R
+println!(&quot;{}&quot;, word);                    unchanged                  prints hello              text: R O   word: R (last use)
+println!(&quot;{}&quot;, &amp;text[6..11]);            unchanged                  prints world              text: R W O   (word not used again)
+</code></pre>
+<ul class="read"><li>Read the table from top to bottom. The permissions column shows what each name may do at that line: R (read), W (write) and O (own).</li><li>The word row does not hold new text: it only points at positions 0 to 5 of text. A slice is not a copy, so while word is used, text is R O and cannot be changed.</li><li>After the third row word is not used again, so text gets W back. The bug card at the end shows what goes wrong when a change comes first.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A slice is a look into part of a String, an array or a Vec. It makes no copy.</li><li>Write &amp;s[a..b] to get the part from position a up to, but not including, b.</li><li>The data a slice looks into cannot change while the slice is still used.</li><li>Write &amp;str for a function that reads text, and &amp;[i32] for a function that reads numbers.</li><li>A &amp;String can be passed where a &amp;str is wanted.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 11 · Two &amp;mut: numbers work, array slots do not</h2>
+<p>Two &amp;mut at the same time are allowed when they point to two different numbers of one tuple. Rust checks the same thing for array slots, and it refuses them, even when the indexes differ.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let mut pair = (1, 2);
+    let x = &amp;mut pair.0;
+    let y = &amp;mut pair.1;
+    *x += 10;
+    *y += 20;
+    println!(&quot;{} {}&quot;, pair.0, pair.1);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">11 22
+</pre>
+<ul class="read"><li>Here two &amp;mut are alive at the same time. That is allowed, because pair.0 and pair.1 are two separate places in the tuple.</li><li>The borrow checker looks at each number by its own place. It sees that x and y never touch the same number, so both are accepted.</li><li>Each *x += 10 and *y += 20 edits one number, so the program prints 11 and 22.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                       pair (a tuple on the stack)                   permissions
+let mut pair = (1, 2);     pair.0 = 1, pair.1 = 2                        pair: R W O
+let x = &amp;mut pair.0;      x -&gt; pair.0 only                              pair.0: - - O   x: R W   pair.1: R W O
+let y = &amp;mut pair.1;      y -&gt; pair.1 only (a different place, so it is fine)   pair.0: - - O   pair.1: - - O   x: R W   y: R W
+*x += 10; *y += 20;       pair.0 = 11, pair.1 = 22                      pair.0: - - O   pair.1: - - O   x: R W (last use)   y: R W (last use)
+println! line            pair.0 = 11, pair.1 = 22                      pair: R W O (x and y not used again)
+</code></pre>
+<ul class="read"><li>Read the table from top to bottom. While x is used, pair.0 has only O; while y is used, pair.1 has only O. x and y each point to one number, not to the whole tuple.</li><li>Two numbers are two separate places, so two &amp;mut can point at them at the same time.</li><li>Once both lines that change the numbers are done, the program prints 11 and 22.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Two &amp;mut at the same time are fine when they point to two different numbers of a tuple.</li><li>Two &amp;mut into one array, at a[0] and a[1], are refused, because both go through the whole array.</li><li>Rust refuses some safe programs. A refusal means the check could not prove safety, not that the code is dangerous.</li><li>To fix two &amp;mut, finish using one before the other is made.</li><li>Rust has no garbage collector: it checks ownership when you build the program.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Word-list toolkit</h2>
+<p>Build a small word-list toolkit in four steps, about 45 minutes. Step 1 finds the length of the longest word. Step 2 adds a word to the list. Step 3 adds up the lengths of all the words. Step 4 gives a copy of the shortest word. Each step has its own test box. todo!() marks a place where you write code: replace it. Do them in order: every starter already holds the steps before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch04.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

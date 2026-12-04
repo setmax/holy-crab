@@ -1,0 +1,206 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch21",
+  "number": 21,
+  "title": "Final project: web server",
+  "slug": "final-project-web-server",
+  "program_count": 42,
+  "parts": [
+   {
+    "id": "rust:ch21:request_line",
+    "number": 1,
+    "title": "Read the first line of a request",
+    "kind": "live",
+    "role": "core",
+    "cards": 3,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch21:request_line:t1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch21:request_line:r1",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:route",
+    "number": 2,
+    "title": "Choose the answer",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch21:route:r2",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:response",
+    "number": 3,
+    "title": "Build the text of the answer",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch21:response:r3",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:handle_connection",
+    "number": 4,
+    "title": "Answer one connection",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch21:handle_connection:r4",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:thread_pool",
+    "number": 5,
+    "title": "A pool of workers",
+    "kind": "live",
+    "role": "core",
+    "cards": 3,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch21:thread_pool:t5",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch21:thread_pool:r5",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:execute",
+    "number": 6,
+    "title": "Send jobs to the workers",
+    "kind": "live",
+    "role": "core",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch21:execute:r6",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:graceful_shutdown",
+    "number": 7,
+    "title": "Stop the pool cleanly",
+    "kind": "live",
+    "role": "deep-dive",
+    "cards": 2,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch21:graceful_shutdown:r7",
+      "kind": "worked"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:real_server",
+    "number": 8,
+    "title": "Run a real server (in your terminal)",
+    "kind": "project",
+    "role": "deep-dive",
+    "cards": 1,
+    "skim_check": null,
+    "steps": [],
+    "questions": []
+   },
+   {
+    "id": "rust:ch21:exam",
+    "number": 9,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch21:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch21:exam:e10",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

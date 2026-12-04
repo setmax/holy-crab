@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Async</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 17</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">17</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 17</p><p class="hero-title" id="lesson-title"><em>Async</em></p><p class="hero-sub">12 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Waiting and computing: I/O-bound and CPU-bound</h2>
+<p>Some jobs spend their time waiting for something outside the program (a file, a network answer). Other jobs spend it computing. Only the waiting leaves a gap where other work could run.</p>
+<h3>Read it this way</h3>
+<pre><code>job A: wait for a file                 job B: add up a million numbers
+
+time  what the program does            time  what the program does
+1     asks for the file                1     adds
+2     (nothing: waiting)               2     adds
+3     (nothing: waiting)               3     adds
+4     file arrives, reads it           4     adds
+                                       5     done
+
+gap for other work: steps 2 and 3      gap for other work: none
+</code></pre>
+<ul class="read"><li>On the left the program asks for something and then has nothing to do until the answer comes. The wait is outside the program: a disk, a network, a timer. That is an I/O-bound job.</li><li>On the right the program is busy at every step. The speed depends on the processor, not on anything outside. That is a CPU-bound job.</li><li>A gap in the left job is a chance: another job could use steps 2 and 3. The right job has no gap, so a second helper only helps if it has its own core.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>I/O-bound = most of the time is waiting for something outside the program (a file, a network, a timer).</li><li>CPU-bound = most of the time is computing. It is as fast as the processor, with no wait to fill.</li><li>A wait leaves a gap, and other work can use the gap. A computation leaves no gap.</li><li>Waits can overlap, even with one helper. Computations only overlap when there are more cores.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · async and .await: work that waits its turn</h2>
+<p>An async fn does not run when you call it: it gives back a future. The future does nothing until you .await it. Waiting with trpl::sleep gives other work a chance to run.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::time::Duration;
+
+async fn say_later(word: &amp;str) -&gt; usize {
+    trpl::sleep(Duration::from_millis(100)).await;
+    println!(&quot;{}&quot;, word);
+    word.len()
+}
+
+fn main() {
+    trpl::run(async {
+        let n = say_later(&quot;hello&quot;).await;
+        println!(&quot;{} letters&quot;, n);
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">hello
+5 letters
+</pre>
+<ul class="read"><li>Writing async before fn makes say_later an async function. Calling it does not run the body: it gives back a future, a value that stands for work not done yet. From p1 every program sits in a fixed frame trpl::run(async { ... }): it lets the async code run; Chapter 17 covers this fully, in part 2.</li><li>.await starts the future and waits for its result. Here the result is the usize that the body returns, so n is 5. trpl::sleep is a wait that also needs .await.</li><li>.await may only be written inside async code: an async fn or an async { ... } block. The block after trpl::run is such a block, so main itself stays a normal fn.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>step  the async block                       the future from say_later
+1     calls say_later(&quot;hello&quot;)              made, nothing has run yet
+2     .await: the block waits here          starts, begins the 100 ms wait
+3     (waits)                               still waiting
+4     (waits)                               prints &quot;hello&quot;, returns 5
+5     gets 5, so n is 5                     done
+6     prints &quot;5 letters&quot;
+
+fixed:      &quot;hello&quot; comes before &quot;5 letters&quot;  (the block waits at step 2)
+not fixed:  nothing: this program has only one thing to do
+</code></pre>
+<ul class="read"><li>Read the left column to follow the block, the right column to follow the future. At step 1 the future exists but has not started: calling an async function only creates it.</li><li>At step 2 .await starts the future and pauses the block. The block continues at step 5, after the future has given its result.</li><li>The last row says what is the same on every run. In this chapter a question only asks about the fixed part.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>An async fn gives back a future at once. Its body has not run yet.</li><li>A future does nothing until it is awaited. A future that is never awaited never runs.</li><li>.await starts the future, waits for the result and gives it back. The next line runs after that.</li><li>.await is only allowed inside an async fn or an async { ... } block. E0728 = .await used in code that is not async.</li><li>trpl::sleep(duration).await is a wait that other work can use. It does nothing without .await.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · trpl::run: something has to run the futures</h2>
+<p>A future cannot run itself. A runtime runs futures and decides when each one gets its turn. trpl::run starts a runtime, runs one future until it is finished and gives back its result. main cannot be async, so a normal main calls trpl::run.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>async fn add(a: i32, b: i32) -&gt; i32 {
+    a + b
+}
+
+fn main() {
+    let first = trpl::run(add(1, 2));
+    let second = trpl::run(async { add(10, 20).await });
+
+    println!(&quot;{} {}&quot;, first, second);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">3 30
+</pre>
+<ul class="read"><li>trpl::run takes one future, runs it until it is finished and gives back the value the future produces. The first call gets add(1, 2) itself, the second gets an async block. Both are futures.</li><li>Inside run a runtime is started. It is the part that runs futures and decides which one gets its turn. Without a runtime a future only sits there.</li><li>run does not return until the future is done, so after the two calls both values exist and main can print them. run itself is a normal function call, and that is why main can stay a normal fn.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>step  main (a normal fn)             run            the future (add(1, 2))
+1     calls run(add(1, 2))                 starts a runtime
+2     (waiting for run to return)          hands the future to it   starts
+3     (waiting)                            (runtime busy)           returns 3
+4     run returns 3, first = 3
+5     calls run again with the next future: a new runtime starts, runs the next future, returns 30
+6     prints &quot;3 30&quot;
+
+fixed:      both values exist before the print  (run only returns when its future is finished)
+not fixed:  nothing: there is one future at a time
+</code></pre>
+<ul class="read"><li>Read the first column to follow main. It stops at step 2 and does not go on until run has returned.</li><li>The runtime lives only inside run. When run returns, the runtime is gone, and the next call starts a new one.</li><li>The last row says what is fixed: the print is always last, and both values are there.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A future does not run itself. A runtime runs futures and decides which one gets a turn.</li><li>trpl::run(future) starts a runtime, runs the future until it is finished and gives back its result.</li><li>run is a normal function and it does not return until the future is done.</li><li>So main stays a normal fn and calls trpl::run(async { ... }). E0752 = main was written as an async fn.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · trpl::race: the first one to finish wins</h2>
+<p>trpl::race takes two futures, runs them together and gives back the result of whichever finishes first, inside an Either. The slower future is thrown away.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::time::Duration;
+use trpl::Either;
+
+fn main() {
+    trpl::run(async {
+        let slow = async {
+            trpl::sleep(Duration::from_millis(300)).await;
+            &quot;left slow&quot;
+        };
+        let fast = async {
+            trpl::sleep(Duration::from_millis(30)).await;
+            &quot;right fast&quot;
+        };
+
+        match trpl::race(slow, fast).await {
+            Either::Left(text) =&gt; println!(&quot;{}&quot;, text),
+            Either::Right(text) =&gt; println!(&quot;{}&quot;, text),
+        }
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">right fast
+</pre>
+<ul class="read"><li>An async { ... } block is a future too, so slow and fast are two futures. Nothing has run yet. trpl::race(slow, fast) takes both, runs them together and gives back a future; .await waits for it.</li><li>The answer is an Either. Left holds the result of the first future you passed, Right holds the result of the second. Only the one that finished first is there, so you match on it.</li><li>The 30 ms wait ends first, so the answer is Right(&quot;right fast&quot;). The 300 ms future is [b:dropped]: it is thrown away and its body never gets to the end.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>time      slow (left)            fast (right)
+0 ms      starts, waits 300 ms   starts, waits 30 ms
+30 ms     still waiting          done, gives &quot;right fast&quot;
+          race stops here: it gives Right(&quot;right fast&quot;)
+300 ms    never reached: slow was dropped
+
+fixed:      &quot;right fast&quot; is printed, &quot;left slow&quot; never is  (the gap is 270 ms)
+not fixed:  nothing, as long as the two waits differ by 100 ms or more
+</code></pre>
+<ul class="read"><li>Read each column from the top. Both futures start at the same moment: that is the difference to two awaits one after the other.</li><li>At 30 ms the fast future is done, so race is done. It does not wait for the slow one.</li><li>The last row says when this order is safe: when the waits differ by a lot. With waits of 30 ms and 31 ms the winner could change.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>trpl::race(a, b).await runs both futures together and gives back the result of the one that finishes first.</li><li>The answer is an Either: Left(x) if the first future won, Right(x) if the second one did. match on it.</li><li>The loser is dropped: it is thrown away and does not run to its end.</li><li>A race is only safe to predict when the waits differ by a clear margin (this book uses 100 ms or more).</li><li>E0308 = a type does not match. race gives an Either, not the value inside it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · spawn_task: hand a future to the runtime</h2>
+<p>trpl::spawn_task gives a future to the runtime as a task and gives back a JoinHandle. Awaiting the handle gives the result. A task may not borrow a local value: async move gives it ownership.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    trpl::run(async {
+        let name = String::from(&quot;Ferris&quot;);
+
+        let handle = trpl::spawn_task(async move {
+            println!(&quot;hello {}&quot;, name);
+            name.len()
+        });
+
+        let letters = handle.await.unwrap();
+        println!(&quot;name has {} letters&quot;, letters);
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">hello Ferris
+name has 6 letters
+</pre>
+<ul class="read"><li>trpl::spawn_task hands a future to the runtime. The runtime runs it as a task, on its own schedule, and spawn_task gives back a JoinHandle at once, like thread::spawn did.</li><li>Awaiting the handle waits for the task and gives a Result with what the task produced, so unwrap gives the 6. It works like join in chapter 16, but you write .await.</li><li>async move works like move on a closure: the block takes ownership of name. A task may be run by another thread and may outlive the code around it, so it cannot just borrow a local value.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>step  main (the async block)               the task
+1     creates name, calls spawn_task       created, handed to the runtime
+2     keeps going, calls handle.await      starts: prints &quot;hello Ferris&quot;
+3     (paused at the await)                returns 6
+4     letters = 6
+5     prints &quot;name has 6 letters&quot;
+
+fixed:      &quot;hello Ferris&quot; comes before &quot;name has 6 letters&quot;  (main waited for the handle)
+not fixed:  when the task starts between step 1 and step 2, and which thread runs it
+</code></pre>
+<ul class="read"><li>Read down one column to follow one piece of work. The task starts on its own after spawn_task, while main goes on to the await.</li><li>At step 2 main stops at handle.await. It goes on at step 4, after the task has produced its result.</li><li>The last row is the rule for tasks: print or use a value only after the handle has been awaited. Before that the order is not fixed.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>trpl::spawn_task(future) hands a future to the runtime as a task and gives back a JoinHandle at once.</li><li>handle.await.unwrap() waits for the task and gives its result. Use a value from a task only after that.</li><li>A task is not a thread: the runtime runs many tasks on a few threads.</li><li>A task may not borrow a local value. Write async move so the block owns what it uses. E0373 = the block may outlive the value it borrows.</li><li>After async move, the old name is gone from the outside code (E0382).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · An async channel: recv().await</h2>
+<p>trpl::channel works like the channel of chapter 16, but receiving is a future: rx.recv().await waits without blocking the thread. It gives Some(value), and None only when every sender is gone.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn main() {
+    trpl::run(async {
+        let (tx, mut rx) = trpl::channel();
+
+        trpl::spawn_task(async move {
+            for n in 1..=3 {
+                tx.send(n).unwrap();
+            }
+        });
+
+        loop {
+            match rx.recv().await {
+                Some(n) =&gt; println!(&quot;got {}&quot;, n),
+                None =&gt; break,
+            }
+        }
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">got 1
+got 2
+got 3
+</pre>
+<ul class="read"><li>trpl::channel() gives a sender and a receiver, like mpsc::channel. tx.send(n) is a normal call: it does not wait, it just puts the value in. The receiver must be mut because receiving changes it.</li><li>rx.recv().await is a future. It waits for the next value without blocking the thread, and gives Some(value), or None when nothing more can ever arrive.</li><li>The task owns tx (async move). When the task ends, tx is dropped, recv gives None, and the loop ends. [b:The loop only ends when every sender is gone.]</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>step  the task (owns tx)       the receiver block (rx)
+1     starts, sends 1, 2, 3    recv().await: waits, nothing there yet
+2     ends: tx is dropped      gets Some(1), prints &quot;got 1&quot;
+3                              gets Some(2), prints &quot;got 2&quot;
+4                              gets Some(3), prints &quot;got 3&quot;
+5                              recv().await: no value, no sender left
+6                              gets None, the loop breaks
+
+fixed:      got 1, got 2, got 3 in this order, then the loop ends  (one sender, values keep their order)
+not fixed:  when the task runs its sends compared with the first recv
+</code></pre>
+<ul class="read"><li>Read the left column for the sender and the right column for the receiver. The sends go in the order 1, 2, 3, and the receiver sees that same order.</li><li>At step 5 the receiver asks again. Since tx is gone and the queue is empty, no value will ever come, so the answer is None.</li><li>The last row says what is the same on every run: the order of the values, and that the loop ends. The step where the two columns meet can change.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn main() {
+    trpl::run(async {
+        let (tx, mut rx) = trpl::channel();
+
+        tx.send(1).unwrap();
+        tx.send(2).unwrap();
+        tx.send(3).unwrap();
+
+        loop {
+            match rx.recv().await {
+                Some(n) =&gt; println!(&quot;got {}&quot;, n),
+                None =&gt; break,
+            }
+        }
+        println!(&quot;done&quot;);
+    });
+}
+
+output:  got 1
+         got 2
+         got 3
+         (nothing more: the program was still running after 3 seconds and was stopped)
+(real run on this Mac, 2026-11-18)
+</code></pre>
+<ul class="read"><li>Here tx is not moved into a task. It stays alive in the same block as the receiver, so a sender still exists while the loop waits.</li><li>After the third value recv().await waits for a fourth one. The only sender could send it, so the channel is not finished and None never comes. done is never printed.</li><li>This is the usual async hang: a receive loop only ends when [b:every sender has been dropped], including the one you kept yourself.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>let (tx, mut rx) = trpl::channel(); gives a sender and a receiver. tx.send(v).unwrap() is a plain call; the receiver must be mut.</li><li>rx.recv().await waits for the next value without blocking the thread. It gives Some(v), or None when no value can ever come.</li><li>Read with loop { match rx.recv().await { Some(v) =&gt; .., None =&gt; break } }.</li><li>The loop ends only when every sender is dropped. A sender you keep in the same block keeps the loop waiting forever.</li><li>E0382 = a value was moved and then used again. send(val) moves val into the channel.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · join!: run futures together</h2>
+<p>trpl::join!(a, b) runs several futures together and waits for all of them; the result is a tuple. join_all does the same for a list of futures of one type. Both run in one place, in turn: join! is not parallel.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::time::Duration;
+
+fn main() {
+    trpl::run(async {
+        let (tx, mut rx) = trpl::channel();
+
+        let sender = async move {
+            for n in 1..=3 {
+                tx.send(n).unwrap();
+                println!(&quot;sent {}&quot;, n);
+                trpl::sleep(Duration::from_millis(50)).await;
+            }
+        };
+
+        let receiver = async {
+            loop {
+                match rx.recv().await {
+                    Some(n) =&gt; println!(&quot;got {}&quot;, n),
+                    None =&gt; break,
+                }
+            }
+        };
+
+        trpl::join!(sender, receiver);
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">sent 1
+got 1
+sent 2
+got 2
+sent 3
+got 3
+</pre>
+<ul class="read"><li>trpl::join!(a, b) takes the futures, runs them together and waits until [b:all of them] are finished. The sender and the receiver are now both under way at the same time.</li><li>Each time the sender sleeps, the receiver gets its turn and prints. When the sender ends, tx is dropped, recv gives None and the receiver ends too. Then join! is done.</li><li>The order is fixed here because join! always gives the futures their turn in the order you wrote them: sender first, then receiver.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>async fn double(n: i32) -&gt; i32 {
+    trpl::sleep(std::time::Duration::from_millis(10)).await;
+    n * 2
+}
+
+fn main() {
+    trpl::run(async {
+        let futures = vec![double(1), double(2), double(3)];
+        let results = trpl::join_all(futures).await;
+
+        println!(&quot;{:?}&quot;, results);
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[2, 4, 6]
+</pre>
+<ul class="read"><li>trpl::join_all takes a Vec of futures and waits for all of them. The answer is a Vec of their results, in the order of the list.</li><li>All the futures in the list must have the [b:same type]. Three calls of the same async fn do: each call makes a future of the same kind. Different async blocks would not.</li><li>Like join!, join_all runs the futures together in one place, in turn. It is not three threads, so it is not parallel.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>trpl::join!(a, b) runs the futures together and waits for all of them. The answer is a tuple, one result per future.</li><li>trpl::join_all(vec).await does the same for a Vec of futures of one type and gives a Vec of results.</li><li>join! gives the futures their turns in the order you wrote them. A future that never reaches an .await runs to its end before the next one starts.</li><li>join! is not parallel: the waits overlap, but the futures take turns in one place.</li><li>E0308 = a type does not match. join!(a, b) gives a tuple, not a single value.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · yield_now: only an await point lets others run</h2>
+<p>A future gives up its turn only at an .await. A block with no .await runs to its end and starves the others. trpl::yield_now().await hands the turn back on purpose.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    trpl::run(async {
+        let a = async {
+            for i in 1..=2 {
+                println!(&quot;a{}&quot;, i);
+                trpl::yield_now().await;
+            }
+        };
+        let b = async {
+            for i in 1..=2 {
+                println!(&quot;b{}&quot;, i);
+                trpl::yield_now().await;
+            }
+        };
+
+        trpl::join!(a, b);
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">a1
+b1
+a2
+b2
+</pre>
+<ul class="read"><li>A future can only give up its turn at an .await. That spot is an await point. In the hook there was none, so a ran to its end before b could start.</li><li>trpl::yield_now().await is an await point that does nothing else: the future steps aside, the next future gets a turn, and the first one comes back right after.</li><li>With a yield after every line, the two blocks take turns: a1, then b1, then a2, then b2. The order comes from the order in join! and from where the yields are.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>step  turn      the block that runs       prints
+1     a         a: first line             a1
+2     a         a: yield_now.await        (a steps aside)
+3     b         b: first line             b1
+4     b         b: yield_now.await        (b steps aside)
+5     a         a: second line            a2
+6     a         a: yield_now.await        (a steps aside, then is done)
+7     b         b: second line            b2
+
+fixed:      a1 b1 a2 b2  (join! gives a turn to a, then b, then a again, and so on)
+not fixed:  nothing, as long as both blocks have the same yields
+</code></pre>
+<ul class="read"><li>The &quot;turn&quot; column says who runs. A turn lasts from one await point to the next one.</li><li>Remove the two yield_now lines and steps 2, 4 and 6 disappear: a keeps the turn until it is done, which is exactly the hook.</li><li>The last row says what is fixed. The order here comes from the code and not from timing, so it is the same on every run.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A future gives up its turn only at an await point: an .await. Code between two await points is never interrupted.</li><li>A future with no await point runs to its end before the others get a turn. The others starve.</li><li>trpl::yield_now().await is an await point on purpose: others get a turn, then the future goes on.</li><li>yield_now() without .await does nothing, like any future that is never awaited.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · timeout: stop waiting after a while</h2>
+<p>timeout is a small async function you write yourself: race the future against a sleep. If the future wins you have Ok(value). If the sleep wins you have Err, and the slow future is dropped.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::future::Future;
+use std::time::Duration;
+use trpl::Either;
+
+async fn timeout&lt;T&gt;(future: impl Future&lt;Output = T&gt;, ms: u64) -&gt; Result&lt;T, ()&gt; {
+    match trpl::race(future, trpl::sleep(Duration::from_millis(ms))).await {
+        Either::Left(value) =&gt; Ok(value),
+        Either::Right(()) =&gt; Err(()),
+    }
+}
+
+async fn fetch(ms: u64) -&gt; u64 {
+    trpl::sleep(Duration::from_millis(ms)).await;
+    ms
+}
+
+fn main() {
+    trpl::run(async {
+        let quick = timeout(fetch(20), 200).await;
+        let slow = timeout(fetch(400), 200).await;
+
+        println!(&quot;{:?}&quot;, quick);
+        println!(&quot;{:?}&quot;, slow);
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Ok(20)
+Err(())
+</pre>
+<ul class="read"><li>impl Future&lt;Output = T&gt; as a parameter type means &quot;any future that produces a T&quot;. It is like impl Trait in chapter 10, with Future as the trait. timeout gives back a Result&lt;T, ()&gt;.</li><li>The body is the race from the hook: the future against a sleep of ms milliseconds. Left means the future finished in time, so the answer is Ok(value). Right means the sleep finished first, so the answer is Err(()).</li><li>Calling timeout(fetch(400), 200) still creates and awaits a future, so you write .await. The 400 ms future is dropped when the sleep wins: it never finishes.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>timeout(fetch(20), 200)             timeout(fetch(400), 200)
+
+0 ms    fetch starts, sleep starts   0 ms    fetch starts, sleep starts
+20 ms   fetch done, returns 20       200 ms  sleep done: the time is up
+        race: Left(20) -&gt; Ok(20)             race: Right(()) -&gt; Err(())
+        the sleep is dropped                 fetch is dropped (it needed 400)
+
+fixed:      Ok(20) and Err(())  (the two waits are 180 and 200 ms away from the limit)
+not fixed:  nothing, as long as the wait and the limit differ by 100 ms or more
+</code></pre>
+<ul class="read"><li>Read each side from the top. In both calls two futures start together: the real work and the sleep that serves as the clock.</li><li>On the left the work wins and the clock is dropped. On the right the clock wins and the work is dropped.</li><li>The last row says when this is safe to predict: when the work and the limit are far apart. 190 ms against a 200 ms limit could go either way.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>timeout = a race between your future and a trpl::sleep. The future wins: Ok(value). The sleep wins: Err(()).</li><li>impl Future&lt;Output = T&gt; as a parameter means any future that produces a T.</li><li>A call like timeout(fetch(400), 200) makes a future, so it needs .await.</li><li>When the sleep wins, the slow future is dropped. It does not finish and its code never runs on.</li><li>E0308 = the arms of a match (or a value and its type) do not have the same type. A result must be wrapped in Ok(..).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · A stream: an iterator you await</h2>
+<p>A stream is like an iterator whose next item may take time to arrive. You ask for the next item with stream.next().await, and the method comes from the StreamExt trait, which you must import.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use trpl::StreamExt;
+
+fn main() {
+    trpl::run(async {
+        let values = [1, 2, 3];
+        let mut stream = trpl::stream_from_iter(values);
+
+        loop {
+            match stream.next().await {
+                Some(n) =&gt; println!(&quot;got {}&quot;, n),
+                None =&gt; break,
+            }
+        }
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">got 1
+got 2
+got 3
+</pre>
+<ul class="read"><li>trpl::stream_from_iter turns a list into a stream. A stream is like an iterator, but asking for the next item is a future: you write stream.next().await.</li><li>It gives Some(item) while items are left and None at the end, the same as an iterator. A stream is not an iterator, so for n in stream does not work. We read it with loop and match, like in the channel loop.</li><li>next is not a method of the stream itself. It comes from the trait StreamExt, so the line use trpl::StreamExt; must be in scope. Without it the method is not found.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>iterator                          stream
+   next()                            next().await
+   gives Some(item) or None          gives Some(item) or None
+   the item is there at once         the item may take time
+   a for loop can read it            read it with loop and match
+
+  A stream is an iterator plus a future.
+  trpl::channel receivers become streams with ReceiverStream.
+
+fixed:      the same items in the same order, then None
+not fixed:  nothing in this card: it only compares the two
+</code></pre>
+<ul class="read"><li>The two columns have the same shape: both give Some(item) until the end, then None. The only difference is the wait.</li><li>ReceiverStream wraps the receiver of a channel so you can read the messages as a stream. This chapter only names it.</li><li>This is the whole idea: a stream is for things that arrive over time, like messages or the lines of a file read bit by bit.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A stream is like an iterator, but the next item is a future: stream.next().await gives Some(item) or None.</li><li>Make one from a list with trpl::stream_from_iter(list).</li><li>next comes from the trait StreamExt: write use trpl::StreamExt;. E0599 = the method was not found.</li><li>Read a stream with loop { match stream.next().await { Some(x) =&gt; .., None =&gt; break } }.</li><li>.await needs a future. The next of a plain iterator gives an Option, not a future (E0277).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 11 · poll: how the runtime asks &quot;are you done?&quot;</h2>
+<p>Under async and await a future is a value with one method, poll. The runtime calls poll again and again. It answers Poll::Ready(value) when it is done, or Poll::Pending when it is not.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::future::Future;
+use std::pin::Pin;
+use std::task::{Context, Poll};
+
+struct Countdown {
+    steps_left: u32,
+    polls: u32,
+}
+
+impl Future for Countdown {
+    type Output = u32;
+
+    fn poll(mut self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;u32&gt; {
+        self.polls += 1;
+        if self.steps_left == 0 {
+            println!(&quot;poll {}: ready&quot;, self.polls);
+            Poll::Ready(self.polls)
+        } else {
+            println!(&quot;poll {}: not ready&quot;, self.polls);
+            self.steps_left -= 1;
+            cx.waker().wake_by_ref();
+            Poll::Pending
+        }
+    }
+}
+
+fn main() {
+    let result = trpl::run(Countdown { steps_left: 1, polls: 0 });
+    println!(&quot;result {}&quot;, result);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">poll 1: not ready
+poll 2: ready
+result 2
+</pre>
+<ul class="read"><li>The trait Future has one method that matters: poll. It gives back a Poll, an enum with two cases: Poll::Ready(value) when the future is done, and Poll::Pending when it is not. Pin&lt;&amp;mut Self&gt; in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11.</li><li>type Output = u32 says what the future produces once it is done. Here it is the number of polls. The runtime keeps calling poll, and the call that returns Poll::Ready(value) is the last one: value is what .await gives you.</li><li>Before a future says Pending it has to arrange for the runtime to ask again. That is what cx.waker().wake_by_ref() does: it tells the runtime &quot;call me again soon&quot;. Without that line the runtime would wait forever.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>std::future::Future (the std library, simplified)
+
+  trait Future {
+      type Output;
+      fn poll(self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;Self::Output&gt;;
+  }
+
+  enum Poll&lt;T&gt; { Ready(T), Pending }
+
+the runtime, for Countdown { steps_left: 1 }:
+
+  call 1:  poll -&gt; Pending         (steps_left was 1, now 0, asked to be woken)
+  call 2:  poll -&gt; Ready(2)        (done: .await gives 2)
+
+fixed:      two calls, and the result is 2  (the runtime stops at Ready)
+not fixed:  nothing in this card: the runtime decides when to call
+</code></pre>
+<ul class="read"><li>This is the real trait, shortened. Poll&lt;T&gt; has one case for &quot;here is the value&quot; and one for &quot;not yet&quot;. That is all a runtime needs to know about a future. Pin&lt;&amp;mut Self&gt; in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11.</li><li>The runtime calls poll, you never call it yourself. Writing .await in async code is how you let the runtime do it for you.</li><li>The last row says what is fixed: the number of calls follows from the code, and the runtime always stops at the first Ready.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Under async and await a future is a value that implements the trait Future. Its method is poll.</li><li>poll gives back Poll::Ready(value) when the future is done, or Poll::Pending when it is not.</li><li>The runtime calls poll; you do not. .await lets the runtime do it for you.</li><li>A future that answers Pending must tell the waker to call it again, or the runtime never comes back.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 12 · Pin and Unpin: a future must not move</h2>
+<p>join_all needs futures of one type, so different futures go in boxes of the same shape. A future that is polled must stay where it is: Pin says it will not move, and Box::pin does that. Unpin marks types that may move anyway.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::future::Future;
+use std::pin::Pin;
+use std::time::Duration;
+
+fn main() {
+    trpl::run(async {
+        let a = async { 1 };
+        let b = async {
+            trpl::sleep(Duration::from_millis(10)).await;
+            2
+        };
+
+        let futures: Vec&lt;Pin&lt;Box&lt;dyn Future&lt;Output = i32&gt;&gt;&gt;&gt; = vec![Box::pin(a), Box::pin(b)];
+        let all = trpl::join_all(futures).await;
+
+        println!(&quot;{:?}&quot;, all);
+    });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[1, 2]
+</pre>
+<ul class="read"><li>Every async { ... } block is its own type, so a and b cannot be in one Vec as they are. Box::pin(a) puts the future in a box. The type Pin&lt;Box&lt;dyn Future&lt;Output = i32&gt;&gt;&gt; means &quot;any future that produces an i32&quot;. dyn Future&lt;Output = i32&gt; means &quot;some future that produces an i32, whatever kind it is&quot;. It is used in chapter 17 only to put different futures in one list. Chapter 18 covers this fully. A Vec of boxed dyn Future values holds futures of different kinds in one list. Chapter 18 covers this fully.</li><li>Pin is a promise that a value will [b:stay at the same place] in memory. A future may keep pointers into itself while it is polled. Moving it would leave those pointers wrong, so the runtime needs the promise before it polls.</li><li>Unpin is the label for types that may be moved even when pinned. Most simple types have it, an async block does not. A Box&lt;F&gt; is a future only when F is Unpin, so a Box&lt;dyn Future&gt; is not one. Pin&lt;Box&lt;..&gt;&gt; is a future, because it is pinned and can be polled in place.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>three futures                       what fits where
+
+square(1), square(2), square(3)     one async fn, one type
+                                    -&gt; a Vec of them works
+
+async { 1 }, async { sleep; 2 }     two blocks, two different types
+                                    -&gt; a Vec does not work as it is
+
+Box::pin(a), Box::pin(b)            both become Pin&lt;Box&lt;..&gt;&gt; of futures that give an i32
+                                    -&gt; one type, so a Vec works, and join_all
+                                       can poll each one where it is pinned
+
+fixed:      [1, 2]  (join_all gives the results in the order of the list)
+not fixed:  nothing: this card only shows which types fit
+</code></pre>
+<ul class="read"><li>The first row is the hook: one function, so one type. The second row is the problem: each async block has a type of its own.</li><li>Boxing gives them one shared type. Pinning is added at the same time, because join_all has to poll them and a polled future must not move.</li><li>The last row says what is fixed: the order of the results is the order of the list, whichever future finishes first.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Every async block is a type of its own. Futures of different types do not fit in one Vec as they are.</li><li>Box::pin(future) boxes and pins a future. The list type then holds any future that gives a T.</li><li>Pin = the value will not move. A polled future must not move, because it may point into itself.</li><li>Unpin = safe to move even when pinned. An async block is not Unpin; a Pin&lt;Box&lt;..&gt;&gt; is. E0277 = a trait is not implemented: here Unpin.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Job runner</h2>
+<p>Run pretend downloads in four steps. A job is fetch(name, ms): it waits ms milliseconds and gives back its name. You write the job, then take the first of two, then give up on a slow one, then run many jobs as tasks and collect their names. Each step has its own test box. Do them in order: every step uses the ones before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch17.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

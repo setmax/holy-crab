@@ -1,0 +1,130 @@
+{
+ "domains": [
+  {
+   "id": "Rust",
+   "label": "Rust",
+   "sections": [
+    {
+     "title": "The Rust book (Brown edition)",
+     "chapters": [
+      {
+       "title": "Ch 1–3 Getting started, common concepts (skim)",
+       "topics": [
+        "Start (ch1-3)"
+       ]
+      },
+      {
+       "title": "Ch 4 Ownership",
+       "topics": [
+        "Ownership & Borrowing"
+       ]
+      },
+      {
+       "title": "Ch 5 Structs",
+       "topics": [
+        "Using Structs to Structure Related Data"
+       ]
+      },
+      {
+       "title": "Ch 6 Enums and pattern matching",
+       "topics": [
+        "Enums and Pattern Matching"
+       ]
+      },
+      {
+       "title": "Ch 7 Packages, crates, modules",
+       "topics": [
+        "Packages, Crates, and Modules"
+       ]
+      },
+      {
+       "title": "Ch 8 Common collections",
+       "topics": [
+        "Common Collections"
+       ]
+      },
+      {
+       "title": "Ch 9 Error handling",
+       "topics": [
+        "Error Handling"
+       ]
+      },
+      {
+       "title": "Ch 10 Generics, Traits, Lifetimes",
+       "topics": [
+        "Traits & Generics",
+        "Lifetimes"
+       ]
+      },
+      {
+       "title": "Ch 11 Testing",
+       "topics": [
+        "Testing & Property Tests"
+       ]
+      },
+      {
+       "title": "Ch 12 I/O project",
+       "topics": [
+        "An IO Project - Building a Command Line Program"
+       ]
+      },
+      {
+       "title": "Ch 13 Iterators and closures",
+       "topics": [
+        "Functional Language Features - Iterators and Closures"
+       ]
+      },
+      {
+       "title": "Ch 14 Cargo and Crates.io",
+       "topics": [
+        "More about Cargo and Crates.io"
+       ]
+      },
+      {
+       "title": "Ch 15 Smart pointers (Box, Rc, RefCell)",
+       "topics": [
+        "Smart Pointers & Allocation"
+       ]
+      },
+      {
+       "title": "Ch 16 Fearless concurrency (threads, Mutex, Arc, Send/Sync)",
+       "topics": [
+        "Concurrency, Send & Sync"
+       ]
+      },
+      {
+       "title": "Ch 17 Async, await, futures",
+       "topics": [
+        "Async & Pin"
+       ]
+      },
+      {
+       "title": "Ch 18 Trait objects / OOP features",
+       "topics": [
+        "Trait Objects & Dispatch"
+       ]
+      },
+      {
+       "title": "Ch 19 Patterns and matching",
+       "topics": [
+        "Patterns and Matching"
+       ]
+      },
+      {
+       "title": "Ch 20 Advanced features (unsafe, advanced traits)",
+       "topics": [
+        "Unsafe & FFI"
+       ]
+      },
+      {
+       "title": "Ch 21 Final project: multithreaded web server",
+       "topics": [
+        "Final Project - A Web Server"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

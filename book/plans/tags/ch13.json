@@ -1,0 +1,115 @@
+{
+ "p1": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "standard",
+   "ex3": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p2": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "standard",
+   "ex3": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p3": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "standard",
+   "ex2": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p4": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "standard",
+   "ex2": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p5": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "standard",
+   "ex3": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p6": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "standard",
+   "ex3": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p7": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "standard",
+   "ex2": "stretch"
+  },
+  "skim_check": "q3"
+ },
+ "p8": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "standard",
+   "ex2": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p9": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "standard",
+   "ex3": "stretch"
+  }
+ },
+ "p10": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "standard",
+   "ex2": "stretch"
+  }
+ }
+}

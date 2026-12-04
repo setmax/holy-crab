@@ -1,0 +1,812 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch15",
+  "number": 15,
+  "title": "Smart pointers",
+  "slug": "smart-pointers",
+  "program_count": 158,
+  "parts": [
+   {
+    "id": "rust:ch15:p1",
+    "number": 1,
+    "title": "Box and types that hold themselves",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch15:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p1:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p1:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A type that holds itself directly would need endless room: the compiler adds the size of the inner value to the size of the outer one and never stops (E0072). A Box is one pointer whose size is known, and the value it points to sits on the heap. [[Putting the recursive part in a Box]], as in Cons(i32, Box<List>), gives the type a known size, so it compiles."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p2",
+    "number": 2,
+    "title": "Deref: using * on your own type",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch15:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p2:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p2:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "For a type that implements Deref, *y is written by Rust as *(y.deref()): it calls deref, which returns a plain reference to the inner value (&Target), and then follows that reference. [[deref must return a reference]], not the value itself. Without a Deref impl, * on the type is an error (E0614)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p3",
+    "number": 3,
+    "title": "Deref coercion: why &String fits &str",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch15:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p3:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p3:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Deref coercion is Rust calling deref for you to turn a reference to one type into a reference to another type, as many times as needed, until it matches what a function wants, for example &MyBox<String> to &String to &str. It applies when you pass a reference to a function whose parameter has a different reference type. [[The type must implement Deref]]; without it the types do not match (E0308)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p4",
+    "number": 4,
+    "title": "Drop: clean up when a value leaves",
+    "kind": "part",
+    "role": "core",
+    "cards": 12,
+    "skim_check": "rust:ch15:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p4:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p4:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p4:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p4:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Rust runs the drop method of a value when the value leaves its scope, just before the memory is freed. Several values are dropped in the reverse order of creation. A move does not drop; it runs once when the final owner leaves. To clean up early you [[call the plain function drop(x)]], which takes the value and ends it at once. Calling x.drop() yourself is an error (E0040)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p5",
+    "number": 5,
+    "title": "Rc: one value, many owners",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch15:p5:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p5:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p5:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Rc lets several variables own the same value. A Box allows only one owner, so a second owner is a move error (E0382). Rc keeps a count of owners: Rc::clone adds one owner and raises the count without copying the data, and the value is freed when the count reaches 0. Through an Rc you can [[only read]]; you cannot change the value (E0596)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p6",
+    "number": 6,
+    "title": "RefCell: change data through &self",
+    "kind": "part",
+    "role": "core",
+    "cards": 11,
+    "skim_check": "rust:ch15:p6:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p6:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p6:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p6:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "RefCell lets you change a value through a shared reference or a name that is not mut, using borrow() to read and borrow_mut() to write. The rules are the same as for references: many readers or one writer. But they are checked while the program runs, not at build time, so breaking them (for example two borrow_mut at once) [[compiles and then panics]]."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p7",
+    "number": 7,
+    "title": "A test double that records calls",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch15:p7:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p7:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p7:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p7:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p7:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p7:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A mock object is a stand-in for the real thing that implements the same trait and records the calls it gets, so a test can check them. The trait method takes &self, so a plain Vec field cannot be pushed to (E0596) and the impl cannot ask for &mut self (E0053). Keeping the record in a RefCell<Vec<String>> [[lets send push through &self]]. After the calls, the test reads the record with borrow() and compares it with what it expects."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p8",
+    "number": 8,
+    "title": "Rc and RefCell together",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch15:p8:q2",
+    "steps": [
+     {
+      "id": "rust:ch15:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p8:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p8:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p8:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p8:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p8:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An Rc gives many owners of one value but only read access, so no owner can change it (E0594). Putting a RefCell inside, as Rc<RefCell<T>>, lets every owner change the value through borrow_mut(), and [[every owner sees every change]] because there is only one value. What can still go wrong: the RefCell checks the borrow rules at run time for all owners together, so a live borrow() while another owner calls borrow_mut() panics."
+     },
+     {
+      "id": "rust:ch15:p8:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:p8:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p9",
+    "number": 9,
+    "title": "Cycles: values that keep each other alive",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 11,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch15:p9:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p9:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p9:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p9:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p9:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p9:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p9:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p9:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p9:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A value is freed only when its strong count reaches 0. If a holds an Rc to b and b holds an Rc to a, each node is held by the other, so when the names leave their scope the counts only fall from 2 to 1 and nothing is freed. The program still compiles and runs, because a leak is memory safe. You can see it in the counts that stay above 0 and in the drop messages that never print. [[Clearing one link breaks the cycle]]."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:p10",
+    "number": 10,
+    "title": "Weak: a link that does not keep a value alive",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 11,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch15:p10:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch15:p10:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p10:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p10:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch15:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch15:p10:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p10:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p10:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p10:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch15:p10:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch15:p10:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch15:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A Weak link is made with Rc::downgrade. It points at a value but does not own it: it raises the weak count, not the strong count, and a value is freed when the strong count reaches 0 whatever the weak count is. So a Weak link cannot keep a value alive or make a cycle that leaks. In a tree the parent owns the children with Rc and [[a child points up with Weak]]. upgrade gives an Option: Some(Rc) while the value is alive and None once it has been freed."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch15:project",
+    "number": 11,
+    "title": "A tree with parents",
+    "kind": "project",
+    "role": "core",
+    "cards": 5,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch15:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch15:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch15:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch15:project:s4",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch15:project:s5",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch15:exam",
+    "number": 12,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch15:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch15:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

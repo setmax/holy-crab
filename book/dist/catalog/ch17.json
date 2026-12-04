@@ -1,0 +1,833 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch17",
+  "number": 17,
+  "title": "Async",
+  "slug": "async",
+  "program_count": 136,
+  "parts": [
+   {
+    "id": "rust:ch17:p0",
+    "number": 1,
+    "title": "Waiting and computing: I/O-bound and CPU-bound",
+    "kind": "part",
+    "role": "core",
+    "cards": 6,
+    "skim_check": "rust:ch17:p0:q3",
+    "steps": [
+     {
+      "id": "rust:ch17:p0:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p0:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p0:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p0:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p0:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p0:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p0:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An I/O-bound job spends its time waiting for something outside the program, like a file, a network answer or a timer. A CPU-bound job spends its time computing, so the processor is busy at every step. The waiting job leaves a gap that other work can use, so waits can overlap even with one helper. The computing job has no gap; only more cores can speed it up."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p1",
+    "number": 2,
+    "title": "async and .await: work that waits its turn",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch17:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch17:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Calling an async function does not run its body: it gives back a future, a value that stands for work not done yet. Nothing happens until the future is awaited. .await starts the future, waits for its result and hands it back, and the code after it runs once the result is there. .await can only be written inside async code, an async fn or an async block."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p2",
+    "number": 3,
+    "title": "trpl::run: something has to run the futures",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch17:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch17:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A runtime is the part of a program that runs futures: it starts them and decides which one gets a turn. A future cannot run itself, so something has to give it to a runtime. trpl::run starts a runtime, runs one future until it is finished and returns its result. main is where the program starts and it cannot be async, so it stays a normal function and calls trpl::run with an async block."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p3",
+    "number": 4,
+    "title": "trpl::race: the first one to finish wins",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch17:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch17:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "trpl::race takes two futures, runs them together and gives back the result of whichever finishes first. The answer is an Either: Left holds the result of the first future, Right the result of the second one, so you match on it. The future that was slower is dropped, which means it is thrown away and never runs to its end."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p4",
+    "number": 5,
+    "title": "spawn_task: hand a future to the runtime",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch17:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch17:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "spawn_task hands a future to the runtime, which runs it as a task, and it gives back a JoinHandle at once. Awaiting the handle waits for the task and gives its result inside a Result, so you unwrap it. A task may live longer than the code that created it and may run on another thread, so it cannot borrow a local value; async move makes the block own the values it uses."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p5",
+    "number": 6,
+    "title": "An async channel: recv().await",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch17:p5:q2",
+    "steps": [
+     {
+      "id": "rust:ch17:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p5:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "You call rx.recv().await in a loop. It waits for the next value without blocking the thread, and gives Some(value) when there is one or None when no value can ever come. The loop ends when it gets None, which only happens when every sender has been dropped; a sender that is still alive, even one kept in the same block, keeps the loop waiting forever."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p6",
+    "number": 7,
+    "title": "join!: run futures together",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch17:p6:q2",
+    "steps": [
+     {
+      "id": "rust:ch17:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "join! runs several futures together and waits until all of them are finished; it gives back a tuple with one result per future, in the order written. join_all does the same for a Vec of futures of the same type and gives back a Vec of results. They are not parallel because the futures all live in one place and take turns: while one waits, another can run, so waits overlap, but nothing runs at the same moment."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p7",
+    "number": 8,
+    "title": "yield_now: only an await point lets others run",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch17:p7:q2",
+    "steps": [
+     {
+      "id": "rust:ch17:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p7:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p7:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p7:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The runtime can only switch from one future to another at an await point, a place where a future pauses at an .await. Code between two await points is never interrupted. So a block with no .await keeps the turn until it is done, and the other futures starve. trpl::yield_now().await is an await point on purpose: it hands the turn to the others and then the same future goes on."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p8",
+    "number": 9,
+    "title": "timeout: stop waiting after a while",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch17:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p8:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p8:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p8:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p8:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "timeout races your future against a sleep of the given length. If the future finishes first, timeout gives back Ok with its value. If the sleep finishes first, the time is up and timeout gives back Err. In that case the slow future is dropped: it does not finish and the rest of its code never runs. The function takes any future with impl Future<Output = T> and returns a Result<T, ()>."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p9",
+    "number": 10,
+    "title": "A stream: an iterator you await",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch17:p9:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p9:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p9:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p9:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p9:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p9:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p9:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A stream is like an iterator whose items arrive over time, so getting the next item is a future. You write stream.next().await in a loop with a match, and it gives Some(item) until the end, then None. The method next belongs to the trait StreamExt, and a trait method can only be called when the trait is in scope, so you need use trpl::StreamExt."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p10",
+    "number": 11,
+    "title": "poll: how the runtime asks \"are you done?\"",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 7,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch17:p10:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p10:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p10:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p10:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p10:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p10:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "poll is the one method of the Future trait. The runtime calls it to ask the future whether it is done. The future answers Poll::Ready(value) when it is done, and the value is what .await gives back, or Poll::Pending when it is not done yet. Before a future says Pending it arranges for the waker to tell the runtime to call poll again."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:p11",
+    "number": 12,
+    "title": "Pin and Unpin: a future must not move",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 10,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch17:p11:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch17:p11:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p11:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch17:p11:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch17:p11:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p11:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p11:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p11:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch17:p11:ex2",
+      "kind": "exercise",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch17:p11:ex3",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch17:p11:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Every async block is a type of its own, so futures of different kinds cannot be in one Vec as they are. Putting them in pinned boxes with Box::pin gives them one shared type. Pin is a promise that a value will not move; a future that has been polled may point into itself, so moving it would leave a wrong pointer. Unpin is the label for types that are safe to move even when pinned; A plain Box is a future only when the value inside is Unpin, and an async block is not; Box::pin gives a Pin<Box<..>>, which is a future that join_all can poll."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch17:project",
+    "number": 13,
+    "title": "Job runner",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch17:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch17:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch17:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch17:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch17:exam",
+    "number": 14,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch17:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch17:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

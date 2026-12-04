@@ -1,0 +1,508 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch6",
+  "number": 6,
+  "title": "Enums and match",
+  "slug": "enums-and-match",
+  "program_count": 78,
+  "parts": [
+   {
+    "id": "rust:ch6:p1",
+    "number": 1,
+    "title": "enum: one of several kinds",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch6:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch6:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch6:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch6:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch6:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "An enum is a type that lists the kinds a value can be, and a value is exactly one of them. Each variant can hold nothing, named fields, or a tuple of values. You build one with the enum name, two colons and the variant, and all variants have the same type."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch6:p2",
+    "number": 2,
+    "title": "Option: a value, or nothing",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch6:p2:b1",
+    "steps": [
+     {
+      "id": "rust:ch6:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch6:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch6:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p2:q2",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch6:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`Option<T>` is `Some(value)` or `None`, so the type says a value may be missing. There is no `null`. An `Option<i32>` and an `i32` are different types, so you cannot add them; you have to open the `Option` first, and that makes you deal with the missing case."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch6:p3",
+    "number": 3,
+    "title": "match: one arm for each case",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch6:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch6:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch6:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch6:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch6:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A `match` checks the arms from top to bottom and runs the first arm whose pattern fits the value. A pattern like `Coin::Quarter(state)` takes the data inside the variant and gives it the name `state` in that arm. All arms must give the same type."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch6:p4",
+    "number": 4,
+    "title": "every case needs an arm",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch6:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch6:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch6:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch6:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch6:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A catch-all arm, `_` or a name such as `other`, covers every value the arms above did not. A `match` must cover every case; when a case has no arm, the build stops with `E0004`."
+     },
+     {
+      "id": "rust:ch6:p4:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:p4:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch6:p5",
+    "number": 5,
+    "title": "match can take a value out",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch6:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch6:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch6:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch6:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "When a pattern like `Some(s)` binds a `String`, the `match` moves it out, and `opt` cannot be used as a whole after that. Writing `match &opt` looks at the value through a reference instead, so nothing is taken."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch6:p6",
+    "number": 6,
+    "title": "if let, let...else, matches!",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch6:p6:q2",
+    "steps": [
+     {
+      "id": "rust:ch6:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch6:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch6:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch6:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch6:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch6:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch6:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Use `if let` when one pattern needs code, and the other case can be skipped or given an `else` block. Use `let ... else` when the value is needed to go on, and the other case must leave the function. Use `matches!` when you only need true or false."
+     },
+     {
+      "id": "rust:ch6:p6:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:p6:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch6:project",
+    "number": 7,
+    "title": "Traffic light",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch6:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch6:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch6:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch6:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch6:exam",
+    "number": 8,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch6:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch6:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

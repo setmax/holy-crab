@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today · Holy Crab</title>
+<link rel="stylesheet" href="/learn/app.css">
+</head>
+<body>
+<div id="appbar" data-page-name="Today"></div>
+<main class="wrap">
+  <header class="page-head today-head">
+    <div class="hero">
+      <p class="eyebrow" id="date"></p>
+      <h1 id="greeting">Today</h1>
+      <p class="page-sub" id="sub">One item at a time. Your minutes set the plan.</p>
+    </div>
+  </header>
+
+  <div class="st-pair">
+    <section class="big-card ink tall" id="act-card" aria-live="polite">
+      <div class="st-top" id="act-top"></div>
+      <span class="n"><b id="act-n">–</b><span>ACTIVE DAYS<br>OF THE LAST 35</span></span>
+      <div class="st-three" id="act-three"></div>
+      <span class="chapter">LAST 35 DAYS</span>
+      <span class="label" id="act-label" style="max-width:90%">Loading…</span>
+      <span class="meta" id="act-meta"></span>
+    </section>
+    <section class="big-card salmon tall" id="prog-card">
+      <div class="st-top" id="prog-top"></div>
+      <span class="n"><b id="prog-n">–</b><span>OF THE BOOK</span></span>
+      <span class="chapter" id="prog-chapter"></span>
+      <span class="label" id="prog-label"></span>
+      <span class="meta" id="prog-meta"></span>
+    </section>
+  </div>
+
+  <section class="panel today-list">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Today’s <em>list</em></h2>
+        <p class="panel-sub" id="due"></p>
+      </div>
+      <div class="minutes">
+        <label for="minutes">Minutes today</label>
+        <input id="minutes" type="number" min="5" max="480" step="5" value="60" aria-label="Minutes I have today">
+        <button class="btn small-btn" id="update" type="button">Update</button>
+        <span class="sr-only" id="minutes-msg" role="status"></span>
+      </div>
+    </div>
+    <ul class="plan" id="list"><li class="muted">Loading…</li></ul>
+  </section>
+</main>
+<script src="/learn/app.js"></script>
+<script>
+(async () => {
+  const api = BBApp.api;
+  const $ = (id) => document.getElementById(id);
+  let day = null;
+
+  function greeting() {
+    const h = new Date().getHours();
+    return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  }
+  // A lesson link from the planner opens the chapter at the right part; "from=planner" lets the page come back here.
+  function fromPlanner(u) {
+    const i = u.indexOf('#'), base = i < 0 ? u : u.slice(0, i), hash = i < 0 ? '' : u.slice(i);
+    return base + (base.indexOf('?') < 0 ? '?' : '&') + 'from=planner' + hash;
+  }
+  function itemLi(it) {
+    const li = document.createElement('li');
+    const tick = document.createElement('span'); tick.className = 'tick' + (it.state === 'open' ? ' now' : '');
+    tick.textContent = it.state === 'done' ? '✔' : it.state === 'open' ? '▶' : '·';
+    const label = document.createElement('a'); label.href = fromPlanner(it.url || '/learn'); label.textContent = it.label;
+    const min = document.createElement('span'); min.className = 'mins'; min.textContent = it.minutes + ' min';
+    li.append(tick, label, min); return li;
+  }
+  function paint() {
+    const items = (day && day.items) || [];
+    $('list').replaceChildren(...(items.length ? items.map(itemLi) : [Object.assign(document.createElement('li'), { className: 'muted', textContent: 'Nothing planned yet.' })]));
+    $('date').textContent = day && day.day ? day.day : '';
+    $('minutes').value = String((day && day.minutes) || 60);
+    const reviews = items.filter((it) => it.kind === 'review' && it.state !== 'done').length;
+    $('due').textContent = reviews ? reviews + (reviews === 1 ? ' review is' : ' reviews are') + ' due today. The list fits your minutes.' : 'No reviews are due today.';
+  }
+  // The two boxes: effort (the last 35 days) and where you stand in the book. All numbers come from /api/learn/stats.
+  async function loadStats() {
+    const S = BBApp.stats;
+    let s; try { s = await S.load(); } catch (e) { $('act-label').textContent = 'Could not load your numbers.'; return; }
+    const e = s.effort, p = s.progress, r = s.reviews;
+    $('act-top').innerHTML = S.dayHeader(e.firstWeekday) + S.heat(e.last35);
+    $('act-n').textContent = e.activeDays35;
+    $('act-three').innerHTML = [[e.thisWeek, 'MIN THIS WEEK'], [r.pass.rate == null ? '–' : r.pass.rate + '%', 'REVIEWS PASSED'], [s.gotchas.total, 'OPEN GOTCHAS'], [e.streak, 'DAY STREAK']]
+      .map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('');
+    $('act-label').textContent = e.activeDays35 ? 'You were active ' + e.activeDays35 + ' of the last 35 days' : 'No study days yet';
+    $('act-meta').textContent = e.activeDays35 ? [e.bestStreak ? 'Best streak ' + S.plural(e.bestStreak, 'day') : '', e.bestWeekday ? 'you study most on ' + e.bestWeekday + 's' : ''].filter(Boolean).join(' · ') : 'Start any item in today’s list and this fills in.';
+    $('prog-top').innerHTML = S.chapterMap(p.chapters);
+    $('prog-n').textContent = p.pct + '%';
+    $('prog-chapter').textContent = p.done + ' OF ' + p.total + ' PARTS';
+    const finished = p.total > 0 && p.done >= p.total;
+    $('prog-label').textContent = finished ? 'You finished the book.' : p.etaWeeks != null ? S.etaText(p.etaWeeks) : p.done ? 'Your pace shows after a few more parts' : 'Finish your first part to see your pace';
+    $('prog-meta').textContent = !finished && p.pace > 0 ? 'At your pace: ' + p.pace + ' parts a week · ' + p.milestone.pct + '% is ' + S.weeksText(p.milestone.weeks) + ' away' : '';
+  }
+  async function build(minutes) {
+    day = await api('/api/learn/planner/plan', { method: 'POST', body: { minutes } });
+    try { localStorage.setItem('bb_minutes', String(minutes)); } catch { /* ignore */ }
+  }
+  async function load() {
+    $('greeting').textContent = greeting();
+    day = await api('/api/learn/planner/state');
+    if (day.mode !== 'planner') await api('/api/learn/planner/mode', { method: 'POST', body: { mode: 'planner' } });
+    if (!day.items || !day.items.length) await build(Number(localStorage.getItem('bb_minutes')) || day.minutes || 60);
+    paint();
+    loadStats();
+  }
+  async function updateMinutes() {
+    const msg = $('minutes-msg'); const m = Math.max(5, Math.min(480, Number($('minutes').value) || 60));
+    msg.textContent = 'Updating…';
+    try { await build(m); paint(); loadStats(); msg.textContent = ''; }
+    catch (e) { msg.className = 'small err'; msg.textContent = 'Could not update the plan.'; }
+  }
+  $('update').addEventListener('click', updateMinutes);
+  $('minutes').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); updateMinutes(); } });
+  load().catch((e) => { $('sub').textContent = 'Could not load Today: ' + e.message; });
+})();
+</script>
+</body>
+</html>

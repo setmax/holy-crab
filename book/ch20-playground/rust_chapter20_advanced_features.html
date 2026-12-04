@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced features</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 20</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">20</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 20</p><p class="hero-title" id="lesson-title">Advanced <em>features</em></p><p class="hero-sub">13 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · unsafe: a block with five extra powers</h2>
+<p>A reference is checked: the compiler promises it points at a live value. A raw pointer is a plain address with no such promise. Making one is safe. Following one is not, so the compiler wants you to write unsafe and take the promise yourself.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn main() {
+    let mut num = 5;
+    let p = &amp;mut num as *mut i32;
+    unsafe {
+        *p += 1;
+        println!(&quot;{}&quot;, *p);
+    }
+    println!(&quot;{}&quot;, num);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">6
+6
+</pre>
+<ul class="read"><li>&amp;mut num as *mut i32 makes a raw pointer: the address of num. This line is safe. A raw pointer may be null, dangling or shared, and the compiler does not track it.</li><li>Following it with *p is one of five things only an unsafe block may do. You write unsafe { ... } to say: &quot;I checked this myself.&quot;</li><li>After the block, num holds 6. The block did not change how num works. It only allowed the one extra power.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let mut num = 5;                // num holds 5
+let p = &amp;mut num as *mut i32;   // p holds the address of num; nobody tracks it
+unsafe { *p += 1; }             // go to that address, add 1: num holds 6
+println!(&quot;{}&quot;, num);            // 6
+</code></pre>
+<ul class="read"><li>Read it as a trace, line by line. The pointer p is only an address, so rustc cannot tell if it is still valid.</li><li>The unsafe line is where the promise lives. If p pointed at freed memory, the compiler would not warn you.</li><li>The last line uses num the normal, checked way. Safe and unsafe code sit side by side.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>*const T and *mut T are raw pointers. Making one is safe. Following one with *p needs unsafe.</li><li>unsafe { } allows five extra powers. All other checks (types, borrows, moves) stay on inside it.</li><li>unsafe is a promise: you checked what the compiler cannot see.</li><li>E0133 = a power that needs unsafe was used outside an unsafe block.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · unsafe fn: a safe wrapper checks first</h2>
+<p>An unsafe fn is a function whose caller must make a promise. A safe function can hide the unsafe step inside, after it checks what it needs. The standard library does this to split one slice into two &amp;mut halves.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>unsafe fn read_first(p: *const i32) -&gt; i32 {
+    *p
+}
+
+fn main() {
+    let n = 4;
+    let x = unsafe { read_first(&amp;n as *const i32) };
+    println!(&quot;{}&quot;, x);
+    let mut v = [1, 2, 3];
+    let s = unsafe { std::slice::from_raw_parts_mut(v.as_mut_ptr(), 2) };
+    s[0] = 9;
+    println!(&quot;{:?}&quot;, v);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">4
+[9, 2, 3]
+</pre>
+<ul class="read"><li>A function written unsafe fn can only be called inside an unsafe block. Its body may follow raw pointers, because the caller has promised the pointer is valid.</li><li>v.as_mut_ptr() gives a as_mut_ptr raw pointer to the first item of v.</li><li>from_raw_parts_mut turns that pointer and a length into a &amp;mut slice of 2 items. Writing s[0] = 9 changes v[0]. The unsafe block is the promise that the 2 items are really there.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>read_first(&amp;n as *const i32)   // no unsafe block: E0133
+unsafe { read_first(..) }         // the caller promises: p is valid
+slice::from_raw_parts_mut(p, 2)   // the caller promises: 2 items live at p
+s[0] = 9                          // writes v[0], through the new slice
+</code></pre>
+<ul class="read"><li>Read the first line as the mistake. Calling an unsafe fn is one of the five powers from chapter 20.1, so it needs the block.</li><li>The block does not check anything. It only says: &quot;I checked this myself.&quot;</li><li>A safe function can hold this promise inside it, after it checks. Callers then need no unsafe at all.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>An unsafe fn may be called only inside an unsafe block, or the build stops with E0133.</li><li>A safe function may hide unsafe code inside it, if it checks the promise first (for example with assert!).</li><li>unsafe does not turn off the borrow check: two live &amp;mut to one value stops the build with E0499.</li><li>For two &amp;mut parts of one slice, use split_at_mut first.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · extern and static mut: the same unsafe key</h2>
+<p>A function from C and a static mut value are checked less than Rust code. Both need the same key as a raw pointer: the unsafe block. One rule covers them all.</p>
+<h3>Read it this way (1 of 4)</h3>
+<pre><code>extern &quot;C&quot; {
+    fn abs(x: i32) -&gt; i32;
+}
+
+static mut COUNTER: i32 = 0;
+
+fn main() {
+    let n = unsafe { abs(-7) };
+    unsafe {
+        COUNTER += 1;
+    }
+    let v = unsafe { COUNTER };
+    println!(&quot;{} {}&quot;, n, v);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">7 1
+</pre>
+<ul class="read"><li>An extern block lists functions that live in a C library. You write their signature; the compiler cannot see inside the C code, so it trusts you.</li><li>Calling abs is one of the doors that needs an unsafe block. The unsafe { ... } around it says: &quot;I checked this myself.&quot;</li><li>A static mut value is one global number. Writing it (COUNTER += 1) also needs unsafe. Reading it, we copy it into v inside unsafe.</li></ul>
+<h3>Read it this way (2 of 4)</h3>
+<pre><code>let n = abs(-7);        // C's abs runs: n = 7. Needs unsafe
+COUNTER += 1;           // writes the static: COUNTER = 1. Needs unsafe
+let v = COUNTER;        // copies the static out: v = 1. Needs unsafe
+</code></pre>
+<ul class="read"><li>Read it as a trace. abs(-7) goes into C and comes back with 7. The compiler cannot see the C code, so the unsafe block is your promise.</li><li>The write changes one shared value. This part keeps to one thread, so nothing else changes COUNTER while the program runs.</li><li>Copying the number into v first is the safe style. It does not make a reference to the static.</li></ul>
+<h3>Read it this way (3 of 4)</h3>
+<pre><code>static mut COUNT: u32 = 0;         // every read and write needs unsafe
+
+use std::sync::atomic::{AtomicU32, Ordering};
+static COUNT: AtomicU32 = AtomicU32::new(0);
+COUNT.fetch_add(1, Ordering::SeqCst);        // no unsafe
+
+use std::sync::{LazyLock, OnceLock};
+static TABLE: LazyLock&lt;Vec&lt;i32&gt;&gt; = LazyLock::new(|| vec![1, 2]);   // built on first use
+static NAME: OnceLock&lt;String&gt; = OnceLock::new();                   // set once, at run time
+NAME.get_or_init(|| &quot;x&quot;.to_string());
+
+rule: a static needs a value known at compile time; for anything else, use one of these
+</code></pre>
+<ul class="read"><li>static mut is the unsafe key from this part: the compiler cannot check who touches it and when. An atomic does the same job safely, because the type itself controls access.</li><li>A plain static must be built from constants. LazyLock runs your closure the first time someone reads the static. OnceLock starts empty and accepts one value, once.</li><li>Before you reach for static mut, ask which of these three fits.</li></ul>
+<h3>Read it this way (4 of 4)</h3>
+<pre><code>struct Ptr(*mut i32);
+
+std::thread::spawn(move || { /* uses p: Ptr */ });
+// error[E0277]: `*mut i32` cannot be sent between threads safely
+
+unsafe impl Send for Ptr {}      // now it compiles
+
+rule: `unsafe impl` is a promise to the compiler: you, not the compiler, checked it
+</code></pre>
+<ul class="read"><li>A raw pointer is not allowed to move to another thread, so a struct that holds one is not allowed either.</li><li>unsafe impl Send for Ptr {} tells the compiler to trust you. It is one of the five unsafe powers: implementing an unsafe trait.</li><li>If the promise is wrong, for example two threads write through the same pointer, the compiler stays silent and you get a data race.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>extern &quot;C&quot; { fn name(...); } declares a C function. Calling it needs unsafe.</li><li>Reading or writing a static mut needs unsafe. Copy it out with let v = COUNTER; inside unsafe.</li><li>The same unsafe key opens the other doors too. The book lists two more doors; you do not need them here.</li><li>unsafe does not check the C code or the static for you. You make the promise.</li><li>E0133 = one of these doors was used outside an unsafe block.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Associated types: a type the impl fills in</h2>
+<p>You met type Item inside an Iterator impl in chapter 13. A trait can hold such a placeholder type of its own. It is called an associated type. Each impl says what it is, once, and the trait methods use the name.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait Source {
+    type Item;
+    fn get(&amp;self) -&gt; Self::Item;
+}
+
+struct Age(u32);
+struct Name(String);
+
+impl Source for Age {
+    type Item = u32;
+    fn get(&amp;self) -&gt; u32 {
+        self.0
+    }
+}
+
+impl Source for Name {
+    type Item = String;
+    fn get(&amp;self) -&gt; String {
+        self.0.clone()
+    }
+}
+
+fn main() {
+    let a = Age(30);
+    let n = Name(String::from(&quot;Ada&quot;));
+    println!(&quot;{} {}&quot;, a.get(), n.get());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">30 Ada
+</pre>
+<ul class="read"><li>type Item; inside the trait is a placeholder: &quot;each type that implements Source picks one type and calls it Item&quot;. The method says Self::Item to mean that type.</li><li>Each impl fills the placeholder once: Age says type Item = u32;, Name says type Item = String;. Now get gives a u32 for one and a String for the other.</li><li>The caller never writes Item. a.get() is a number and n.get() is a String, because each type has only one impl of Source.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>impl Source for Age   -&gt;  Item = u32     -&gt;  get gives u32
+impl Source for Name  -&gt;  Item = String  -&gt;  get gives String
+a.get()   : look up the one impl for Age   -&gt; u32
+n.get()   : look up the one impl for Name  -&gt; String
+</code></pre>
+<ul class="read"><li>Read the arrows left to right. The impl fixes Item for its type.</li><li>The call picks the impl by the type of the value, so the answer type follows with no extra words.</li><li>A type cannot have two impls of a trait that has an associated type, so it cannot have two Item types.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>type Item; in a trait is a placeholder. Each impl fills it with type Item = SomeType;, and methods write Self::Item.</li><li>A type has one impl of a trait, so one associated type. A generic trait Trait&lt;T&gt; allows several impls.</li><li>Use an associated type when the answer type is decided by the implementing type (like Iterator).</li><li>E0046 = an impl is missing something the trait asks for (here, the type Item = ...; line).</li><li>E0119 = two impls of the same trait overlap for one type.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Add: giving + a meaning for your own type</h2>
+<p>The + sign calls the Add trait. A type gets + only when it has an impl Add. The impl names the result type and the type on the right side. Both have a default.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::ops::Add;
+
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+impl Add for Point {
+    type Output = Point;
+
+    fn add(self, other: Point) -&gt; Point {
+        Point { x: self.x + other.x, y: self.y + other.y }
+    }
+}
+
+fn main() {
+    let p = Point { x: 1, y: 2 } + Point { x: 3, y: 4 };
+    println!(&quot;{} {}&quot;, p.x, p.y);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">4 6
+</pre>
+<ul class="read"><li>The impl Add for Point block says what + does for Point. In add, self is the left side and other is the right side.</li><li>type Output = Point; names the type that + gives back. The right side is written with no name, because the default Rhs is Self, which means Point.</li><li>Inside add, the numbers are added field by field: x with x, y with y. The result is a new Point, and main prints 4 6.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>let a = Point { x: 1, y: 2 };   // a: x = 1, y = 2
+let b = Point { x: 3, y: 4 };   // b: x = 3, y = 4
+let p = a + b;                  // calls Add::add(a, b)
+// inside add: x = 1 + 3 = 4, y = 2 + 4 = 6
+</code></pre>
+<ul class="read"><li>Read it as a trace. The + is only a call. The compiler turns a + b into a call to add, with a as self and b as other.</li><li>Nothing magic adds the numbers. The body of add does it, field by field.</li><li>The result has the type named by Output, so p is a Point.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>+ calls the Add trait. Without an impl Add for your type, + on it is an error (E0369).</li><li>impl Add for Point means impl Add&lt;Point&gt; for Point: the right side is a Point. That default is Rhs = Self.</li><li>type Output = ...; names the type that + gives back.</li><li>To add a different type on the right, name it: impl Add&lt;Meters&gt; for Millimeters.</li><li>E0308 = a value has the wrong type for the impl, such as a number where a Point is needed.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Same method name twice: name the trait</h2>
+<p>Two traits can each have a method called fly, and a type can take both. The call must then say which one it means. A call that names the trait, such as Pilot::fly(&amp;h), picks the impl. The full form that also names the type is called fully-qualified syntax: &lt;Human as Pilot&gt;::fly(&amp;h).</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait Pilot {
+    fn fly(&amp;self) -&gt; String;
+}
+
+trait Wizard {
+    fn fly(&amp;self) -&gt; String;
+}
+
+struct Human;
+
+impl Pilot for Human {
+    fn fly(&amp;self) -&gt; String {
+        String::from(&quot;captain&quot;)
+    }
+}
+
+impl Wizard for Human {
+    fn fly(&amp;self) -&gt; String {
+        String::from(&quot;up&quot;)
+    }
+}
+
+fn main() {
+    let h = Human;
+    println!(&quot;{}&quot;, Pilot::fly(&amp;h));
+    println!(&quot;{}&quot;, Wizard::fly(&amp;h));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">captain
+up
+</pre>
+<ul class="read"><li>Both traits give Human a method called fly. Each trait has its own impl for Human, so Human has two fly methods to choose from.</li><li>Pilot::fly(&amp;h) puts the trait name in front. The compiler then runs the fly from impl Pilot for Human, and &amp;h is the self value.</li><li>Writing the trait name in front is a trait-name call. Here Wizard::fly(&amp;h) runs the second impl.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>Pilot::fly(&amp;h)   -&gt; look in impl Pilot for Human   -&gt; &quot;captain&quot;
+Wizard::fly(&amp;h)  -&gt; look in impl Wizard for Human  -&gt; &quot;up&quot;
+h.fly()          -&gt; two traits match, no choice made: E0034
+</code></pre>
+<ul class="read"><li>Read each line left to right. The trait name picks the impl, so the answer is clear.</li><li>The last line has no trait name. The compiler sees two matches and stops, because it will not guess.</li><li>Putting the trait name in front of the call is the fix.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>When two traits give a type a method with the same name, x.method() does not compile (E0034). Name the trait: Pilot::fly(&amp;x).</li><li>A method written in impl Type is picked first by x.method().</li><li>&lt;Type as Trait&gt;::function() picks the impl of one trait for one type.</li><li>A function with no self has no value to pick the type from, so name the type: &lt;Dog as Animal&gt;::baby_name().</li><li>E0790 = a call with no self and no type, such as Animal::baby_name(), does not compile.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · Supertrait: a trait that needs another trait first</h2>
+<p>A trait can say that any type using it must also have another trait. The required trait is called a supertrait. Inside the trait, its methods can then use the other trait's methods.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::fmt::Display;
+use std::fmt;
+
+trait Shout: Display {
+    fn shout(&amp;self) -&gt; String {
+        self.to_string().to_uppercase()
+    }
+}
+
+struct Name(String);
+
+impl Display for Name {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        write!(f, &quot;{}&quot;, self.0)
+    }
+}
+
+impl Shout for Name {}
+
+fn main() {
+    let n = Name(String::from(&quot;ada&quot;));
+    println!(&quot;{}&quot;, n.shout());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">ADA
+</pre>
+<ul class="read"><li>trait Shout: Display is a supertrait line. It says: a type may implement Shout only if it also implements Display.</li><li>The default method shout calls to_string. That method comes from Display, so the colon line is what lets the trait use it.</li><li>impl Display for Name gives Name its own Display impl, anywhere in the file. Then impl Shout for Name {} is allowed, and n.shout() prints ADA.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>impl Display for Name   -&gt; Name can now be turned into text
+impl Shout for Name     -&gt; allowed only because Name is Display
+n.shout()               -&gt; calls to_string, then to_uppercase
+</code></pre>
+<ul class="read"><li>Read the first two lines as a requirement. Name needs its own Display impl somewhere in the file, or the Shout impl is refused.</li><li>The third line uses the text from Display, then makes it uppercase.</li><li>If the Display impl is missing, the compiler stops with E0277.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>trait Name: Other is a supertrait: a type may implement Name only if it also implements Other.</li><li>Inside the trait, its default methods may call the methods of the supertrait, such as to_string from Display.</li><li>Each type needs its own supertrait impl (for example impl Display for Name), anywhere in the file.</li><li>Missing supertrait impls fail with E0277: the type does not implement the trait the bound needs.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · Newtype: a wrapper with its own impl</h2>
+<p>A newtype is a tuple struct with one field. It wraps a type you did not write, such as Vec&lt;String&gt;, so you can give it the trait you need. The orphan rule (chapter 10) blocks the direct impl, because both the trait and the type come from the standard library. Two newtypes around one type are still two different types.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::fmt;
+
+struct Wrapper(Vec&lt;String&gt;);
+
+impl fmt::Display for Wrapper {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        write!(f, &quot;[{}]&quot;, self.0.join(&quot;, &quot;))
+    }
+}
+
+fn main() {
+    let w = Wrapper(vec![String::from(&quot;Ana&quot;), String::from(&quot;Ben&quot;)]);
+    println!(&quot;{}&quot;, w);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[Ana, Ben]
+</pre>
+<ul class="read"><li>struct Wrapper(Vec&lt;String&gt;); is a newtype: one tuple struct with one field. Wrapper is a type you wrote, so you may write its impl here.</li><li>self.0 is the Vec inside the wrapper. join makes the text Ana, Ben, and write! puts the brackets around it.</li><li>The impl is allowed because the type it is for is Wrapper, and you wrote Wrapper. The Vec inside is not the type the impl is for.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>Wrapper(vec![...])              // the newtype: a new type that owns one Vec
+impl fmt::Display for Wrapper   // allowed: Wrapper is my type
+self.0.join(&quot;, &quot;)               // self.0 is the Vec inside
+</code></pre>
+<ul class="read"><li>Read the first line as the fix. Wrapper is a type you wrote, so the orphan rule (chapter 10) does not stop its impl.</li><li>Inside the impl, self is the Wrapper. self.0 reaches the Vec inside, which is what the text is built from.</li><li>The Vec itself never gets the impl. The newtype is the only type that gets the new trait.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A newtype is struct Name(Type);: a tuple struct with one field.</li><li>You may write a trait for a newtype, even when the type inside is from std.</li><li>You may not write a std trait for a std type (orphan rule, E0117).</li><li>Two newtypes around one type are two different types. Mixing them is E0308.</li><li>Reach the value inside with self.0.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · Type alias and the never type: continue fits any arm</h2>
+<p>A type alias gives a long type a short name: type Grid = Vec&lt;Vec&lt;u8&gt;&gt;;. It is the same type, not a new one. The never type ! is the type of an expression that never gives a value, like continue, break, return or panic!. Such an expression fits any place that wants a type.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>type Grid = Vec&lt;Vec&lt;u8&gt;&gt;;
+
+fn make(rows: usize) -&gt; Grid {
+    vec![vec![0, 1]; rows]
+}
+
+fn main() {
+    let g = make(3);
+    println!(&quot;{} {}&quot;, g.len(), g[0][1]);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">3 1
+</pre>
+<ul class="read"><li>type Grid = Vec&lt;Vec&lt;u8&gt;&gt;; gives the long type a type alias name. Grid is the same type as Vec&lt;Vec&lt;u8&gt;&gt;, so make may return it with no conversion.</li><li>make(3) gives three rows, so g.len() is 3. g[0][1] is the second number of the first row, which is 1.</li><li>The alias changes nothing about how the value works. It is only a shorter name for the type.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>match s.parse() {
+    Ok(n) =&gt; n,          // gives n: i32, so the match is i32
+    Err(_) =&gt; continue,  // gives ! (never), which fits i32
+}
+</code></pre>
+<ul class="read"><li>The match has one type for all its arms. The first arm gives n, an i32, so every other arm must fit i32.</li><li>continue jumps to the next turn of the loop and never gives a value. Its type is the never type !, which fits any type.</li><li>So continue is allowed in this arm. An arm that gives a &amp;str would not fit, and rustc says so with E0308.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>type Name = Type; gives an old type a new name. It is the same type, not a new one.</li><li>continue, break, return and panic! have the never type !, which fits any type.</li><li>A match needs one type for all its arms. A continue arm can sit next to a u32 arm.</li><li>A &amp;str arm next to a u32 arm does not compile (E0308).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · Sized types: T must have a known size</h2>
+<p>Most types have a size the compiler knows at compile time: an i32 is 4 bytes. str has no size of its own, so you only meet it behind a reference, as &amp;str. A generic T is assumed to have a known size, unless you write ?Sized.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::fmt::Display;
+
+fn show&lt;T: Display + ?Sized&gt;(t: &amp;T) {
+    println!(&quot;value: {}&quot;, t);
+}
+
+fn main() {
+    show(&quot;hi&quot;);
+    show(&amp;5);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">value: hi
+value: 5
+</pre>
+<ul class="read"><li>T: Display + ?Sized lifts the hidden bound that every generic T has a known size. With ?Sized, T may be a type with no known size, such as str.</li><li>The argument stays &amp;T. A &amp;str is a pointer plus a length, so its size is always known, even though str has no size of its own.</li><li>show(&quot;hi&quot;) makes T the type str. show(&amp;5) makes T the type i32. Both calls print.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn show&lt;T: Display&gt;(t: &amp;T)           // T must have a known size: &quot;hi&quot; gives E0277
+fn show&lt;T: Display + ?Sized&gt;(t: &amp;T)  // T may be str: the call with &quot;hi&quot; works
+show(&quot;hi&quot;)                            // T = str, behind the &amp;
+show(&amp;5)                              // T = i32, size 4
+</code></pre>
+<ul class="read"><li>Read the first two lines as the change: one ?Sized in the bound, and nothing else.</li><li>The argument stays &amp;T. The reference is the part with a known size, so the call is fine.</li><li>Lines three and four are the two calls. T is str in one and i32 in the other.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Every generic T is assumed to have a size the compiler knows. That is the hidden bound Sized.</li><li>str has no size the compiler knows, so it only exists behind a pointer, such as &amp;str.</li><li>To allow a T with no known size, write T: ?Sized.</li><li>With ?Sized, take the argument as &amp;T, because a reference always has a known size.</li><li>A call that makes T a str without ?Sized gives E0277.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 11 · fn pointers: a closure that uses nothing can be passed as a fn</h2>
+<p>A function can take a fn pointer, a type written fn(i32) -&gt; i32. A plain function name fits it. A closure fits only if it uses nothing from outside itself. A function that returns a closure gives one closure type, so two different closures do not fit.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn apply(f: fn(i32) -&gt; i32, x: i32) -&gt; i32 {
+    f(x)
+}
+
+fn add_one(n: i32) -&gt; i32 {
+    n + 1
+}
+
+fn main() {
+    println!(&quot;{}&quot;, apply(add_one, 5));
+    println!(&quot;{}&quot;, apply(|n| n * 10, 5));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">6
+50
+</pre>
+<ul class="read"><li>The parameter f: fn(i32) -&gt; i32 is a fn pointer: any function that takes one i32 and gives one i32. add_one is a plain function, so it fits as it is.</li><li>The closure |n| n * 10 uses no variable from outside itself. The compiler turns it into a plain function, so it fits too and prints 50.</li><li>Both calls run the same line f(x) inside apply. Only the value passed in changes.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>apply(add_one, 5)        // add_one is a fn: its address goes in
+  f(x) inside apply     // f is add_one, so this is add_one(5) = 6
+apply(|n| n * 10, 5)    // uses nothing outside: it becomes a fn
+  f(x) inside apply     // the same line: 5 * 10 = 50
+</code></pre>
+<ul class="read"><li>Read each call as: what is passed in, then what f(x) does inside apply.</li><li>The body of apply never changes. Only the thing passed as f changes.</li><li>Next, a closure that uses an outside variable. It has no plain-function form, so it does not fit.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn make(v: &amp;Vec&lt;i32&gt;) -&gt; Box&lt;dyn Fn() -&gt; usize&gt; {
+    Box::new(move || v.len())      // error: lifetime may not live long enough
+}
+
+fn make(v: &amp;Vec&lt;i32&gt;) -&gt; Box&lt;dyn Fn() -&gt; usize&gt; {
+    let n = v.len();               // take the number, not the borrow
+    Box::new(move || n)
+}
+
+rule: Box&lt;dyn Trait&gt; with no lifetime written means 'static: it may not hold a borrow
+</code></pre>
+<ul class="read"><li>Without a lifetime, Box&lt;dyn Fn() -&gt; usize&gt; means + 'static: the closure inside must not hold any borrow that can end.</li><li>The closure holds v, a reference that lives only as long as the caller's vector. The compiler cannot prove that is long enough.</li><li>Two fixes: move owned data in (as shown), or tell the type how long the borrow lasts: Box&lt;dyn Fn() -&gt; usize + 'a&gt; with &amp;'a Vec&lt;i32&gt;.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A fn(i32) -&gt; i32 parameter takes a plain function name, or a closure that uses nothing from outside.</li><li>A closure that uses an outside variable does not fit a fn type. That is E0308.</li><li>Every closure has its own type. -&gt; impl Fn(...) names one of those types, so one function returns one closure type.</li><li>To return different closures, box them: Box&lt;dyn Fn(i32) -&gt; i32&gt;. dyn is from chapter 18.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 12 · macro_rules!: code that writes code</h2>
+<p>You have called macros since chapter 1: println!, vec!, assert_eq!. The ! marks them. A macro is not a function. It matches the shape of the call and writes code before the program is compiled, which is how vec! can take any number of items.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>macro_rules! square {
+    ($x:expr) =&gt; {
+        $x * $x
+    };
+}
+
+fn main() {
+    println!(&quot;{}&quot;, square!(4));
+    println!(&quot;{}&quot;, square!(2 + 1));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">16
+9
+</pre>
+<ul class="read"><li>macro_rules! square makes a macro with one rule: pattern ($x:expr) on the left, code to write on the right. $x:expr matches any one expression and calls it $x.</li><li>square!(4) becomes 4 * 4, so it prints 16. The macro runs at compile time and the result is checked like code you wrote by hand.</li><li>square!(2 + 1) prints 9, not 5: $x holds the whole expression 2 + 1, so the result is (2 + 1) * (2 + 1).</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>square!(4)       -&gt; rule ($x:expr)  $x = 4        -&gt; writes  4 * 4
+square!(2 + 1)   -&gt; rule ($x:expr)  $x = 2 + 1    -&gt; writes  (2 + 1) * (2 + 1)
+square!(3, 4)    -&gt; no rule has a comma         -&gt; compile error
+</code></pre>
+<ul class="read"><li>Read each line as: the call, the rule that matches, what $x holds, the code written.</li><li>The expression stays in one piece, which is why the second line keeps its brackets.</li><li>If no rule matches the call, the compiler stops. The third line shows it.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>macro_rules! my_vec {
+    ($($x:expr),*) =&gt; {
+        {
+            let mut v = Vec::new();
+            $(v.push($x);)*
+            v
+        }
+    };
+}
+
+my_vec![1, 2]      -&gt; $($x:expr),* matches 1 and 2, so $x repeats twice
+$(v.push($x);)*    -&gt; writes v.push(1); then v.push(2);
+the block ends     -&gt; gives v, a Vec holding 1 and 2
+</code></pre>
+<ul class="read"><li>The pattern $($x:expr),* matches any number of expressions, with a comma between them. The call my_vec![1, 2] has two, so the repetition matches twice.</li><li>On the right, $(v.push($x);)* writes one v.push(...) line for each match. So 1 gives v.push(1); and 2 gives v.push(2);.</li><li>The block ends with v, so my_vec![1, 2] is a Vec holding 1 and 2. A call with three items writes three pushes, with no change to the rule.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>macro_rules! name { (pattern) =&gt; { code }; } defines a macro. Call it with name!(...).</li><li>$x:expr matches one expression and keeps it whole, so square!(2 + 1) is 9.</li><li>A macro is written above its first use, and it runs at compile time, before type checking.</li><li>If no rule matches the call, the compiler says no rules expected ... and stops.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 13 · Procedural macros: code that writes code, from its own crate</h2>
+<p>You have used #[derive(Debug)] since chapter 5. The Debug impl was never written by hand. A proc macro is a macro written as a Rust program of its own. The compiler runs it while it builds, and it writes the code for you.</p>
+<h3>Read it this way</h3>
+<pre><code>#[derive(Debug)]              // kind 1: derive, added to a struct or enum
+struct Point { x: i32, y: i32 }
+
+#[route(GET, &quot;/&quot;)]             // kind 2: attribute-like, placed on an item
+fn index() {}
+
+let q = sql!(SELECT * FROM posts);   // kind 3: function-like, looks like a call
+</code></pre>
+<ul class="read"><li>The three lines show the three kinds. A derive is added with #[derive(...)] above a struct or enum. An attribute-like macro is written #[name(...)] above any item, and the item becomes its input.</li><li>A function-like macro is called as name!(...), like vec! in chapter 8. Its input is the code inside the brackets, and it can be any code.</li><li>All three are written as Rust programs. The compiler runs each one, gives it code, and gets new code back.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A proc macro is a Rust program that writes code. The compiler runs it while it builds.</li><li>Three kinds: derive (#[derive(...)]), attribute-like (#[name(...)] above an item), function-like (name!(...)).</li><li>It needs its own crate, because the compiler must compile and load it before the code that uses it.</li><li>It is not macro_rules (the previous part), which is a list of patterns.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Safe toolkit</h2>
+<p>Build a small toolkit in six steps, about 45 minutes. Each step adds one piece: a safe wrapper around raw pointers, a call into C, a type with + and text output, a trait with a default method, two traits with one method name, and newtypes with a generic helper. Each step has its own test box. Do them in order: every starter already holds the steps before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch20.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

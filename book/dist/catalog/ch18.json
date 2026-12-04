@@ -1,0 +1,788 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch18",
+  "number": 18,
+  "title": "OOP and trait objects",
+  "slug": "oop-and-trait-objects",
+  "program_count": 136,
+  "parts": [
+   {
+    "id": "rust:ch18:p1",
+    "number": 1,
+    "title": "Encapsulation: private fields, public methods",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch18:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch18:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Encapsulation means a type keeps its fields private and lets other code use it only through public methods. It protects a rule the data must follow, for example that an average always matches its list: only the type's own methods can change the data, and each one keeps the rule true. The compiler refuses code outside the module that touches a private field."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p2",
+    "number": 2,
+    "title": "No inheritance: default methods and generics",
+    "kind": "part",
+    "role": "bridge",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "To share code you put a default method with a body in a trait: every type that implements the trait gets it for free, and may override it with its own version. To write one function for many types you use a generic function with a trait bound, such as T: Animal, which works for every type that has the trait. Together these do what inheritance and polymorphism do in other languages."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p3",
+    "number": 3,
+    "title": "Generics hold one type",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch18:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch18:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "In Screen<T> the type T is fixed to one type when the code is compiled, so the Vec<T> holds only that type, even if other types also implement the trait. The compiler makes one copy of the generic code for each type it is used with, so it knows which method to call at compile time: this is static dispatch."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p4",
+    "number": 4,
+    "title": "dyn Trait: one Vec, many types",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch18:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch18:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Vec<Box<dyn Draw>> can hold values of different types in one list, as long as each type implements Draw, because every item has the same type: a box holding some Draw value. The Box is there because items in a Vec need one fixed size, and a Box<dyn Draw> (a pointer) has the same size whatever type is inside."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p5",
+    "number": 5,
+    "title": "Two ways to call: static and dynamic dispatch",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "With static dispatch (generics) the compiler makes a copy of the code for each type and picks the method when the program is compiled. With dynamic dispatch (dyn) there is one copy, and the method is looked up while the program runs, in a vtable that the pointer carries. The output is the same. A dyn value has no known size, so it can only be used behind a pointer such as & or Box."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p6",
+    "number": 6,
+    "title": "Not every trait can be a dyn",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A trait is not dyn compatible when one of its methods returns Self or has its own generic type parameter. The vtable has one slot per method with one fixed shape, and Self is a different type for every value while a generic method would need a different copy for every type, so neither fits one slot. Changing the method, for example to return a Box<dyn Trait> or to take &dyn Trait, fixes it."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p7",
+    "number": 7,
+    "title": "The state pattern: the state is an object",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p7:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p7:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p7:q2",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "In the state pattern the post holds a state object instead of a text flag. Each state is its own type that implements a trait, and the post keeps it in a Box<dyn State> field and asks the state what to do. A new post starts in one state, the draft, and a wrong state cannot be mistyped because there is no text to get wrong."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p8",
+    "number": 8,
+    "title": "self: Box<Self>: the state hands back the next state",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p8:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p8:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p8:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p8:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "self: Box<Self> means the method takes the box that holds the state by value, so the method owns it. It can return a new box for the next state, or return self when the state stays the same. After the call the old box is moved, so nobody can use a stale state. The state itself decides what comes next."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p9",
+    "number": 9,
+    "title": "Option and take(): moving the state out of the post",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p9:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p9:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p9:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p9:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p9:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p9:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p9:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The state sits in an Option field so that it can be moved out of the post even behind &mut self. take() moves the value out of the Option and leaves None in its place, so the field is None until the next state is put back. The post then calls the state method on the box that came out, which returns the next state, and writes it back as Some(next)."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p10",
+    "number": 10,
+    "title": "approve and content: the state decides what shows",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p10:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p10:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p10:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p10:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p10:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p10:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p10:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p10:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The post does not check its own state. It asks the state object: the trait has a default content method that gives an empty string, and only the Published state overrides it to give the text. So a draft and a post in review show nothing, and a published post shows its text. as_ref turns the Option field into an Option holding a reference, so the state can be read without moving it out."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:p11",
+    "number": 11,
+    "title": "States as types: the compiler checks the order",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:p11:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch18:p11:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p11:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch18:p11:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch18:p11:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p11:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p11:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch18:p11:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch18:p11:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch18:p11:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "When every state is its own type, each type has only the methods that make sense in that state, and a method takes self by value and returns the next type. So a call in the wrong state, like asking a draft for its content or approving it before review, is a compile error instead of a quiet wrong result. The cost is that the caller must use the new value after each step."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch18:project",
+    "number": 12,
+    "title": "Screen",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch18:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch18:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch18:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch18:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch18:exam",
+    "number": 13,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch18:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch18:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

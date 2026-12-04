@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 11</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">11</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 11</p><p class="hero-title" id="lesson-title"><em>Testing</em></p><p class="hero-sub">10 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Why tests, and what #[test] does</h2>
+<p>The compiler checks types, not meaning. A test is a function marked #[test]: it fails when it panics. One failing test does not stop the others.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn add_two(x: i32) -&gt; i32 {
+    x + 2
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds_two() {
+        assert_eq!(add_two(2), 4);
+    }
+
+    #[test]
+    fn fails_on_purpose() {
+        panic!(&quot;This test fails&quot;);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::adds_two ... ok
+test tests::fails_on_purpose ... FAILED
+
+failures:
+
+---- tests::fails_on_purpose stdout ----
+
+thread 'tests::fails_on_purpose' panicked at main.rs:16:9:
+This test fails
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::fails_on_purpose
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>#[test] above a function marks it as a test. The test runner finds every marked function and calls it.</li><li>A test passes when it finishes and fails when it panics. assert_eq!(a, b) panics when a and b are different.</li><li>One failing test does not stop the others. The report lists each test, then the counts. If any test failed, the whole run counts as failed.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn main() {
+    println!(&quot;main ran&quot;);
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn it_runs() {
+        assert_eq!(2 + 2, 4);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test tests::it_runs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>In a real project you type cargo test. It builds a special test program and runs it. On this page the Run tests button does the same.</li><li>The test program has its own start: it runs the tests. Your fn main is not called, so &quot;main ran&quot; never prints.</li><li>The report ends with a line of counts. Here it says 1 passed.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>#[test] marks a test. The name of the function does not matter.</li><li>A test fails by panicking. One failure does not stop the other tests.</li><li>cargo test builds a test program. Your fn main is not run.</li><li>A function without #[test] is never run, even if it holds a wrong check.</li><li>E0425 = the tests module cannot see a name. Add use super::*; inside it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · assert!, assert_eq! and assert_ne!</h2>
+<p>assert! checks a true/false condition. assert_eq! and assert_ne! compare two values and print both when they fail. They need the type to be comparable and printable.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn add_two(x: i32) -&gt; i32 {
+    x + 3
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds_two() {
+        assert_eq!(add_two(2), 4);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test tests::adds_two ... FAILED
+
+failures:
+
+---- tests::adds_two stdout ----
+
+thread 'tests::adds_two' panicked at main.rs:11:9:
+assertion `left == right` failed
+  left: 5
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::adds_two
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>assert_eq!(a, b) is the whole hand-written check from the hook in one line: it panics when a and b are not equal.</li><li>The report prints both values. left is the first one and right is the second one. Here the function gave 5, so left is 5.</li><li>Rust does not use the words &quot;expected&quot; and &quot;actual&quot;. The two values can be written in either order.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn is_big(n: u32) -&gt; bool {
+    n &gt; 100
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fifty_is_big() {
+        assert!(is_big(50));
+    }
+
+    #[test]
+    fn five_hundred_is_not_false() {
+        assert_ne!(is_big(500), false);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::fifty_is_big ... FAILED
+test tests::five_hundred_is_not_false ... ok
+
+failures:
+
+---- tests::fifty_is_big stdout ----
+
+thread 'tests::fifty_is_big' panicked at main.rs:11:9:
+assertion failed: is_big(50)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::fifty_is_big
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>assert!(condition) panics when the condition is false. The report only shows the text of the condition, not the values inside it.</li><li>assert_ne!(a, b) is the opposite of assert_eq!: it panics when a and b ARE equal. Use it when you only know what the answer must not be.</li><li>To check that something is false, put ! in front: assert!(!is_big(5)).</li></ul>
+<h3>Rules</h3><ul class="rules"><li>assert!(c) panics when c is false. The report only shows the text of c.</li><li>assert_eq!(a, b) prints left (first) and right (second). assert_ne! [b:panics when they are equal].</li><li>Your own types need #[derive(Debug, PartialEq)] before assert_eq! and assert_ne! can use them.</li><li>E0369 = you used == on a type with no PartialEq.</li><li>E0277 = a type cannot be printed because it has no Debug.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Custom failure messages</h2>
+<p>A failing assert! shows only the text of the condition. You can add your own message after the condition, written like println!, to show the value. With assert_eq! the message is added to the report; left and right stay.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn greeting(name: &amp;str) -&gt; String {
+    String::from(&quot;Hello!&quot;)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greets_carol() {
+        let result = greeting(&quot;Carol&quot;);
+        assert!(
+            result.contains(&quot;Carol&quot;),
+            &quot;Greeting did not contain the name, value was '{}'&quot;,
+            result
+        );
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test tests::greets_carol ... FAILED
+
+failures:
+
+---- tests::greets_carol stdout ----
+
+thread 'tests::greets_carol' panicked at main.rs:12:9:
+Greeting did not contain the name, value was 'Hello!'
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::greets_carol
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>Everything after the condition is the message. It works like println!: a text in quotes, with {} where a value goes, then the values.</li><li>The message is [b:only built when the check fails]. A passing test pays nothing for it.</li><li>Now the report shows the real value, Hello!, and the bug is easy to see: the name is missing.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn add_two(x: i32) -&gt; i32 {
+    x + 3
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds_two() {
+        assert_eq!(add_two(2), 4, &quot;input was {}&quot;, 2);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test tests::adds_two ... FAILED
+
+failures:
+
+---- tests::adds_two stdout ----
+
+thread 'tests::adds_two' panicked at main.rs:11:9:
+assertion `left == right` failed: input was 2
+  left: 5
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::adds_two
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>In assert_eq! the message goes after the two values: assert_eq!(a, b, &quot;text {}&quot;, x).</li><li>The message does not replace anything. It is added after the word failed:, and left and right are still printed.</li><li>Use the message for what the report cannot know: the input, the case, the reason you wrote the check.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>After the condition, extra arguments work like println!: a text in quotes, then the values for the {} holes.</li><li>The first extra argument must be quoted text. A variable on its own is an error.</li><li>In assert_eq! the message comes after the two values and is added after failed:; left and right stay.</li><li>In a loop, put the case in the message. The loop stops at the first failure, and you must know which case it was.</li><li>format argument must be a string literal = the first extra argument was a variable, not quoted text.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Checking for panics with should_panic</h2>
+<p>Some functions must panic on bad input. A test marked #[should_panic] passes only when the code panics. A plain #[should_panic] passes on any panic, so add expected = &quot;text&quot; to match the right one.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn percent(n: u32) -&gt; u32 {
+    if n &gt; 100 {
+        panic!(&quot;percent must be at most 100, got {}&quot;, n);
+    }
+    n
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic]
+    fn rejects_150() {
+        percent(150);
+    }
+
+    #[test]
+    #[should_panic]
+    fn accepts_50() {
+        percent(50);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::accepts_50 - should panic ... FAILED
+test tests::rejects_150 - should panic ... ok
+
+failures:
+
+---- tests::accepts_50 stdout ----
+note: test did not panic as expected at main.rs:20:8
+
+failures:
+    tests::accepts_50
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>#[should_panic] goes next to #[test]. It turns the test around: the test now passes when the code panics.</li><li>rejects_150 panics, so it passes. The report marks it should panic.</li><li>accepts_50 does not panic, so it fails with test did not panic as expected. No panic is a failure.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn percent(n: u32) -&gt; u32 {
+    if n &gt; 100 {
+        panic!(&quot;percent must be at most 100, got {}&quot;, n);
+    }
+    n
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = &quot;got 150&quot;)]
+    fn right_text() {
+        percent(150);
+    }
+
+    #[test]
+    #[should_panic(expected = &quot;Percent&quot;)]
+    fn wrong_case() {
+        percent(150);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::right_text - should panic ... ok
+test tests::wrong_case - should panic ... FAILED
+
+failures:
+
+---- tests::wrong_case stdout ----
+
+thread 'tests::wrong_case' panicked at main.rs:3:9:
+percent must be at most 100, got 150
+note: panic did not contain expected string
+      panic message: &quot;percent must be at most 100, got 150&quot;
+ expected substring: &quot;Percent&quot;
+
+failures:
+    tests::wrong_case
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>expected = &quot;text&quot; checks the panic message. The test passes only if the message contains that text.</li><li>The text is a part of the message, and it can include a value like got 150. [b:Capital letters count]: Percent is not in the message.</li><li>Without expected, any panic passes. With it, only the panic you meant to test can pass.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>#[should_panic] goes next to #[test]. The test passes only when the code panics.</li><li>No panic means the test fails: test did not panic as expected.</li><li>A plain #[should_panic] passes on any panic, even one from a different bug.</li><li>expected = &quot;text&quot; must be a part of the panic message. Capital letters count.</li><li>Pick a part of the message that only the right panic has.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Tests that return Result</h2>
+<p>A test can return Result&lt;(), E&gt; instead of (). Then it can use ? , it passes on Ok(()) and fails on Err. The error type must be printable. A test that returns Result cannot use should_panic.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn parse_number(s: &amp;str) -&gt; Result&lt;i32, std::num::ParseIntError&gt; {
+    s.parse()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_number() -&gt; Result&lt;(), std::num::ParseIntError&gt; {
+        let n = parse_number(&quot;42&quot;)?;
+        assert_eq!(n, 42);
+        Ok(())
+    }
+
+    #[test]
+    fn parses_word() -&gt; Result&lt;(), std::num::ParseIntError&gt; {
+        let n = parse_number(&quot;forty-two&quot;)?;
+        assert_eq!(n, 42);
+        Ok(())
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::parses_number ... ok
+test tests::parses_word ... FAILED
+
+failures:
+
+---- tests::parses_word stdout ----
+Error: ParseIntError { kind: InvalidDigit }
+
+
+failures:
+    tests::parses_word
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>A test can return Result&lt;(), E&gt;. Now ? works inside it, as in any function that returns a Result.</li><li>The test passes when it returns Ok(()) and fails when it returns an Err. parses_word fails here: the ? returns the Err early.</li><li>The report prints Error: and the error value. It does not say panicked at, because [b:nothing panicked].</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn add_two(x: i32) -&gt; i32 {
+    x + 3
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds_two() -&gt; Result&lt;(), String&gt; {
+        if add_two(2) == 4 {
+            Ok(())
+        } else {
+            Err(String::from(&quot;add_two(2) did not give 4&quot;))
+        }
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test tests::adds_two ... FAILED
+
+failures:
+
+---- tests::adds_two stdout ----
+Error: &quot;add_two(2) did not give 4&quot;
+
+
+failures:
+    tests::adds_two
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>The error type can be any type you like. Here it is a String, and you choose the text.</li><li>A failing test prints the error with {:?}. That is why the text has quotes in the report.</li><li>So the error type needs Debug. String and the error types of the standard library already have it.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A test may return Result&lt;(), E&gt;: Ok(()) passes, Err fails, and the report prints Error: ....</li><li>E0277 = you used ? in a function that does not return a Result. Give the test a return type.</li><li>The error type must have Debug, because the report prints it.</li><li>#[should_panic] [b:does not work] on a test that returns a Result.</li><li>To check that a call gives an Err, do not use ?. Use assert!(f(0).is_err()).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Tests run at the same time</h2>
+<p>cargo test runs the tests at the same time, in no promised order. Tests that share a value can fail together though each passes alone. --test-threads=1 only hides this. Flags after -- go to the test program.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::sync::atomic::{AtomicU32, Ordering};
+
+static COUNTER: AtomicU32 = AtomicU32::new(0);
+
+fn next_id() -&gt; u32 {
+    COUNTER.fetch_add(1, Ordering::SeqCst) + 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_first_id() {
+        assert_eq!(next_id(), 1);
+    }
+
+    #[test]
+    fn reads_first_id_again() {
+        assert_eq!(next_id(), 1);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::reads_first_id ... ok
+test tests::reads_first_id_again ... FAILED
+
+failures:
+
+---- tests::reads_first_id_again stdout ----
+
+thread 'tests::reads_first_id_again' panicked at main.rs:20:9:
+assertion `left == right` failed
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::reads_first_id_again
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>A static is one value that the whole program shares, for the whole run. Chapter 20 covers this fully, in part 1. This is the same file. This time the tests run the way cargo test runs them by default: all at the same time.</li><li>The counter gives 1 to one test and 2 to the other. Exactly one test fails, but which one can change from run to run.</li><li>The bug is not the order. Both tests use [b:one shared counter]. Running them one by one only hides it.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>use std::sync::atomic::{AtomicU32, Ordering};
+
+fn next_id(counter: &amp;AtomicU32) -&gt; u32 {
+    counter.fetch_add(1, Ordering::SeqCst) + 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_first_id() {
+        let counter = AtomicU32::new(0);
+        assert_eq!(next_id(&amp;counter), 1);
+    }
+
+    #[test]
+    fn reads_first_id_again() {
+        let counter = AtomicU32::new(0);
+        assert_eq!(next_id(&amp;counter), 1);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::reads_first_id ... ok
+test tests::reads_first_id_again ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>The function now gets the counter as a parameter. Each test makes its own counter, so nothing is shared.</li><li>Run at the same time, both tests pass, every time. They cannot disturb each other.</li><li>This is the real fix: no shared state. The flag --test-threads=1 would give the same green, but it hides the problem instead of removing it.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Tests run at the same time by default, in no promised order.</li><li>A value that tests share (a static, a file) can break them. Each test passes alone and they fail together.</li><li>cargo test -- --test-threads=1 runs one test at a time, in the order of the names. It [b:hides the problem]. It does not fix it.</li><li>In cargo test add -- --test-threads=1, cargo reads add. The test program reads what comes after --.</li><li>The real fix: no shared state. Give each test its own value.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · Output, filters and ignored tests</h2>
+<p>The test program hides what passing tests print, runs only the tests whose full name contains your filter, and skips tests marked #[ignore] unless you ask. Each of these is a flag after --.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>fn prints_and_returns_10(a: i32) -&gt; i32 {
+    println!(&quot;I got the value {a}&quot;);
+    10
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn this_test_will_pass() {
+        let value = prints_and_returns_10(4);
+        assert_eq!(10, value);
+    }
+
+    #[test]
+    fn this_test_will_fail() {
+        let value = prints_and_returns_10(8);
+        assert_eq!(5, value);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::this_test_will_fail ... FAILED
+test tests::this_test_will_pass ... ok
+
+successes:
+
+---- tests::this_test_will_pass stdout ----
+I got the value 4
+
+
+successes:
+    tests::this_test_will_pass
+
+failures:
+
+---- tests::this_test_will_fail stdout ----
+I got the value 8
+
+thread 'tests::this_test_will_fail' panicked at main.rs:19:9:
+assertion `left == right` failed
+  left: 5
+ right: 10
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::this_test_will_fail
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>The test program catches what the tests print. A test that fails shows its output in the report, so I got the value 8 is always there.</li><li>A test that passes keeps its output hidden. This run used the flag -- --show-output, so I got the value 4 is shown too, in a successes: section.</li><li>Without the flag you would see only the line of the failing test.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>fn add_two(a: i32) -&gt; i32 {
+    a + 2
+}
+
+fn reach_server() -&gt; bool {
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn add_two_and_two() {
+        assert_eq!(4, add_two(2));
+    }
+
+    #[test]
+    fn add_three_and_two() {
+        assert_eq!(5, add_two(3));
+    }
+
+    #[test]
+    fn one_hundred() {
+        assert_eq!(102, add_two(100));
+    }
+
+    #[test]
+    #[ignore]
+    fn expensive_test() {
+        assert_eq!(1002, add_two(1000));
+    }
+
+    #[test]
+    #[ignore = &quot;needs network&quot;]
+    fn net_test() {
+        assert!(reach_server());
+    }
+}
+
+#[cfg(test)]
+mod network {
+    use super::*;
+
+    #[test]
+    fn ping() {
+        assert_eq!(3, add_two(1));
+    }
+
+    #[test]
+    fn connect() {
+        assert_eq!(4, add_two(2));
+    }
+}
+
+#[cfg(test)]
+mod disk {
+    use super::*;
+
+    #[test]
+    fn read() {
+        assert_eq!(5, add_two(3));
+    }
+
+    #[test]
+    fn network_cache() {
+        assert_eq!(6, add_two(4));
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 3 tests
+test disk::network_cache ... ok
+test network::connect ... ok
+test network::ping ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out
+
+</pre>
+<ul class="read"><li>The same file as before. This time the run is cargo test network: the word network is a filter.</li><li>A filter is a piece of the full test name. The full name is the module path and the name together, like disk::network_cache.</li><li>So 3 tests run, not 2. disk::network_cache has network in its name too. The other 6 are counted as filtered out.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>fn add_two(a: i32) -&gt; i32 {
+    a + 2
+}
+
+fn reach_server() -&gt; bool {
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn add_two_and_two() {
+        assert_eq!(4, add_two(2));
+    }
+
+    #[test]
+    fn add_three_and_two() {
+        assert_eq!(5, add_two(3));
+    }
+
+    #[test]
+    fn one_hundred() {
+        assert_eq!(102, add_two(100));
+    }
+
+    #[test]
+    #[ignore]
+    fn expensive_test() {
+        assert_eq!(1002, add_two(1000));
+    }
+
+    #[test]
+    #[ignore = &quot;needs network&quot;]
+    fn net_test() {
+        assert!(reach_server());
+    }
+}
+
+#[cfg(test)]
+mod network {
+    use super::*;
+
+    #[test]
+    fn ping() {
+        assert_eq!(3, add_two(1));
+    }
+
+    #[test]
+    fn connect() {
+        assert_eq!(4, add_two(2));
+    }
+}
+
+#[cfg(test)]
+mod disk {
+    use super::*;
+
+    #[test]
+    fn read() {
+        assert_eq!(5, add_two(3));
+    }
+
+    #[test]
+    fn network_cache() {
+        assert_eq!(6, add_two(4));
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 2 tests
+test tests::expensive_test ... ok
+test tests::net_test ... FAILED
+
+failures:
+
+---- tests::net_test stdout ----
+
+thread 'tests::net_test' panicked at main.rs:37:9:
+assertion failed: reach_server()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::net_test
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out
+
+</pre>
+<ul class="read"><li>Again the same file. The run is cargo test -- --ignored: only the tests marked #[ignore] run.</li><li>expensive_test passes. net_test fails, because reach_server() gives false here. The other 7 tests are filtered out.</li><li>A plain run skips the ignored tests but still builds them. A test marked ignored is a promise: run me when you ask for me.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A plain run skips #[ignore] tests, counts them as ignored, and still builds them. -- --ignored runs only them. -- --include-ignored runs everything.</li><li>A filter is a piece of the full name, module::test. Case matters. --exact needs the whole name. --skip text leaves matching tests out.</li><li>A skipped or filtered test counts as filtered out, not as ignored.</li><li>A passing test keeps its output hidden. A failing test shows it. -- --show-output shows all.</li><li>Test the value a function returns, not the text it prints.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · Where unit tests live: #[cfg(test)] and private functions</h2>
+<p>A unit test sits in a module named tests, marked #[cfg(test)], so a plain build leaves it out. That module is a child of the code it tests, so it can call private functions. A sibling module cannot.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>pub fn add_two(a: usize) -&gt; usize {
+    internal_adder(a, 2)
+}
+
+fn internal_adder(left: usize, right: usize) -&gt; usize {
+    left + right
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn internal() {
+        let result = internal_adder(2, 2);
+        assert_eq!(result, 4);
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test tests::internal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>internal_adder has no pub, and the test still calls it. The module tests is written inside this file, so it is a child of the file's module.</li><li>A child module can use every item of the modules above it, private ones too. The line use super::*; brings those names in.</li><li>So a unit test can check a private helper directly. A module next to tests could not (see the next cards).</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn double(a: i32) -&gt; i32 {
+    a * 2
+}
+
+fn main() {
+    println!(&quot;{}&quot;, double(21));
+}
+
+#[cfg(test)]
+fn sample() -&gt; i32 {
+    4
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn doubles_sample() {
+        assert_eq!(8, double(sample()));
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test tests::doubles_sample ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>#[cfg(test)] means: this item exists only in a test build. Here it is on the module tests and on the helper sample.</li><li>A plain build, like cargo run, does not contain sample or tests at all. The other direction is #[cfg(not(test))]: the next item exists in a plain build and is left out of a test build. That is how you swap a real value for a test value: a now_secs() clock can return the real time in a plain build and a fixed 1000 in a test build.</li><li>It is [b:about the build, not about privacy]. The test module sees private functions because it is a child, not because of cfg(test).</li></ul>
+<h3>Rules</h3><ul class="rules"><li>#[cfg(test)] marks code that exists only in a test build. A plain build leaves it out, so main must not use it.</li><li>The tests module is a child of the code it tests. A child sees private items, and use super::*; brings them in.</li><li>A module next to the code, not inside it, sees only pub items. A private call from there is E0603.</li><li>cfg!(test) is a bool: false in a plain run, true in a test build.</li><li>Tests run as a debug build: 255u8 + 1 panics, because a debug build checks for overflow. A --release build does not check, so the same line wraps to 0.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · Integration tests: the tests folder</h2>
+<p>A file in the tests folder is a separate crate. It uses your library like an outside user: it must name the crate, and it sees only pub items. It needs no #[cfg(test)]. It catches mistakes a unit test cannot see: a missing pub, a renamed public item, a module wired the wrong way.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>// src/lib.rs
+pub fn add_two(a: usize) -&gt; usize {
+    internal_adder(a, 2)
+}
+
+fn internal_adder(left: usize, right: usize) -&gt; usize {
+    left + right
+}
+
+// tests/integration_test.rs
+#[test]
+fn it_adds_two() {
+    let result = add_two(2);
+    assert_eq!(result, 4);
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0425]: cannot find function `add_two` in this scope
+ --&gt; main.rs:3:18
+  |
+3 |     let result = add_two(2);
+  |                  ^^^^^^^ not found in this scope
+  |
+help: consider importing this function
+  |
+1 + use adder::add_two;
+  |</pre>
+<ul class="read"><li>The use adder::add_two; line is missing, and the compiler says E0425: it cannot find add_two.</li><li>Each file in the tests folder is built as its own crate, next to your library. A new crate starts with nothing in scope.</li><li>So you name the library with use, like an outside user would. This checks what a user can really do: unit tests check internals, and this catches a missing pub, a renamed public item, or a module wired the wrong way.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>// src/lib.rs
+pub fn add_two(a: usize) -&gt; usize {
+    internal_adder(a, 2)
+}
+
+fn internal_adder(left: usize, right: usize) -&gt; usize {
+    left + right
+}
+
+// tests/integration_test.rs
+use adder::internal_adder;
+
+#[test]
+fn it_adds() {
+    assert_eq!(4, internal_adder(2, 2));
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0603]: function `internal_adder` is private
+ --&gt; main.rs:1:12
+  |
+1 | use adder::internal_adder;
+  |            ^^^^^^^^^^^^^^ private function
+  |
+note: the function `internal_adder` is defined here
+ --&gt; /private&lt;tmp&gt;/ch11-tpgk56/p-jzYRpw/lib.rs:5:1
+  |
+5 | fn internal_adder(left: usize, right: usize) -&gt; usize {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>
+<ul class="read"><li>This time the use line is there, but the function is private in the library. The error is E0603: the function is private.</li><li>Inside src/lib.rs the tests module was a child, so private was fine. A tests folder file is another crate, and another crate sees only pub items.</li><li>That is why it catches a different kind of mistake: an internal rename or a missing pub shows up here even when every unit test still passes.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Each file in the tests folder is its own crate. Name your library with use libname::....</li><li>It sees only pub items, and every module on the path must be pub too. A private call is E0603.</li><li>The library is built as a normal library for these tests, so its #[cfg(test)] items are [b:not there] (E0433).</li><li>Files in the tests folder are built only by cargo test: they need no #[cfg(test)] and no mod tests.</li><li>cargo test --test name runs one file of the tests folder.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · Shared helpers and programs with only main.rs</h2>
+<p>Every file directly in tests is a crate, so a shared helper file becomes an empty test crate: put it in tests/common/mod.rs. A project with only main.rs has no library for tests to use: move the logic into lib.rs.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>// src/lib.rs
+pub fn add_two(a: usize) -&gt; usize {
+    a + 2
+}
+
+// tests/integration_test.rs
+use adder::add_two;
+
+mod common {
+    pub fn setup() -&gt; usize {
+        2
+    }
+}
+
+#[test]
+fn it_adds_two() {
+    assert_eq!(common::setup() + 2, add_two(2));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test it_adds_two ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>The helper lives in mod common, inside the test file, and it is pub. The test calls it as common::setup().</li><li>In a real project you write mod common; in the test file and put the code in tests/common/mod.rs. It is the same module, read from a file.</li><li>Real cargo test runs this layout with no common section: only files directly in tests are test crates, and a subfolder is not.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>// tests/it.rs. The project has only src/main.rs (it holds fn main and pub fn add_two). There is no src/lib.rs.
+use myproject::add_two;
+
+#[test]
+fn it_adds_two() {
+    assert_eq!(4, add_two(2));
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0432]: unresolved import `myproject`
+ --&gt; main.rs:2:5
+  |
+2 | use myproject::add_two;
+  |     ^^^^^^^^^ use of unresolved module or unlinked crate `myproject`
+  |
+  = help: you might be missing a crate named `myproject`</pre>
+<ul class="read"><li>The test names myproject, but the compiler says E0432: it cannot find that crate to import from.</li><li>A project with only src/main.rs is a binary crate. [b:A binary exports nothing], so a file in tests has nothing to use, even if the function is pub.</li><li>Real cargo gives the same error for this layout. The fix is to move the logic into src/lib.rs.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Every file directly in tests is a crate, so tests/common.rs shows up as a section with 0 tests.</li><li>Put shared helpers in tests/common/mod.rs and write mod common; in each test file that needs them. A subfolder is not a crate.</li><li>Helper functions must be pub, or the test file gets E0603.</li><li>A project with only main.rs has nothing for tests to use (E0432). Put the logic in src/lib.rs and keep main.rs thin.</li><li>Unit tests written inside main.rs still work.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Mutant hunter</h2>
+<p>Four small functions, each with hidden bugs. You write the tests. Your tests must pass on the real function and fail on every buggy copy. Do the steps in order.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch11.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

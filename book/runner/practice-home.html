@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · Holy Crab</title>
+<link rel="stylesheet" href="/learn/app.css">
+<style>.prac-q { margin: 4px 0 0; max-width: 78ch; font-size: .92rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; } .prac-q b { color: var(--ink); font-weight: 600; }</style>
+</head>
+<body>
+<div id="appbar" data-page-name="Practice"></div>
+<main class="wrap">
+  <header class="page-head">
+    <div class="hero">
+      <h1>Practice that <em>sticks</em></h1>
+      <p class="page-sub">Your wrong answers by chapter, and a way back into each chapter's review cards.</p>
+    </div>
+  </header>
+  <div id="practice" class="practice-body" aria-live="polite">
+    <section class="panel"><p class="muted">Loading Practice…</p></section>
+  </div>
+</main>
+<script src="/learn/app.js"></script>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const STATE_TEXT = { ready: 'Not started', progress: 'In progress', done: 'Done', todo: 'Soon', skipped: 'Skipped' };
+  const pad = (n) => String(n).padStart(2, '0');
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const em = (text) => { const n = document.createElement('em'); n.textContent = text; return n; };
+  const num = (title) => BBApp.chapterNumber(title);
+  const ctitle = (title) => String(title || '').replace(/^Ch\s*\d+(?:\s*[–-]\s*\d+)?\s*/, '').replace(/\s*\(skim\)\s*$/, '');
+
+  let books = [], due = [], gotchas = [], settings = null;
+
+  const prefOf = (it) => ((settings && settings.chapters) || []).find((c) => Number(c.number) === it.number) || {};
+  const dueOf = (it) => due.filter((d) => it.lesson && String(d.url || '').split('#')[0] === it.lesson);
+  const gotchasOf = (it) => (gotchas.find((g) => g.lesson === it.lesson) || { gotchas: [] }).gotchas;
+  function stateOf(it) {
+    const p = prefOf(it);
+    if (p.mode === 'skip') return 'skipped';
+    return it.state;
+  }
+
+  function panel(title, sub) {
+    const sec = el('section', 'panel prac-panel');
+    const head = el('div', 'panel-head');
+    const left = el('div');
+    const h = el('h2', 'panel-title');
+    h.append(title[0], em(title[1]));
+    left.append(h);
+    if (sub) left.append(el('p', 'panel-sub', sub));
+    head.append(left);
+    sec.append(head);
+    return sec;
+  }
+
+  function mistakeRow(it, g) {
+    const li = el('li', 'prac-mistake');
+    li.dataset.question = g.key;
+    const main = el('div', 'prac-mistake-main');
+    main.append(el('span', 'kicker', 'Mistake' + (g.section ? ' · ' + g.section : '')));
+    const link = el('a', 'prac-mistake-part', g.context || (g.part ? 'Part ' + g.part : 'Open the chapter'));
+    link.href = it.lesson + (g.part ? '#partno/' + g.part : '');
+    main.append(link);
+    if (g.question) main.append(el('p', 'prac-q', g.question));
+    if (g.picked) { const p = el('p', 'prac-q'); p.append(Object.assign(document.createElement('b'), { textContent: 'Your answer: ' }), g.picked); main.append(p); }
+    li.append(main);
+    return li;
+  }
+
+  function mistakesPanel(book) {
+    const sec = panel(['Your ', 'mistakes'], 'Wrong answers, by chapter. A right answer in a review takes the mistake out again. Each row opens the part it came from.');
+    let total = 0;
+    for (const it of book.items) {
+      const list = it.lesson ? gotchasOf(it) : [];
+      if (!list.length) continue;
+      total += list.length;
+      const box = el('div', 'prac-mistakes-ch');
+      box.dataset.chapter = String(it.number);
+      const head = el('div', 'prac-mistakes-head');
+      head.append(el('h3', null, 'Ch ' + pad(it.number) + ' ' + it.title));
+      head.append(el('span', 'calm', list.length + (list.length === 1 ? ' wrong answer' : ' wrong answers')));
+      const ul = el('ul', 'prac-mistakes');
+      ul.append(...list.map((g) => mistakeRow(it, g)));
+      box.append(head, ul);
+      sec.append(box);
+    }
+    if (!total) sec.append(el('p', 'prac-empty muted', 'No mistakes yet. A wrong answer in a chapter lands here.'));
+    return sec;
+  }
+
+  function standRow(it) {
+    const state = stateOf(it), d = dueOf(it);
+    const done = it.progress ? Number(it.progress.done) || 0 : 0, totalSteps = it.progress ? Number(it.progress.total) || 0 : 0;
+    const li = el('li', 'prac-stand-row');
+    li.dataset.chapter = String(it.number);
+    const main = el('div', 'prac-stand-main');
+    main.append(el('span', 'prac-stand-kicker', 'Ch ' + pad(it.number)));
+    const name = el(it.lesson ? 'a' : 'span', 'prac-stand-name', it.title);
+    if (it.lesson) name.href = it.lesson;
+    const stateEl = el('span', 'prac-state', STATE_TEXT[state] || state);
+    stateEl.dataset.state = state === 'progress' ? 'in progress' : state;
+    main.append(name, stateEl);
+
+    const progress = el('div', 'prac-stand-progress');
+    const bar = el('div', 'bar');
+    const fill = el('i');
+    fill.style.width = (totalSteps ? Math.min(100, Math.round(done / totalSteps * 100)) : 0) + '%';
+    bar.append(fill);
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', 'Steps done in ' + it.title);
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', String(Math.max(totalSteps, 1)));
+    bar.setAttribute('aria-valuenow', String(done));
+    const meta = el('div', 'prac-stand-meta');
+    meta.append(el('span', null, totalSteps ? done + '/' + totalSteps + ' steps' : 'No steps'));
+    meta.append(el('span', d.length ? 'prac-due' : 'calm', d.length ? d.length + ' due' : 'No reviews due'));
+    progress.append(bar, meta);
+
+    const action = el('div', 'prac-stand-act');
+    if (it.lesson && (d.length || done > 0)) {
+      const a = el('a', 'prac-practise', 'Practise');
+      a.href = d.length && d[0].url ? d[0].url : it.lesson + '#review';
+      a.title = d.length ? 'Open this chapter at its next due review' : 'Open this chapter\'s review cards';
+      action.append(a);
+    }
+    li.append(main, progress, action);
+    return li;
+  }
+
+  function standPanel(book) {
+    const sec = panel(['Where you ', 'stand'], 'Steps done and reviews due in each chapter. Practise opens the review cards a chapter already has.');
+    const list = el('ul', 'prac-stand');
+    list.append(...book.items.map(standRow));
+    sec.append(list);
+    return sec;
+  }
+
+  try {
+    const [b, raw, prac, st] = await Promise.all([
+      BBApp.loadOverview(),
+      BBApp.api('/api/learn/overview'),
+      BBApp.api('/api/learn/practice'),
+      BBApp.api('/api/learn/planner/settings').catch(() => null),
+    ]);
+    books = b; due = raw.reviewDue || []; gotchas = prac.chapters || []; settings = st;
+    const host = $('practice');
+    if (!books.length) { host.replaceChildren(panel(['No ', 'chapters'], 'Nothing to practise until a chapter exists.')); return; }
+    host.replaceChildren(...books.flatMap((book) => [mistakesPanel(book), standPanel(book)]));
+  } catch (e) {
+    const box = el('section', 'panel prac-panel');
+    box.append(el('h2', 'panel-title', 'Could not load Practice'), el('p', 'muted', e.message));
+    $('practice').replaceChildren(box);
+  }
+})();
+</script>
+</body>
+</html>

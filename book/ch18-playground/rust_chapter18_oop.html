@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP and trait objects</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 18</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">18</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 18</p><p class="hero-title" id="lesson-title">OOP and trait <em>objects</em></p><p class="hero-sub">11 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Encapsulation: private fields, public methods</h2>
+<p>Some values must stay in step: a list and its average. If any code can change the list directly, the average goes stale. Rust lets a type keep its fields private and offer only public methods that keep the rule true. The compiler checks it.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>mod stats {
+    pub struct AveragedCollection {
+        list: Vec&lt;i32&gt;,
+        average: f64,
+    }
+
+    impl AveragedCollection {
+        pub fn new() -&gt; AveragedCollection {
+            AveragedCollection { list: Vec::new(), average: 0.0 }
+        }
+
+        pub fn add(&amp;mut self, value: i32) {
+            self.list.push(value);
+            self.update_average();
+        }
+
+        pub fn remove(&amp;mut self) -&gt; Option&lt;i32&gt; {
+            let result = self.list.pop();
+            match result {
+                Some(value) =&gt; {
+                    self.update_average();
+                    Some(value)
+                }
+                None =&gt; None,
+            }
+        }
+
+        pub fn average(&amp;self) -&gt; f64 {
+            self.average
+        }
+
+        fn update_average(&amp;mut self) {
+            let total: i32 = self.list.iter().sum();
+            self.average = total as f64 / self.list.len() as f64;
+        }
+    }
+}
+
+use stats::AveragedCollection;
+
+fn main() {
+    let mut c = AveragedCollection::new();
+    c.add(2);
+    c.add(4);
+    c.add(12);
+    println!(&quot;average {}&quot;, c.average());
+    c.remove();
+    println!(&quot;average {}&quot;, c.average());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">average 6
+average 3
+</pre>
+<ul class="read"><li>The fields list and average have no pub, so they are private: only code inside mod stats may touch them. main is outside the module.</li><li>The methods have pub, so main can call them. Every way to change the list (add, remove) also calls update_average, so the two values always agree. update_average is private too: it is a helper.</li><li>Hiding the fields behind methods like this is called encapsulation. You could store the list in another way and main would not need to change.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line in main                       who may touch `list`      state of the type
+
+  AveragedCollection::new()          only code in mod stats   list [], average 0
+  c.add(2); c.add(4); c.add(12)      add -&gt; update_average     list [2, 4, 12], average 6
+  c.remove()                         remove -&gt; update_average  list [2, 4], average 3
+  c.list.push(9)  (not written)      main is outside: refused  the rule cannot break
+
+fixed:      every change to the list goes through a pub method, which also updates the average
+not fixed:  nothing: this type has only one rule to keep
+</code></pre>
+<ul class="read"><li>Read the middle column. Only the methods of the type change list, and each one also fixes average.</li><li>The 4th row is a line that is not in the program. If it were, the compiler would refuse it, so the list and the average cannot drift apart.</li><li>The last rows say what is fixed: the rule that the average matches the list holds after every call.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A field without pub is private: only code in the same module can use it.</li><li>Make the fields private and offer pub methods. This is called encapsulation.</li><li>Every method that changes the data also keeps the rule true (here: the average).</li><li>E0616 = a private field was used from code outside its module.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · No inheritance: default methods and generics</h2>
+<p>Other languages share code with inheritance: a Cat class inherits from an Animal class. Rust has no inheritance. A trait can hold a default method that every type gets for free, and a generic function works for every type with the trait.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait Animal {
+    fn name(&amp;self) -&gt; String;
+
+    fn describe(&amp;self) -&gt; String {
+        format!(&quot;{} is an animal&quot;, self.name())
+    }
+}
+
+struct Dog {
+    name: String,
+}
+
+struct Cat {
+    name: String,
+}
+
+impl Animal for Dog {
+    fn name(&amp;self) -&gt; String {
+        self.name.clone()
+    }
+}
+
+impl Animal for Cat {
+    fn name(&amp;self) -&gt; String {
+        self.name.clone()
+    }
+
+    fn describe(&amp;self) -&gt; String {
+        format!(&quot;{} purrs&quot;, self.name())
+    }
+}
+
+fn intro&lt;T: Animal&gt;(pet: &amp;T) {
+    println!(&quot;{}&quot;, pet.describe());
+}
+
+fn main() {
+    intro(&amp;Dog { name: String::from(&quot;Rex&quot;) });
+    intro(&amp;Cat { name: String::from(&quot;Tom&quot;) });
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">Rex is an animal
+Tom purrs
+</pre>
+<ul class="read"><li>describe in the trait has a body. This is a default method: every type that implements Animal gets it for free. Dog writes only name and uses the default.</li><li>Cat writes its own describe. This is an override: the type's own version wins over the default.</li><li>intro&lt;T: Animal&gt; works for any type that has the trait. One function, many types: this is polymorphism. Rust has no inheritance: sharing comes from default methods, and &quot;many types&quot; comes from generics and traits.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>call                       which describe runs        why
+
+  intro(&amp;dog)        the trait's default body   Dog has no describe of its own
+  intro(&amp;cat)        Cat's own describe         the type's version replaces the default
+  Dog.name()                 Dog's name                 the trait asks every type to write it
+
+fixed:      a type may use the default or override it, but it must write every method that has no body
+not fixed:  nothing: both calls above are decided by the type
+</code></pre>
+<ul class="read"><li>Read the &quot;why&quot; column. A method with a body in the trait is a choice: use it or replace it.</li><li>A method without a body (name) has no default, so every type must write it.</li><li>The last rows say what is fixed: which version runs is decided by the type and nothing else.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Rust has no inheritance. A trait method with a body is a default method: every type gets it for free.</li><li>A type may override the default by writing its own version in its impl.</li><li>A method without a body must be written by every type, or the impl is incomplete.</li><li>A generic function with a bound like T: Animal works with many types: this is polymorphism in Rust.</li><li>E0599 = no method with that name exists for the type (here: the type does not implement the trait).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Generics hold one type</h2>
+<p>A generic Screen&lt;T&gt; works for any one type with the trait Draw. But inside one Screen every item has the same type T. A list of two different kinds of item needs another tool.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait Draw {
+    fn draw(&amp;self) -&gt; String;
+}
+
+struct Button {
+    label: String,
+}
+
+struct SelectBox {
+    width: u32,
+}
+
+impl Draw for Button {
+    fn draw(&amp;self) -&gt; String {
+        format!(&quot;button {}&quot;, self.label)
+    }
+}
+
+impl Draw for SelectBox {
+    fn draw(&amp;self) -&gt; String {
+        format!(&quot;select box {} wide&quot;, self.width)
+    }
+}
+
+struct Screen&lt;T: Draw&gt; {
+    components: Vec&lt;T&gt;,
+}
+
+impl&lt;T: Draw&gt; Screen&lt;T&gt; {
+    fn run(&amp;self) {
+        for item in self.components.iter() {
+            println!(&quot;{}&quot;, item.draw());
+        }
+    }
+}
+
+fn show&lt;S: Draw&gt;(item: &amp;S) -&gt; String {
+    item.draw()
+}
+
+fn main() {
+    println!(&quot;{}&quot;, show(&amp;Button { label: String::from(&quot;OK&quot;) }));
+
+    let boxes = Screen {
+        components: vec![SelectBox { width: 10 }, SelectBox { width: 20 }],
+    };
+    boxes.run();
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">button OK
+select box 10 wide
+select box 20 wide
+</pre>
+<ul class="read"><li>show&lt;S: Draw&gt; is one function written once. The compiler makes a copy of it for every type it is used with: one for Button, one for SelectBox. This is the monomorphization from chapter 10.</li><li>Because the compiler makes a separate copy per type, it knows at compile time which draw each copy calls. This is called static dispatch: the method is picked before the program runs.</li><li>Screen&lt;T&gt; is the same: boxes is a Screen&lt;SelectBox&gt;, so its Vec holds SelectBox values and nothing else. A Screen&lt;Button&gt; would be a different type.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>what you write              what the compiler makes
+
+  show&lt;S: Draw&gt;               show for Button      calls Button's draw
+                              show for SelectBox   calls SelectBox's draw
+  Screen&lt;T: Draw&gt;             Screen&lt;SelectBox&gt;    Vec&lt;SelectBox&gt;: one type inside
+                              Screen&lt;Button&gt;       Vec&lt;Button&gt;: one type inside
+
+fixed:      every Vec&lt;T&gt; holds exactly one type, chosen when the code is compiled
+not fixed:  nothing: no card here asks about speed
+</code></pre>
+<ul class="read"><li>The left column is code you write once. The right column is what the compiler builds from it.</li><li>Each copy on the right is a plain, ordinary function or type with no generics left: this is why the call is known at compile time.</li><li>Read the last rows: inside one Screen all items are of one type. This is what the next card tests.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A generic Vec&lt;T&gt; holds values of one type T. Both types having the trait is not enough.</li><li>The compiler makes one copy of generic code per type: the method is chosen when the program is compiled. This is static dispatch.</li><li>Two different types in one Vec need another tool.</li><li>E0308 = mismatched types: a value has a different type than the one expected.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · dyn Trait: one Vec, many types</h2>
+<p>Write Box&lt;dyn Draw&gt; and the list holds &quot;any value that implements Draw&quot;, of any type. Different types now fit in one Vec.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait Draw {
+    fn draw(&amp;self) -&gt; String;
+}
+
+struct Button {
+    label: String,
+}
+
+struct SelectBox {
+    width: u32,
+}
+
+impl Draw for Button {
+    fn draw(&amp;self) -&gt; String {
+        format!(&quot;button {}&quot;, self.label)
+    }
+}
+
+impl Draw for SelectBox {
+    fn draw(&amp;self) -&gt; String {
+        format!(&quot;select box {} wide&quot;, self.width)
+    }
+}
+struct Screen {
+    components: Vec&lt;Box&lt;dyn Draw&gt;&gt;,
+}
+
+impl Screen {
+    fn run(&amp;self) {
+        for item in self.components.iter() {
+            println!(&quot;{}&quot;, item.draw());
+        }
+    }
+}
+
+fn main() {
+    let screen = Screen {
+        components: vec![
+            Box::new(Button { label: String::from(&quot;OK&quot;) }),
+            Box::new(SelectBox { width: 10 }),
+            Box::new(Button { label: String::from(&quot;Cancel&quot;) }),
+        ],
+    };
+    screen.run();
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">button OK
+select box 10 wide
+button Cancel
+</pre>
+<ul class="read"><li>Screen is no longer generic. Its list is Vec&lt;Box&lt;dyn Draw&gt;&gt;: a list of boxes, each holding some value that implements Draw. dyn Draw is a trait object: &quot;some value of any type that implements Draw&quot;.</li><li>Different types have different sizes, but every Box&lt;dyn Draw&gt; has the same size, whatever type is inside: it is a pointer to the value. That is why the Vec holds boxes: every item in a Vec must have the same size.</li><li>The loop calls item.draw() on each box and gets the version of draw that belongs to the real type inside. The order of the output is the order of the list.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>index   the Vec holds       what is inside the box     type of the Vec item
+
+  0       a Box               Button &quot;OK&quot;                Box&lt;dyn Draw&gt;
+  1       a Box               SelectBox 10               Box&lt;dyn Draw&gt;
+  2       a Box               Button &quot;Cancel&quot;            Box&lt;dyn Draw&gt;
+
+fixed:      one item type (Box&lt;dyn Draw&gt;), so one Vec; the order is the order written
+not fixed:  nothing: this program has one answer
+</code></pre>
+<ul class="read"><li>The last column is the same on every row. That is how different kinds fit: the list does not care what is inside the box, only that it implements Draw.</li><li>The &quot;what is inside&quot; column differs on each row. The box hides the real type but remembers which draw belongs to it.</li><li>The bottom rows say what is fixed: one item type for the whole list.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Box&lt;dyn Draw&gt; holds any value whose type implements Draw. dyn Draw is a trait object.</li><li>Vec&lt;Box&lt;dyn Draw&gt;&gt; can hold values of different types in one list. Each item must have the trait.</li><li>The Box is needed because items in a Vec need one known size.</li><li>E0277 = a trait bound is not satisfied: the type does not implement the trait that is required here.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Two ways to call: static and dynamic dispatch</h2>
+<p>A generic function and a function with &amp;dyn Draw give the same output. What differs is when the method is chosen: when the program is compiled, or while it runs.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait Draw {
+    fn draw(&amp;self) -&gt; String;
+}
+
+struct Button {
+    label: String,
+}
+
+struct SelectBox {
+    width: u32,
+}
+
+impl Draw for Button {
+    fn draw(&amp;self) -&gt; String {
+        format!(&quot;button {}&quot;, self.label)
+    }
+}
+
+impl Draw for SelectBox {
+    fn draw(&amp;self) -&gt; String {
+        format!(&quot;select box {} wide&quot;, self.width)
+    }
+}
+
+fn by_generic&lt;T: Draw&gt;(item: &amp;T) -&gt; String {
+    item.draw()
+}
+
+fn by_dyn(item: &amp;dyn Draw) -&gt; String {
+    item.draw()
+}
+
+fn main() {
+    let b = Button { label: String::from(&quot;OK&quot;) };
+    let s = SelectBox { width: 10 };
+    println!(&quot;{}&quot;, by_generic(&amp;b));
+    println!(&quot;{}&quot;, by_generic(&amp;s));
+    println!(&quot;{}&quot;, by_dyn(&amp;b));
+    println!(&quot;{}&quot;, by_dyn(&amp;s));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">button OK
+select box 10 wide
+button OK
+select box 10 wide
+</pre>
+<ul class="read"><li>by_generic is static dispatch: the compiler makes one copy for Button and one for SelectBox, and each copy has its draw call fixed before the program runs.</li><li>by_dyn is dynamic dispatch: there is only one copy of the function. The reference &amp;dyn Draw carries a pointer to the value and a pointer to the vtable, a small table that lists the draw of the real type. The program looks draw up in the table while it runs.</li><li>The output is the same either way. The difference is when the method is chosen. A trait object has no known size, so it is always used behind a pointer: &amp;dyn Draw or Box&lt;dyn Draw&gt;.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>call              what the function receives                     how draw is found
+
+  by_generic(&amp;b)    &amp;Button                                        fixed at compile time: Button's draw
+  by_dyn(&amp;b)        pointer to b + pointer to Button's vtable      looked up in the vtable at run time
+  by_dyn(&amp;s)        pointer to s + pointer to SelectBox's vtable   looked up in the vtable at run time
+
+fixed:      the output of all four calls in the program: it does not change
+not fixed:  nothing in this card asks about speed
+</code></pre>
+<ul class="read"><li>In the generic call the type is known, so the compiler can write the call straight into the program.</li><li>In the dyn calls the function does not know the type. The second pointer, the one to the vtable, tells it where to find draw.</li><li>The last row says what is fixed: the output. Both ways give the same text.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Static dispatch (generics): the method is chosen when the program is compiled. One copy of the code per type.</li><li>Dynamic dispatch (dyn): the method is chosen while the program runs, from the vtable. One copy of the code for all types.</li><li>The output is the same either way. Only the way the method is found differs.</li><li>A dyn Trait has no known size, so it is always used behind a pointer: &amp;dyn Trait or Box&lt;dyn Trait&gt;.</li><li>E0277 = a trait bound is not met. Here the missing bound is a known size: the size of this type is not known, so it cannot be a parameter or a local value.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Not every trait can be a dyn</h2>
+<p>A trait can only be used as dyn Trait when every method has a shape that is the same for all types: for example, no method may return Self, and no method may have its own generic type parameter. Such a trait is dyn compatible.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait Dup {
+    fn duplicate(&amp;self) -&gt; Box&lt;dyn Dup&gt;;
+    fn label(&amp;self) -&gt; String;
+}
+
+struct Coin {
+    value: u32,
+}
+
+struct Note {
+    value: u32,
+}
+
+impl Dup for Coin {
+    fn duplicate(&amp;self) -&gt; Box&lt;dyn Dup&gt; {
+        Box::new(Coin { value: self.value })
+    }
+
+    fn label(&amp;self) -&gt; String {
+        format!(&quot;coin {}&quot;, self.value)
+    }
+}
+
+impl Dup for Note {
+    fn duplicate(&amp;self) -&gt; Box&lt;dyn Dup&gt; {
+        Box::new(Note { value: self.value })
+    }
+
+    fn label(&amp;self) -&gt; String {
+        format!(&quot;note {}&quot;, self.value)
+    }
+}
+
+fn main() {
+    let purse: Vec&lt;Box&lt;dyn Dup&gt;&gt; = vec![Box::new(Coin { value: 5 }), Box::new(Note { value: 20 })];
+    for item in purse.iter() {
+        let copy = item.duplicate();
+        println!(&quot;{}&quot;, copy.label());
+    }
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">coin 5
+note 20
+</pre>
+<ul class="read"><li>The only change from the hook is the return type: Box&lt;dyn Dup&gt; instead of Self. Now every type returns the same kind of value, a box, so a dyn Dup can be used.</li><li>A trait that can be used as dyn Trait is dyn compatible. The compiler needs every method to have one shape that fits all types behind the pointer, because the vtable has one slot per method.</li><li>Some things break that, for example: a method that returns Self (the type differs for each value), and a method with its own generic type parameter (it would need one slot per type). A method with no self receiver, or one that takes Self as an argument, breaks it too.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>method                                  one shape for all types?   dyn compatible
+
+  fn label(&amp;self) -&gt; String               yes: always a String       yes
+  fn duplicate(&amp;self) -&gt; Box&lt;dyn Dup&gt;     yes: always a box          yes
+  fn duplicate(&amp;self) -&gt; Self             no: Coin or Note          no
+  fn show&lt;T&gt;(&amp;self, x: T) -&gt; String       no: one slot per T         no
+
+fixed:      one method = one vtable slot with one shape
+not fixed:  nothing in this card
+</code></pre>
+<ul class="read"><li>Read the middle column. A vtable slot is made once per method, so its shape cannot depend on the type behind the pointer.</li><li>-&gt; Self is a different type for each value, and &lt;T&gt; asks for a different copy for each T. Neither fits one slot.</li><li>The last row says what is fixed: one method, one slot, one shape.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A trait is dyn compatible when it can be used as dyn Trait.</li><li>A method that returns Self, takes Self as an argument, has its own generic type parameter, or has no self receiver makes the trait not dyn compatible.</li><li>To fix it, change the method: return a Box&lt;dyn Trait&gt;, take &amp;dyn Trait, or remove the method.</li><li>E0038 = this trait cannot be made into a dyn object (a method returns Self or has a generic type parameter).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · The state pattern: the state is an object</h2>
+<p>A blog post is a draft, then in review, then published. Instead of a text flag, the post holds a state object. Each state is its own type, and the post asks the state what to do.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait State {
+    fn label(&amp;self) -&gt; String;
+}
+
+struct Draft {}
+
+impl State for Draft {
+    fn label(&amp;self) -&gt; String {
+        String::from(&quot;draft&quot;)
+    }
+}
+
+struct Post {
+    state: Box&lt;dyn State&gt;,
+    content: String,
+}
+
+impl Post {
+    fn new() -&gt; Post {
+        Post {
+            state: Box::new(Draft {}),
+            content: String::new(),
+        }
+    }
+
+    fn add_text(&amp;mut self, text: &amp;str) {
+        self.content.push_str(text);
+    }
+
+    fn status(&amp;self) -&gt; String {
+        self.state.label()
+    }
+
+    fn content(&amp;self) -&gt; &amp;str {
+        &quot;&quot;
+    }
+}
+
+fn main() {
+    let mut post = Post::new();
+    println!(&quot;{}&quot;, post.status());
+    post.add_text(&quot;Hello&quot;);
+    println!(&quot;[{}]&quot;, post.content());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">draft
+[]
+</pre>
+<ul class="read"><li>The trait State is the contract for every state. Draft is a struct with no fields: its only job is to be a state, and label says which one.</li><li>The Post field is Box&lt;dyn State&gt;: a box holding some value whose type implements State. This is the state pattern: the post holds a state object and asks it questions, instead of comparing text.</li><li>Post::new starts every post as a Draft. add_text fills the content field, but a draft shows no content, so content() gives an empty string for now.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line in main               post.state holds     post.content    what the caller sees
+
+  Post::new()                Box&lt;Draft&gt;           &quot;&quot;
+  post.status()              Box&lt;Draft&gt;           &quot;&quot;              &quot;draft&quot;  (asked the state)
+  post.add_text(&quot;Hello&quot;)     Box&lt;Draft&gt;           &quot;Hello&quot;
+  post.content()             Box&lt;Draft&gt;           &quot;Hello&quot;         &quot;&quot;  (a draft shows nothing)
+
+fixed:      the state starts as Draft and no line here changes it
+not fixed:  nothing: the field type stays Box&lt;dyn State&gt;
+</code></pre>
+<ul class="read"><li>Read the &quot;post.state holds&quot; column. It is always a box with a Draft in it: nothing in this program changes the state.</li><li>The content column fills up with text, but the last column stays empty. The state decides what the caller sees, not the text.</li><li>The last rows say what is fixed: the state field starts as Draft and stays that way.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>In the state pattern the post holds a state object: Box&lt;dyn State&gt;.</li><li>Each state is its own type (a struct) that implements the trait State.</li><li>The post asks the state what to do. It does not compare text.</li><li>A new post starts in one state, here Draft.</li><li>E0308 = the value has a different type than the field asks for (here a bare Draft instead of a box).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · self: Box&lt;Self&gt;: the state hands back the next state</h2>
+<p>A draft that is sent for review becomes a different state. The state itself decides what comes next: its method takes the box by value (self: Box&lt;Self&gt;) and returns the next box.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait State {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt;;
+    fn label(&amp;self) -&gt; String;
+}
+
+struct Draft {}
+struct PendingReview {}
+
+impl State for Draft {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        Box::new(PendingReview {})
+    }
+
+    fn label(&amp;self) -&gt; String {
+        String::from(&quot;draft&quot;)
+    }
+}
+
+impl State for PendingReview {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        self
+    }
+
+    fn label(&amp;self) -&gt; String {
+        String::from(&quot;pending review&quot;)
+    }
+}
+
+fn main() {
+    let state: Box&lt;dyn State&gt; = Box::new(Draft {});
+    println!(&quot;{}&quot;, state.label());
+    let state = state.request_review();
+    println!(&quot;{}&quot;, state.label());
+    let state = state.request_review();
+    println!(&quot;{}&quot;, state.label());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">draft
+pending review
+pending review
+</pre>
+<ul class="read"><li>self: Box&lt;Self&gt; means: this method takes the box that holds the state, by value. The method owns the box, so PendingReview can give the same box back by writing self.</li><li>After state.request_review() the old box is moved: it is gone, and the name state is free for the new box that came back. Nobody can use a stale state by mistake.</li><li>The type Draft decides that review comes next, and PendingReview decides that it stays. The caller does not need to know the order of the states.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                                 owner of the old box     the new box
+
+  let state = Box::new(Draft {})       state                    -
+  state.request_review()   (Draft)     the method (moved in)    a new Box&lt;PendingReview&gt;
+  state.request_review()   (Pending)   the method (moved in)    the same box, returned as self
+
+fixed:      the old box is always given to the method and never used again
+not fixed:  nothing: the labels printed are the same on every run
+</code></pre>
+<ul class="read"><li>The middle column is the point: the method takes over the box. The caller keeps nothing of the old state.</li><li>For Draft the new box is a new value. For PendingReview it is the same box handed back. Both fit Box&lt;dyn State&gt;.</li><li>The last row is what is fixed: the old box is never used again.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>self: Box&lt;Self&gt; takes the box that holds the state, by value. The method can return the next state as a new box.</li><li>A state that does not change returns self.</li><li>After the call the old box is moved. Using it again is E0382.</li><li>A value cannot be moved out of a field that sits behind &amp;mut self. This is E0507.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · Option and take(): moving the state out of the post</h2>
+<p>A field behind &amp;mut self cannot give its value away. An Option field can: take() moves the value out and leaves None in its place. The post puts the next state back right after.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait State {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt;;
+    fn label(&amp;self) -&gt; String;
+}
+
+struct Draft {}
+struct PendingReview {}
+
+impl State for Draft {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        Box::new(PendingReview {})
+    }
+
+    fn label(&amp;self) -&gt; String {
+        String::from(&quot;draft&quot;)
+    }
+}
+
+impl State for PendingReview {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        self
+    }
+
+    fn label(&amp;self) -&gt; String {
+        String::from(&quot;pending review&quot;)
+    }
+}
+
+struct Post {
+    state: Option&lt;Box&lt;dyn State&gt;&gt;,
+}
+
+impl Post {
+    fn new() -&gt; Post {
+        Post { state: Some(Box::new(Draft {})) }
+    }
+
+    fn request_review(&amp;mut self) {
+        if let Some(s) = self.state.take() {
+            self.state = Some(s.request_review());
+        }
+    }
+
+    fn status(&amp;self) -&gt; String {
+        match &amp;self.state {
+            Some(s) =&gt; s.label(),
+            None =&gt; String::from(&quot;none&quot;),
+        }
+    }
+}
+
+fn main() {
+    let mut post = Post::new();
+    println!(&quot;{}&quot;, post.status());
+    post.request_review();
+    println!(&quot;{}&quot;, post.status());
+    post.request_review();
+    println!(&quot;{}&quot;, post.status());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">draft
+pending review
+pending review
+</pre>
+<ul class="read"><li>The field is now Option&lt;Box&lt;dyn State&gt;&gt;: Some(box) normally, None for a moment. Post::new starts with Some(Box::new(Draft {})).</li><li>self.state.take() moves the value out of the field and leaves None there. That is allowed even behind &amp;mut self, because take() swaps None in through the reference, so nothing is moved out of the borrow. The field is filled again right after. take gives back an Option, so if let Some(s) opens it.</li><li>Then s.request_review() consumes the box and returns the next one, and self.state = Some(...) puts it back. status looks at the field with match &amp;self.state and does not take anything.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>step in request_review                      self.state          s
+
+  start                                       Some(Draft)         -
+  self.state.take()                           None                Some(Draft) opened by if let
+  s.request_review()                          None                consumed, a PendingReview comes back
+  self.state = Some(next)                     Some(PendingReview) gone
+
+fixed:      the field holds a Some before and after the method, and None only in the middle
+not fixed:  nothing: no card here asks what a caller could see in the middle
+</code></pre>
+<ul class="read"><li>Read the middle column from top to bottom. The field is empty only between take() and the assignment.</li><li>Nothing else can look at self.state during that time, because the method has &amp;mut self.</li><li>The last rows say what is fixed: the field is full before and after the method.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>The state field is Option&lt;Box&lt;dyn State&gt;&gt;: Some(state) normally.</li><li>take() moves the value out of the Option and leaves None. It works even behind &amp;mut self.</li><li>Put the next state back right away: self.state = Some(next).</li><li>E0599 = no method with that name on this type. Methods of the state are not methods of the Option that holds it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · approve and content: the state decides what shows</h2>
+<p>The post shows its text only when published. Instead of the post asking &quot;which state am I in?&quot;, the state answers: content has a default that gives an empty string, and Published overrides it.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>trait State {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt;;
+    fn approve(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt;;
+    fn content(&amp;self, text: &amp;str) -&gt; String {
+        String::new()
+    }
+}
+
+struct Draft {}
+struct PendingReview {}
+struct Published {}
+
+impl State for Draft {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        Box::new(PendingReview {})
+    }
+
+    fn approve(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        self
+    }
+}
+
+impl State for PendingReview {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        self
+    }
+
+    fn approve(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        Box::new(Published {})
+    }
+}
+
+impl State for Published {
+    fn request_review(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        self
+    }
+
+    fn approve(self: Box&lt;Self&gt;) -&gt; Box&lt;dyn State&gt; {
+        self
+    }
+
+    fn content(&amp;self, text: &amp;str) -&gt; String {
+        text.to_string()
+    }
+}
+
+struct Post {
+    state: Option&lt;Box&lt;dyn State&gt;&gt;,
+    content: String,
+}
+
+impl Post {
+    fn new() -&gt; Post {
+        Post { state: Some(Box::new(Draft {})), content: String::new() }
+    }
+
+    fn add_text(&amp;mut self, text: &amp;str) {
+        self.content.push_str(text);
+    }
+
+    fn request_review(&amp;mut self) {
+        if let Some(s) = self.state.take() {
+            self.state = Some(s.request_review());
+        }
+    }
+
+    fn approve(&amp;mut self) {
+        if let Some(s) = self.state.take() {
+            self.state = Some(s.approve());
+        }
+    }
+
+    fn content(&amp;self) -&gt; String {
+        self.state.as_ref().unwrap().content(&amp;self.content)
+    }
+}
+
+fn main() {
+    let mut post = Post::new();
+    post.add_text(&quot;Rust&quot;);
+    println!(&quot;[{}]&quot;, post.content());
+    post.request_review();
+    println!(&quot;[{}]&quot;, post.content());
+    post.approve();
+    println!(&quot;[{}]&quot;, post.content());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[]
+[]
+[Rust]
+</pre>
+<ul class="read"><li>The trait has a default content that gives an empty string. Draft and PendingReview do not write it, so they show nothing. Only Published overrides it and gives back the text it was handed.</li><li>Post::content does not look at which state it is. It asks the state: self.state.as_ref().unwrap().content(&amp;self.content). as_ref looks at the Option without taking it: it gives an Option that holds a reference to the box, so the box stays in the field. unwrap then opens it.</li><li>approve works like request_review: Draft stays a draft (it must be reviewed first), PendingReview becomes Published, and Published stays. A new state would only need a new struct and its impl.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>call                    state before        state after         content() shows
+
+  add_text(&quot;Rust&quot;)        Draft               Draft               &quot;&quot;   (default method)
+  request_review()        Draft               PendingReview       &quot;&quot;   (default method)
+  approve()               PendingReview       Published           &quot;Rust&quot;  (Published's own)
+  approve() again         Published           Published           &quot;Rust&quot;
+
+fixed:      only Published writes its own content: every other state uses the default
+not fixed:  nothing: the table follows from the code
+</code></pre>
+<ul class="read"><li>Read the &quot;after&quot; column. Each call moves the state at most one step.</li><li>The last column changes only when the state is Published: that is the one place that decides to show the text.</li><li>The last rows say what is fixed: one state overrides the default, all others use it.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>The post asks the state: self.state.as_ref().unwrap().content(...). The post does not check which state it is.</li><li>as_ref() gives an Option that holds a reference, so the box stays in the field.</li><li>A default method gives what most states do (here &quot;&quot;). A state overrides it when it differs.</li><li>E0507 = a value was moved out from behind a reference, here &amp;self. as_ref() borrows instead.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 11 · States as types: the compiler checks the order</h2>
+<p>The same post, with every state a type of its own: DraftPost, PendingReviewPost, Post. A method takes self by value and gives back the next type. A call that is wrong for the state does not compile.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>struct Post {
+    content: String,
+}
+
+struct DraftPost {
+    content: String,
+}
+
+struct PendingReviewPost {
+    content: String,
+}
+
+// Post is the blog post. Post::new() gives back a DraftPost: a new post starts as a draft.
+impl Post {
+    fn new() -&gt; DraftPost {
+        DraftPost { content: String::new() }
+    }
+
+    fn content(&amp;self) -&gt; &amp;str {
+        &amp;self.content
+    }
+}
+
+impl DraftPost {
+    fn add_text(&amp;mut self, text: &amp;str) {
+        self.content.push_str(text);
+    }
+
+    fn request_review(self) -&gt; PendingReviewPost {
+        PendingReviewPost { content: self.content }
+    }
+}
+
+impl PendingReviewPost {
+    fn approve(self) -&gt; Post {
+        Post { content: self.content }
+    }
+}
+
+fn main() {
+    let mut post = Post::new();
+    post.add_text(&quot;Rust&quot;);
+    let post = post.request_review();
+    let post = post.approve();
+    println!(&quot;[{}]&quot;, post.content());
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">[Rust]
+</pre>
+<ul class="read"><li>Each state is a different type with its own methods. content exists only on Post, the published type. add_text exists only on DraftPost, and approve only on PendingReviewPost.</li><li>request_review(self) and approve(self) take self by value. They consume the old value and return the next type, so the old state cannot be used again. This is the same moving idea as in the last parts, now checked by types.</li><li>Each let post = ... makes a new post of the next type. The compiler now knows the order of the steps: a call that is wrong for the current state does not compile.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>line                              type of post         methods it has
+
+  let mut post = Post::new()        DraftPost            add_text, request_review
+  post.add_text(&quot;Rust&quot;)             DraftPost            (the same type)
+  post.request_review()             PendingReviewPost    approve
+  post.approve()                    Post                 content
+
+fixed:      a method exists only on the type where it makes sense
+not fixed:  nothing: the order of the steps is the only order that compiles
+</code></pre>
+<ul class="read"><li>Read the &quot;type of post&quot; column. It changes with each step that moves the post to the next state.</li><li>Read the &quot;methods it has&quot; column: it is short at each step. This is what rules out a wrong call.</li><li>The last rows say what is fixed: the method list follows the type, and the type follows the steps.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>In the types version each state is its own type, with only the methods that make sense for it.</li><li>A method with self by value consumes the old state and returns the next type.</li><li>A call that is wrong for the current state is a compile error: no such method (E0599).</li><li>Compare: with dyn State a wrong call can compile and do nothing. With types, the compiler refuses it.</li></ul>
+</article>
+<article class="rpart"><h2>Project · Screen</h2>
+<p>Draw a small screen as text. A component is any value with the trait Draw: its draw gives back a String. You write the button, then the select box, then the screen that holds many components in one list, then a new type that the screen accepts without changes. Each step has its own test box. Do them in order: every step uses the ones before it.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch18.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

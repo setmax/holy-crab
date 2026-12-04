@@ -1,0 +1,498 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch9",
+  "number": 9,
+  "title": "Error handling",
+  "slug": "error-handling",
+  "program_count": 75,
+  "parts": [
+   {
+    "id": "rust:ch9:p1",
+    "number": 1,
+    "title": "panic!: the program stops",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch9:p1:q2",
+    "steps": [
+     {
+      "id": "rust:ch9:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch9:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch9:p1:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p1:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch9:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A panic prints a message, unwinds (cleans up while walking back up the running functions) and ends the program with the exit status 101. Nothing after it runs. A bad index panics at run time, so you look at `len()` first and handle the case where the place does not exist."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch9:p2",
+    "number": 2,
+    "title": "Result: a value, or the reason it failed",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch9:p2:q2",
+    "steps": [
+     {
+      "id": "rust:ch9:p2:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch9:p2:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch9:p2:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p2:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p2:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch9:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`parse` gives back a `Result`: `Ok` with the number, or `Err` with the reason it failed. Bad user text can happen in normal use, so the program should not stop. With a `Result` it matches on both arms and decides what to do, such as a default or an error message."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch9:p3",
+    "number": 3,
+    "title": "unwrap and expect: a shortcut that may panic",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch9:p3:q2",
+    "steps": [
+     {
+      "id": "rust:ch9:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch9:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p3:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch9:p3:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p3:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch9:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`unwrap` gives back the value of an `Ok` and panics on an `Err`. `expect(\"text\")` does the same and puts your text in the panic message. For a bad number from the user, use `match`, handle the `Err` with a default or a message, and the program does not stop."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch9:p4",
+    "number": 4,
+    "title": "The ? operator: pass the error up",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch9:p4:q2",
+    "steps": [
+     {
+      "id": "rust:ch9:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch9:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p4:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch9:p4:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p4:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch9:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`?` gives back the value inside an `Ok`. On an `Err` it returns the error from the function at once. A function can use `?` only if it returns a `Result` or an `Option`. `main` can do the same when it returns `Result<(), ParseIntError>`."
+     },
+     {
+      "id": "rust:ch9:p4:pl1",
+      "kind": "placement",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:p4:pl2",
+      "kind": "placement",
+      "tier": null
+     }
+    ]
+   },
+   {
+    "id": "rust:ch9:p5",
+    "number": 5,
+    "title": "Box<dyn Error>: one return type for two kinds of error",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch9:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch9:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p5:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch9:p5:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p5:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch9:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`Box<dyn Error>` is a fixed phrase for any kind of error, so one return type can hold a `ParseIntError` and a `String`. Each `?` gives its error back early, and the error is put into the box. A return type with one named error type, such as `ParseIntError`, cannot hold the other kind, and the compiler stops the build with E0277."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch9:p6",
+    "number": 6,
+    "title": "A constructor that checks its input once",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch9:p6:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch9:p6:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p6:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch9:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch9:p6:q1",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p6:q2",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p6:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch9:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch9:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch9:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`new` checks the number once, when the value is made, so the rest of the code can trust it. A bad value passed in is a bug in the caller, so `panic!` stops the program at the place where the value was made."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch9:project",
+    "number": 7,
+    "title": "Config reader",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch9:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch9:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch9:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch9:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch9:exam",
+    "number": 8,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch9:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch9:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

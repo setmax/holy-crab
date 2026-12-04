@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More about Cargo</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 14</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">14</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 14</p><p class="hero-title" id="lesson-title">More about <em>Cargo</em></p><p class="hero-sub">4 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Dev and release: two ways to build the same program</h2>
+<p>cargo build and cargo run use the dev profile: quick to build, slow to run, and a number that goes past its type stops the program. cargo build --release uses the release profile: slow to build, fast to run, and the number wraps around. The setting opt-level in Cargo.toml says how hard the compiler tries.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn add_one(x: u8) -&gt; u8 {
+    x + 1
+}
+
+fn main() {
+    println!(&quot;{}&quot;, add_one(255));
+}
+</code></pre>
+<ul class="read"><li>This is the build you get from cargo build or cargo run. It is called the dev profile. The compiler works quickly, the program runs slowly, and it checks every addition: 255 plus 1 stops the program with a panic.</li><li>A profile is a set of build settings with a name. You do not have to write anything: cargo has a dev profile and a release profile ready.</li><li>The panic is a help while you write code: you find the bug at once, not three days later.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>fn add_one(x: u8) -&gt; u8 {
+    x + 1
+}
+
+fn main() {
+    println!(&quot;{}&quot;, add_one(255));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">0
+</pre>
+<ul class="read"><li>Same code, built with cargo build --release. This is the release profile: the compiler works longer, the program runs faster, and it no longer checks every addition.</li><li>So 255 plus 1 does not stop the program: the number wraps around to 0 and the program prints it. That is a wrong answer with no warning.</li><li>The setting behind the speed is opt-level, a number from 0 to 3. In Cargo.toml it sits under [profile.dev] and [profile.release]. The dev default is 0 (build fast), the release default is 3 (run fast). The wrap has its own switch, overflow-checks: on in dev, off in release. opt-level only sets speed.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>cargo build and cargo run use the dev profile: quick to build, slow to run, overflow stops the program.</li><li>cargo build --release uses the release profile: slow to build, fast to run, overflow wraps around without a warning.</li><li>opt-level (0 to 3) under [profile.dev] or [profile.release] in Cargo.toml sets how hard the compiler tries. It sets speed only.</li><li>overflow-checks is a separate switch: on in dev (overflow stops the program), off in release (overflow wraps).</li><li>Pick a type big enough for your numbers. Do not count on the wrap.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Doc comments: documentation that is also a test</h2>
+<p>A comment that starts with three slashes describes the item right below it and is written in Markdown. A comment that starts with //! describes the item around it. A code block under an # Examples heading is run by cargo test, so a wrong example is a failing test. cargo doc builds the HTML pages.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>/// Adds one to the number given.
+///
+/// # Examples
+///
+/// ```
+/// let answer = lesson::add_one(5);
+///
+/// assert_eq!(6, answer);
+/// ```
+pub fn add_one(x: i32) -&gt; i32 {
+    x + 1
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test lib.rs - add_one (line 5) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>Three slashes make a doc comment. It describes the item below it, here add_one. The text is Markdown: # Examples is a heading, and the fenced block is code.</li><li>cargo test finds each code block and runs it as its own small test. The test output says 1 passed: the example really works. In the example you name the crate; here the crate is called lesson.</li><li>If the function changes and the example becomes wrong, cargo test fails. A wrong example fails the test, so it cannot drift away from the code unnoticed.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>//! # Lesson
+//!
+//! A tiny library for small sums.
+
+/// Adds two to the number given.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(7, lesson::add_two(5));
+/// ```
+pub fn add_two(x: i32) -&gt; i32 {
+    x + 2
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">
+running 1 test
+test lib.rs - add_two (line 9) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+</pre>
+<ul class="read"><li>Two slashes and an exclamation mark, //!, describe the item that contains the comment. At the top of src/lib.rs that item is the whole crate, so this is the front page of the documentation.</li><li>/// goes before the item it describes, //! goes inside the item it describes. Only the one code block counts as a test here, so the result is 1 passed.</li><li>cargo doc --open builds the HTML pages from these comments into target/doc and opens them. Other usual headings: # Panics (when the function stops the program) and # Errors (when it gives back an Err).</li></ul>
+<h3>Rules</h3><ul class="rules"><li>/// describes the item right below it, written in Markdown. //! describes the item around it, such as the whole crate.</li><li>A code block under # Examples is a test: cargo test runs it, and a wrong example fails.</li><li>In an example, name the crate: my_crate::add_one(5). Each block is a separate small program, and only library crates have doc tests.</li><li>cargo doc --open builds HTML pages from the doc comments into target/doc.</li><li>Usual headings: # Examples, # Panics (it can stop the program), # Errors (it can give Err).</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · A tidy public path with pub use, and what publishing needs</h2>
+<p>Users of a library should not need to know its inner folders. pub use puts a name at a shorter public path and leaves the item where it is. To publish a crate, Cargo.toml needs a unique name, a version, a description and a license. A published version is permanent: you can only yank it, which hides it from new projects.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>mod art {
+    pub use self::kinds::PrimaryColor;
+    pub use self::utils::name;
+
+    pub mod kinds {
+        pub enum PrimaryColor {
+            Red,
+            Yellow,
+            Blue,
+        }
+    }
+
+    pub mod utils {
+        use super::kinds::PrimaryColor;
+
+        pub fn name(c: PrimaryColor) -&gt; &amp;'static str {
+            match c {
+                PrimaryColor::Red =&gt; &quot;red&quot;,
+                PrimaryColor::Yellow =&gt; &quot;yellow&quot;,
+                PrimaryColor::Blue =&gt; &quot;blue&quot;,
+            }
+        }
+    }
+}
+
+use art::name;
+use art::PrimaryColor;
+
+fn main() {
+    println!(&quot;{} {}&quot;, name(PrimaryColor::Red), art::utils::name(art::kinds::PrimaryColor::Blue));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">red blue
+</pre>
+<ul class="read"><li>The two pub use lines at the top of art re-export: they put PrimaryColor and name at the short path art::PrimaryColor and art::name. The use lines in main are now short.</li><li>The items did not move. The long path art::utils::name(art::kinds::PrimaryColor::Blue) still works, and the program prints both answers: red blue. A pub use adds a second way in.</li><li>In the generated documentation (cargo doc) the page for art then lists the re-exported names, so a user finds them at once. Choose the public paths for the people who use the crate, not for the way you sorted the files.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>[package]
+name = &quot;art_colors&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2021&quot;
+description = &quot;Mix primary colors into secondary ones.&quot;
+license = &quot;MIT OR Apache-2.0&quot;
+</code></pre>
+<ul class="read"><li>This is the top of a Cargo.toml for a crate you want to publish. On crates.io the name must be one nobody has taken yet, and cargo publish also needs a description and a license.</li><li>You make an account on crates.io, give cargo your token once with cargo login, and then cargo publish uploads this version. A published version is permanent: it can never be overwritten, so a bad one is replaced by a new version.</li><li>To change the code you raise version and publish again. If a version is bad, cargo yank stops new projects from picking it, while projects that already use it keep working.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>pub use path::Name; re-exports: the name gets a new public path, the item stays where it is.</li><li>Design the public paths for the people who use the crate, not for the way the files are sorted.</li><li>To publish: a unique name, a version, a description and a license in Cargo.toml, then cargo publish.</li><li>A published version is permanent. cargo yank stops new projects from picking that version; nothing is deleted.</li><li>E0432 = an import names something that is not there. E0603 = the name is there but private.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Workspaces: several packages, one project</h2>
+<p>A workspace holds several packages that are built together. They share one Cargo.lock and one target folder at the top, and one package names another by its path. A package is a library or a program; the other package can only use what the library makes pub. cargo install puts a program into your cargo bin folder, and a program called cargo-something runs as cargo something.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>// add_one/src/lib.rs
+pub fn add_one(x: i32) -&gt; i32 {
+    x + 1
+}
+
+// adder/src/main.rs
+fn main() {
+    let num = 10;
+    println!(&quot;{} plus one is {}&quot;, num, add_one::add_one(num));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">10 plus one is 11
+</pre>
+<ul class="read"><li>Two packages: add_one is a library, adder is a program that uses it. The program calls add_one::add_one, and the library function is pub so the other package may use it.</li><li>Each package has its own folder with its own src and Cargo.toml. The two files above are shown one after the other; the output is the real result of building them together.</li><li>Now there is one add_one for everybody. Fix it once and both users get the fix.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code># Cargo.toml at the top of the folder
+[workspace]
+resolver = &quot;2&quot;
+members = [&quot;adder&quot;, &quot;add_one&quot;]
+
+# adder/Cargo.toml (the part about add_one)
+[dependencies]
+add_one = { path = &quot;../add_one&quot; }
+</code></pre>
+<ul class="read"><li>The top Cargo.toml has no [package]. It only has [workspace], a resolver line (a setting for how cargo picks versions: write it as shown) and a members list: the folders of the packages. cargo build at the top builds all of them into one target folder, with one Cargo.lock.</li><li>A package that uses another one of the workspace says so under [dependencies] with a path. Without that line, the other package is not found.</li><li>cargo run -p adder runs one package by name. cargo test at the top runs the tests of every package.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>$ cargo install ripgrep
+$ ls ~/.cargo/bin
+cargo  cargo-fmt  rg  rustc  rustup ...
+
+$ cargo fmt          # runs the program cargo-fmt
+</code></pre>
+<ul class="read"><li>cargo install downloads a crate that has a program in it, builds it and puts the program in ~/.cargo/bin. Only crates with a program (a binary target) can be installed; a pure library cannot.</li><li>ripgrep installs the program rg. It is a bigger cousin of the minigrep you wrote in chapter 12.</li><li>If a program in your path is called cargo-something, you can run it as cargo something. That is how people extend cargo with their own commands.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A workspace: a top Cargo.toml with [workspace] and members; the packages share one Cargo.lock and one target folder.</li><li>A package uses another one with name = { path = &quot;../name&quot; } under [dependencies]. No line, no crate.</li><li>The other package can only use what the library marks pub.</li><li>cargo install name builds a program crate and puts it in ~/.cargo/bin. A program called cargo-xyz runs as cargo xyz.</li></ul>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch14.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

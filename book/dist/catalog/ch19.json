@@ -1,0 +1,532 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch19",
+  "number": 19,
+  "title": "Patterns and matching",
+  "slug": "patterns-and-matching",
+  "program_count": 95,
+  "parts": [
+   {
+    "id": "rust:ch19:p1",
+    "number": 1,
+    "title": "A pattern is a shape: while let",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch19:p1:b1",
+    "steps": [
+     {
+      "id": "rust:ch19:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p1:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p1:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p1:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A pattern is a shape that a value is tested against. If the value fits the shape, the names in the pattern get the matching parts. A while let loop keeps running while the value fits the pattern and stops the first time it does not, for example when pop gives None."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:p2",
+    "number": 2,
+    "title": "Patterns in parameters and for loops",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch19:p2:b2",
+    "steps": [
+     {
+      "id": "rust:ch19:p2:h2",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p2:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p2:q2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p2:b2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p2:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p2:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Yes. A function parameter, a closure parameter, a for loop and a let all take a pattern, such as (x, y) or &(x, y). The & in a pattern takes a reference apart: &(x, y) fits a reference to a pair and gives plain numbers. It does not make a reference, so the value must be a reference too."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:p3",
+    "number": 3,
+    "title": "Can the pattern fail? let, if let, let else",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch19:p3:b1",
+    "steps": [
+     {
+      "id": "rust:ch19:p3:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p3:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p3:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p3:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A plain let needs a pattern that always fits, because it has no second path. Some(x) is refutable: it does not fit None. You can use let else with an else block that leaves, or if let, or match, which all have a path for the value that does not fit."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:p4",
+    "number": 4,
+    "title": "One arm, many values: | and ranges",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch19:p4:b1",
+    "steps": [
+     {
+      "id": "rust:ch19:p4:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p4:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p4:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p4:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p4:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p4:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A plain name in a pattern is a new variable. It fits every value and holds the matched part, hiding any outer variable with the same name inside that arm. It does not compare. To compare with a value you write the value itself, such as a number, in the pattern."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:p5",
+    "number": 5,
+    "title": "Taking structs and enums apart",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch19:p5:b1",
+    "steps": [
+     {
+      "id": "rust:ch19:p5:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p5:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p5:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p5:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A struct pattern takes a struct apart. Each field name in the pattern gets a new variable with that field value. The names must be fields the struct really has, or the compiler stops with E0026. A pattern can also test a field with a value, such as y: 0."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:p6",
+    "number": 6,
+    "title": "Does the match take it? Move or borrow",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch19:p6:b6",
+    "steps": [
+     {
+      "id": "rust:ch19:p6:h6",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p6:w6",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p6:q6",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p6:b6",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "When the pattern names a String inside opt, like Some(s), and you match opt itself, the String moves into s, so opt is partly moved and cannot be used whole. When you match &opt, the match only borrows, s is a reference, and opt stays whole. A Copy payload like i32 is copied, so it does not move."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:p7",
+    "number": 7,
+    "title": "Ignore what you do not need: _ and ..",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 7,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch19:p7:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p7:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p7:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p7:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`_` fits any value and binds nothing, so the value is not moved. `_name` is a real name: it binds the value and moves a value that is not Copy. `..` stands for the parts you skip in a tuple, a struct or a slice pattern."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:p8",
+    "number": 8,
+    "title": "Extra tests and names: guards and @",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 7,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch19:p8:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch19:p8:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch19:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch19:p8:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p8:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch19:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch19:p8:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch19:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A guard is an if after the pattern. The pattern must fit first, then the guard must be true. If the guard is false, the arm is skipped and the next arm is tried. `id @ 3..=7` tests the range and gives the matched value the name `id` at once, so the arm can print or use that value."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch19:project",
+    "number": 9,
+    "title": "Instructions",
+    "kind": "project",
+    "role": "core",
+    "cards": 3,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch19:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch19:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch19:project:s3",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch19:exam",
+    "number": 10,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch19:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch19:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

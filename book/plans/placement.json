@@ -1,0 +1,846 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "items": [
+  {
+   "id": "rust:ch4:p3:pl1",
+   "part": "rust:ch4:p3",
+   "pgroup": "A",
+   "pos": 1,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "fn main() {\n    let s = String::from(\"hi\");\n    let t = s;\n    println!(\"{s}\");\n}",
+   "expect": {
+    "err": "E0382"
+   },
+   "options": [
+    "It prints hi: assigning a String copies the heap data.",
+    "It does not compile: t is never read, so the compiler rejects the move.",
+    "It does not compile: s was moved into t, so printing s uses a moved value.",
+    "It compiles and prints hi: the move ends when t is unused."
+   ],
+   "answer": 2,
+   "check": "s was moved into t",
+   "say": "Assigning a String moves it. After let t = s, s is gone; printing s is use of a moved value (E0382)."
+  },
+  {
+   "id": "rust:ch4:p5:pl1",
+   "part": "rust:ch4:p5",
+   "pgroup": "A",
+   "pos": 2,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "fn len(s: &String) -> usize {\n    s.len()\n}\n\nfn main() {\n    let s = String::from(\"rust\");\n    let n = len(&s);\n    println!(\"{n}\");\n}",
+   "expect": {
+    "stdout": "4\n"
+   },
+   "options": [
+    "5",
+    "It does not compile: len needs an owned String, not a &String.",
+    "4",
+    "It panics: the String is moved into len."
+   ],
+   "answer": 2,
+   "check": "4",
+   "say": "len borrows the String; the original still owns it. \"rust\" has 4 bytes."
+  },
+  {
+   "id": "rust:ch4:p7:pl1",
+   "part": "rust:ch4:p7",
+   "pgroup": "A",
+   "pos": 3,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "fn main() {\n    let mut v = vec![1, 2, 3];\n    let first = &v[0];\n    println!(\"{first}\");\n    v.push(4);\n}",
+   "expect": {
+    "stdout": "1\n"
+   },
+   "options": [
+    "It does not compile: first borrows v while push needs a mutable borrow.",
+    "It compiles and prints 1.",
+    "It does not compile: push returns a new Vec, so the old v cannot change.",
+    "It panics: push invalidates first."
+   ],
+   "answer": 1,
+   "check": "compiles and prints 1",
+   "say": "The shared borrow of v ends at its last use (the println), so push can take a mutable borrow after it."
+  },
+  {
+   "id": "rust:ch4:p9:pl1",
+   "part": "rust:ch4:p9",
+   "pgroup": "A",
+   "pos": 4,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "struct P {\n    name: String,\n    age: i32,\n}\n\nfn main() {\n    let p = P { name: String::from(\"ana\"), age: 3 };\n    let r = &p;\n    let n = r.name;\n    println!(\"{n}\");\n}",
+   "expect": {
+    "err": "E0507"
+   },
+   "options": [
+    "It prints ana: a shared reference lets you read fields but not move them.",
+    "It does not compile: cannot move r.name out of a shared reference.",
+    "It does not compile: r.age is Copy, but a String field can never be read through a reference.",
+    "It does not compile: r must be mut before any field can be read."
+   ],
+   "answer": 1,
+   "check": "cannot move r.name out of a shared reference",
+   "say": "name is a String and not Copy, so reading r.name tries to move it out of a shared reference (E0507). Borrow it with &r.name instead."
+  },
+  {
+   "id": "rust:ch4:p3:pl2",
+   "part": "rust:ch4:p3",
+   "pgroup": "A",
+   "pos": 1,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "fn take(s: String) {\n    println!(\"{s}\");\n}\n\nfn main() {\n    let s = String::from(\"x\");\n    take(s);\n    println!(\"{s}\");\n}",
+   "expect": {
+    "err": "E0382"
+   },
+   "options": [
+    "It compiles and prints x twice: take borrows s.",
+    "It does not compile: take moved s, so the second print uses a moved value.",
+    "It does not compile: take needs &String, not String.",
+    "It compiles and prints x once: the second print sees an empty String."
+   ],
+   "answer": 1,
+   "check": "take moved s",
+   "say": "Passing a String to a function moves it. A compile error means the program never runs, so nothing is printed. Use take(&s) to lend it instead."
+  },
+  {
+   "id": "rust:ch4:p5:pl2",
+   "part": "rust:ch4:p5",
+   "pgroup": "A",
+   "pos": 2,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "fn show(s: &String) {\n    println!(\"{s}\");\n}\n\nfn main() {\n    let s = String::from(\"hi\");\n    show(&s);\n    println!(\"{s}\");\n}",
+   "expect": {
+    "stdout": "hi\nhi\n"
+   },
+   "options": [
+    "hi",
+    "It does not compile: show moved s.",
+    "It prints one empty line because show consumed s.",
+    "hi, then hi on the next line"
+   ],
+   "answer": 3,
+   "check": "hi, then hi",
+   "say": "show borrows s; the borrow ends at the call, so s can still be printed afterwards. Two println! calls mean two lines."
+  },
+  {
+   "id": "rust:ch4:p7:pl2",
+   "part": "rust:ch4:p7",
+   "pgroup": "A",
+   "pos": 3,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "fn main() {\n    let mut v = vec![1, 2, 3];\n    let first = &v[0];\n    v.push(4);\n    println!(\"{first}\");\n}",
+   "expect": {
+    "err": "E0502"
+   },
+   "options": [
+    "It compiles and prints 1.",
+    "It does not compile: first must be dropped before push can run.",
+    "It does not compile: first is still borrowed when push takes a mutable borrow.",
+    "It compiles and prints 4."
+   ],
+   "answer": 2,
+   "check": "first is still borrowed",
+   "say": "The shared borrow first is used after push, so it is still alive when push needs a mutable borrow (E0502)."
+  },
+  {
+   "id": "rust:ch4:p9:pl2",
+   "part": "rust:ch4:p9",
+   "pgroup": "A",
+   "pos": 4,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "struct User {\n    text: String,\n    id: u32,\n}\n\nfn main() {\n    let u = User { text: String::from(\"hi\"), id: 1 };\n    let r = &u;\n    let t = r.text;\n    println!(\"{t}\");\n}",
+   "expect": {
+    "err": "E0507"
+   },
+   "options": [
+    "It prints hi.",
+    "It does not compile: r.id is not Copy.",
+    "It does not compile: r is not mutable, so r.text cannot be read.",
+    "It does not compile: text is a String, and moving it out of a shared reference is not allowed."
+   ],
+   "answer": 3,
+   "check": "moving it out of a shared reference",
+   "say": "text is a String and not Copy, so reading r.text tries to move it out of a shared reference (E0507)."
+  },
+  {
+   "id": "rust:ch5:p4:pl1",
+   "part": "rust:ch5:p4",
+   "pgroup": "B",
+   "pos": 1,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "struct Counter {\n    n: i32,\n}\n\nimpl Counter {\n    fn bump(&mut self) {\n        self.n += 1;\n    }\n\n    fn get(&self) -> i32 {\n        self.n\n    }\n}\n\nfn main() {\n    let mut c = Counter { n: 0 };\n    c.bump();\n    println!(\"{}\", c.get());\n}",
+   "expect": {
+    "stdout": "1\n"
+   },
+   "options": [
+    "0",
+    "It does not compile: get needs &mut self.",
+    "1",
+    "It does not compile: bump cannot change n through &mut self."
+   ],
+   "answer": 2,
+   "check": "1",
+   "say": "bump takes &mut self and changes n; get takes &self and reads it."
+  },
+  {
+   "id": "rust:ch5:p3:pl1",
+   "part": "rust:ch5:p3",
+   "pgroup": "B",
+   "pos": 2,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "struct P {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let p = P { x: 1, y: 2 };\n    println!(\"{:?}\", p);\n}",
+   "expect": {
+    "err": "E0277"
+   },
+   "options": [
+    "It prints P { x: 1, y: 2 }.",
+    "It does not compile: P does not derive Debug, so {:?} cannot print it.",
+    "It does not compile: Debug can only be derived on enums.",
+    "It does not compile: p is moved into println!."
+   ],
+   "answer": 1,
+   "check": "P does not derive Debug",
+   "say": "Without #[derive(Debug)], a struct does not implement Debug, so {:?} fails (E0277). Add #[derive(Debug)]."
+  },
+  {
+   "id": "rust:ch6:p4:pl1",
+   "part": "rust:ch6:p4",
+   "pgroup": "B",
+   "pos": 3,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "enum E {\n    A,\n    B,\n    C,\n}\n\nfn main() {\n    let e = E::B;\n    match e {\n        E::A => println!(\"a\"),\n        _ => println!(\"other\"),\n    }\n}",
+   "expect": {
+    "stdout": "other\n"
+   },
+   "options": [
+    "It compiles and prints other.",
+    "It does not compile: C has no arm.",
+    "It does not compile: _ cannot be used with enums.",
+    "It compiles and prints a."
+   ],
+   "answer": 0,
+   "check": "compiles and prints other",
+   "say": "match must cover every case; _ covers the rest, so this compiles and prints other."
+  },
+  {
+   "id": "rust:ch6:p6:pl1",
+   "part": "rust:ch6:p6",
+   "pgroup": "B",
+   "pos": 4,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "fn main() {\n    let o = Some(String::from(\"hi\"));\n    if let Some(s) = &o {\n        println!(\"{s}\");\n    }\n    println!(\"{:?}\", o);\n}",
+   "expect": {
+    "stdout": "hi\nSome(\"hi\")\n"
+   },
+   "options": [
+    "It does not compile: if let moves o, so the second print fails.",
+    "It does not compile: &o cannot be matched by if let.",
+    "It compiles and prints only hi.",
+    "It compiles and prints hi, then Some(\"hi\")."
+   ],
+   "answer": 3,
+   "check": "compiles and prints hi, then",
+   "say": "if let Some(s) = &o borrows the String inside o, so o is still usable after the if let."
+  },
+  {
+   "id": "rust:ch5:p4:pl2",
+   "part": "rust:ch5:p4",
+   "pgroup": "B",
+   "pos": 1,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "struct Point { x: i32, y: i32 }\n\nimpl Point {\n    fn sum(&self) -> i32 {\n        self.x + self.y\n    }\n}\n\nfn main() {\n    let p = Point { x: 2, y: 3 };\n    println!(\"{}\", p.sum());\n}",
+   "expect": {
+    "stdout": "5\n"
+   },
+   "options": [
+    "5",
+    "6",
+    "It does not compile: sum needs a mutable borrow.",
+    "It does not compile: Point has no sum method."
+   ],
+   "answer": 0,
+   "check": "5",
+   "say": "sum takes &self and adds the fields; no ownership is moved."
+  },
+  {
+   "id": "rust:ch5:p3:pl2",
+   "part": "rust:ch5:p3",
+   "pgroup": "B",
+   "pos": 2,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "enum E {\n    A,\n}\n\nfn main() {\n    println!(\"{:?}\", E::A);\n}",
+   "expect": {
+    "err": "E0277"
+   },
+   "options": [
+    "It prints A.",
+    "It does not compile: E does not derive Debug, so {:?} cannot print it.",
+    "It does not compile: Debug can only be derived on structs.",
+    "It does not compile: E::A is moved into println!."
+   ],
+   "answer": 1,
+   "check": "E does not derive Debug",
+   "say": "Without #[derive(Debug)], an enum does not implement Debug, so {:?} fails (E0277). Add #[derive(Debug)]."
+  },
+  {
+   "id": "rust:ch6:p4:pl2",
+   "part": "rust:ch6:p4",
+   "pgroup": "B",
+   "pos": 3,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "enum E {\n    A,\n    B,\n    C,\n}\n\nfn main() {\n    let e = E::B;\n    match e {\n        E::A => println!(\"a\"),\n        E::B => println!(\"b\"),\n        E::C => println!(\"c\"),\n    }\n}",
+   "expect": {
+    "stdout": "b\n"
+   },
+   "options": [
+    "It does not compile: match needs a _ arm.",
+    "It compiles and prints c.",
+    "It compiles and prints b.",
+    "It does not compile: e is moved into the match."
+   ],
+   "answer": 2,
+   "check": "compiles and prints b",
+   "say": "All three variants have an arm, so this match is exhaustive and prints b."
+  },
+  {
+   "id": "rust:ch6:p6:pl2",
+   "part": "rust:ch6:p6",
+   "pgroup": "B",
+   "pos": 4,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "fn main() {\n    let o = Some(String::from(\"yo\"));\n    if let Some(s) = &o {\n        println!(\"{s}\");\n    }\n    println!(\"{:?}\", o);\n}",
+   "expect": {
+    "stdout": "yo\nSome(\"yo\")\n"
+   },
+   "options": [
+    "It does not compile: if let moves o, so the second print fails.",
+    "It compiles and prints only yo.",
+    "It compiles and prints yo, then Some(\"yo\").",
+    "It does not compile: &o cannot be matched by if let."
+   ],
+   "answer": 2,
+   "check": "compiles and prints yo, then",
+   "say": "if let Some(s) = &o borrows the String inside o, so o is still usable after the if let."
+  },
+  {
+   "id": "rust:ch8:p1:pl1",
+   "part": "rust:ch8:p1",
+   "pgroup": "C",
+   "pos": 1,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "fn main() {\n    let v = vec![1, 2, 3];\n    println!(\"{:?}\", v.get(5));\n}",
+   "expect": {
+    "stdout": "None\n"
+   },
+   "options": [
+    "0",
+    "None",
+    "It panics: index out of bounds.",
+    "Some(5)"
+   ],
+   "answer": 1,
+   "check": "None",
+   "say": "get returns Option<&T>: None when the index is missing. v[5] would panic instead."
+  },
+  {
+   "id": "rust:ch8:p6:pl1",
+   "part": "rust:ch8:p6",
+   "pgroup": "C",
+   "pos": 2,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut m = HashMap::new();\n    m.insert(\"a\", 1);\n    *m.entry(\"a\").or_insert(0) += 10;\n    println!(\"{}\", m[\"a\"]);\n}",
+   "expect": {
+    "stdout": "11\n"
+   },
+   "options": [
+    "1",
+    "10",
+    "It does not compile: entry needs a &str key.",
+    "11"
+   ],
+   "answer": 3,
+   "check": "11",
+   "say": "entry(\"a\") finds the existing 1; or_insert returns a &mut to it, then += 10 makes 11."
+  },
+  {
+   "id": "rust:ch9:p4:pl1",
+   "part": "rust:ch9:p4",
+   "pgroup": "C",
+   "pos": 3,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "fn f() -> Result<i32, String> {\n    Ok(1)\n}\n\nfn main() {\n    let x = f()?;\n    println!(\"{x}\");\n}",
+   "expect": {
+    "err": "E0277"
+   },
+   "options": [
+    "It prints 1: ? unwraps Ok and ignores the Err type in main.",
+    "It does not compile: f must return Option, not Result.",
+    "It does not compile: main returns (), so ? cannot return.",
+    "It prints 0: ? turns a missing error into zero."
+   ],
+   "answer": 2,
+   "check": "main returns (), so ? cannot return",
+   "say": "? returns the Err from the enclosing function, and main returns (), not Result (E0277)."
+  },
+  {
+   "id": "rust:ch8:p4:pl1",
+   "part": "rust:ch8:p4",
+   "pgroup": "C",
+   "pos": 4,
+   "spare": 0,
+   "ask": "What does this program print? (é takes 2 bytes in UTF-8.)",
+   "code": "fn main() {\n    let s = String::from(\"h\\u{e9}llo\");\n    println!(\"{} {}\", s.len(), s.chars().count());\n}",
+   "expect": {
+    "stdout": "6 5\n"
+   },
+   "options": [
+    "6 5",
+    "5 5",
+    "6 6",
+    "5 6"
+   ],
+   "answer": 0,
+   "check": "6 5",
+   "say": "len counts UTF-8 bytes and é takes two; chars counts Unicode scalar values."
+  },
+  {
+   "id": "rust:ch8:p1:pl2",
+   "part": "rust:ch8:p1",
+   "pgroup": "C",
+   "pos": 1,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "fn main() {\n    let v = vec![10, 20, 30];\n    println!(\"{:?}\", v.get(1));\n}",
+   "expect": {
+    "stdout": "Some(20)\n"
+   },
+   "options": [
+    "20",
+    "None",
+    "Some(20)",
+    "It panics: index out of bounds."
+   ],
+   "answer": 2,
+   "check": "Some(20)",
+   "say": "get(1) finds the second element, so it returns Some(&20), printed as Some(20)."
+  },
+  {
+   "id": "rust:ch8:p6:pl2",
+   "part": "rust:ch8:p6",
+   "pgroup": "C",
+   "pos": 2,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut m = HashMap::new();\n    m.insert(\"a\", 1);\n    *m.entry(\"b\").or_insert(4) += 1;\n    println!(\"{}\", m[\"b\"]);\n}",
+   "expect": {
+    "stdout": "5\n"
+   },
+   "options": [
+    "5",
+    "4",
+    "1",
+    "It panics: b is not in the map."
+   ],
+   "answer": 0,
+   "check": "5",
+   "say": "entry(\"b\") finds no value, so or_insert puts 4 there; += 1 makes 5."
+  },
+  {
+   "id": "rust:ch9:p4:pl2",
+   "part": "rust:ch9:p4",
+   "pgroup": "C",
+   "pos": 3,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "fn f() -> Result<i32, String> {\n    Ok(1)\n}\n\nfn g() -> i32 {\n    let x = f()?;\n    x\n}\n\nfn main() {\n    println!(\"{}\", g());\n}",
+   "expect": {
+    "err": "E0277"
+   },
+   "options": [
+    "It prints 1: ? returns the Ok value inside a helper returning i32.",
+    "It does not compile: g returns i32, so ? cannot return the String error.",
+    "It does not compile: f must return Option, not Result.",
+    "It does not compile: g must be marked mut to use ?."
+   ],
+   "answer": 1,
+   "check": "g returns i32, so ? cannot return",
+   "say": "? returns from the enclosing function, and g returns i32, not Result (E0277)."
+  },
+  {
+   "id": "rust:ch8:p4:pl2",
+   "part": "rust:ch8:p4",
+   "pgroup": "C",
+   "pos": 4,
+   "spare": 1,
+   "ask": "What does this program print? (é takes 2 bytes in UTF-8.)",
+   "code": "fn main() {\n    let s = String::from(\"a\\u{e9}\");\n    println!(\"{} {}\", s.len(), s.chars().count());\n}",
+   "expect": {
+    "stdout": "3 2\n"
+   },
+   "options": [
+    "2 2",
+    "3 3",
+    "2 3",
+    "3 2"
+   ],
+   "answer": 3,
+   "check": "3 2",
+   "say": "a is one byte and é is two, so len is 3; there are two chars."
+  },
+  {
+   "id": "rust:ch10:p1:pl1",
+   "part": "rust:ch10:p1",
+   "pgroup": "D",
+   "pos": 1,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "fn biggest<T: PartialOrd>(a: T, b: T) -> T {\n    if a > b { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", biggest(3, 7));\n}",
+   "expect": {
+    "stdout": "7\n"
+   },
+   "options": [
+    "3",
+    "7",
+    "It does not compile: PartialOrd is not a trait.",
+    "It does not compile: T has no Display."
+   ],
+   "answer": 1,
+   "check": "7",
+   "say": "One generic function serves every type that can be compared with >."
+  },
+  {
+   "id": "rust:ch10:p10:pl1",
+   "part": "rust:ch10:p10",
+   "pgroup": "D",
+   "pos": 2,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "fn show<T>(x: T) -> String {\n    format!(\"{}\", x)\n}\n\nfn main() {\n    println!(\"{}\", show(3));\n}",
+   "expect": {
+    "err": "E0277"
+   },
+   "options": [
+    "It does not compile: T may not implement Display for {}.",
+    "It does not compile: show must return T so the caller can print it.",
+    "It prints 3: format! accepts any type and prints its bytes.",
+    "It prints an empty line: format! with {} writes nothing for a generic T."
+   ],
+   "answer": 0,
+   "check": "T may not implement Display",
+   "say": "format! with {} needs Display, and the generic T promises nothing yet. Add T: Display (E0277)."
+  },
+  {
+   "id": "rust:ch10:p7:pl1",
+   "part": "rust:ch10:p7",
+   "pgroup": "D",
+   "pos": 3,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "trait Speak {\n    fn speak(&self) -> &'static str;\n}\n\nimpl Speak for String {\n    fn speak(&self) -> &'static str {\n        \"hi\"\n    }\n}\n\nfn main() {\n    println!(\"{}\", String::from(\"x\").speak());\n}",
+   "expect": {
+    "stdout": "hi\n"
+   },
+   "options": [
+    "It does not compile: the orphan rule forbids a local trait on a foreign type.",
+    "It compiles and prints hi.",
+    "It does not compile: String has no speak method.",
+    "It compiles and prints x."
+   ],
+   "answer": 1,
+   "check": "compiles and prints hi",
+   "say": "The orphan rule allows a local trait on a foreign type (String). The reverse — a foreign trait on a foreign type — is not allowed."
+  },
+  {
+   "id": "rust:ch10:p14:pl1",
+   "part": "rust:ch10:p14",
+   "pgroup": "D",
+   "pos": 4,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() >= y.len() { x } else { y }\n}\n\nfn main() {\n    let a = String::from(\"long\");\n    let r;\n    {\n        let b = String::from(\"xy\");\n        r = longest(&a, &b);\n    }\n    println!(\"{r}\");\n}",
+   "expect": {
+    "err": "E0597"
+   },
+   "options": [
+    "It compiles and prints long: the result borrows only a.",
+    "It does not compile: main must write a lifetime on r.",
+    "It does not compile: b does not live long enough.",
+    "It compiles and prints xy: the longer input wins at run time."
+   ],
+   "answer": 2,
+   "check": "b does not live long enough",
+   "say": "The 'a in the signature ties the result to both inputs, so it cannot outlive b (E0597)."
+  },
+  {
+   "id": "rust:ch10:p1:pl2",
+   "part": "rust:ch10:p1",
+   "pgroup": "D",
+   "pos": 1,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "fn smallest<T: PartialOrd>(a: T, b: T) -> T {\n    if a < b { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", smallest(5, 2));\n}",
+   "expect": {
+    "stdout": "2\n"
+   },
+   "options": [
+    "5",
+    "It does not compile: T has no Copy bound.",
+    "It does not compile: PartialOrd cannot be used with <.",
+    "2"
+   ],
+   "answer": 3,
+   "check": "2",
+   "say": "One generic function serves every type that can be compared with <."
+  },
+  {
+   "id": "rust:ch10:p10:pl2",
+   "part": "rust:ch10:p10",
+   "pgroup": "D",
+   "pos": 2,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "fn print_it<T>(x: T) {\n    println!(\"{}\", x);\n}\n\nfn main() {\n    print_it(3);\n}",
+   "expect": {
+    "err": "E0277"
+   },
+   "options": [
+    "It prints 3.",
+    "It does not compile: print_it must return String.",
+    "It does not compile: T may not implement Display, so {} cannot print it.",
+    "It prints 3 with a missing-Display warning."
+   ],
+   "answer": 2,
+   "check": "T may not implement Display",
+   "say": "println! with {} needs Display, and the generic T promises nothing yet. Add T: Display (E0277)."
+  },
+  {
+   "id": "rust:ch10:p7:pl2",
+   "part": "rust:ch10:p7",
+   "pgroup": "D",
+   "pos": 3,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "trait Size {\n    fn size(&self) -> usize;\n}\n\nimpl Size for String {\n    fn size(&self) -> usize {\n        self.len()\n    }\n}\n\nfn main() {\n    println!(\"{}\", String::from(\"abc\").size());\n}",
+   "expect": {
+    "stdout": "3\n"
+   },
+   "options": [
+    "It does not compile: the orphan rule forbids it.",
+    "It does not compile: String already has a len method.",
+    "It compiles and prints 0.",
+    "It compiles and prints 3."
+   ],
+   "answer": 3,
+   "check": "compiles and prints 3",
+   "say": "The orphan rule allows a local trait (Size) on a foreign type (String)."
+  },
+  {
+   "id": "rust:ch10:p14:pl2",
+   "part": "rust:ch10:p14",
+   "pgroup": "D",
+   "pos": 4,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "fn pick<'a>(left: &'a str, right: &'a str) -> &'a str {\n    if left.len() >= right.len() { left } else { right }\n}\n\nfn main() {\n    let first = String::from(\"alpha\");\n    let picked;\n    {\n        let second = String::from(\"beta\");\n        picked = pick(&first, &second);\n    }\n    println!(\"{picked}\");\n}",
+   "expect": {
+    "err": "E0597"
+   },
+   "options": [
+    "It compiles and prints alpha: the result borrows only first.",
+    "It does not compile: main must write a lifetime on picked.",
+    "It does not compile: second does not live long enough for the result.",
+    "It compiles and prints beta: the longer input wins at run time."
+   ],
+   "answer": 2,
+   "check": "second does not live long enough",
+   "say": "The 'a in the signature ties the result to both inputs, so it cannot outlive second (E0597)."
+  },
+  {
+   "id": "rust:ch13:p1:pl1",
+   "part": "rust:ch13:p1",
+   "pgroup": "E",
+   "pos": 1,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "fn main() {\n    let s = String::from(\"hi\");\n    let f = || s.len();\n    println!(\"{}\", f());\n}",
+   "expect": {
+    "stdout": "2\n"
+   },
+   "options": [
+    "It does not compile: s was moved into the closure.",
+    "2",
+    "It does not compile: f must be marked mut because it reads s.",
+    "0"
+   ],
+   "answer": 1,
+   "check": "2",
+   "say": "The closure only reads s, so it takes a shared borrow; the borrow ends with the last call."
+  },
+  {
+   "id": "rust:ch13:p6:pl1",
+   "part": "rust:ch13:p6",
+   "pgroup": "E",
+   "pos": 2,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "fn main() {\n    let v = vec![1, 2, 3, 4];\n    let n = v.iter().filter(|x| **x % 2 == 0).count();\n    println!(\"{n}\");\n}",
+   "expect": {
+    "stdout": "2\n"
+   },
+   "options": [
+    "2",
+    "4",
+    "3",
+    "It does not compile: **x is not allowed."
+   ],
+   "answer": 0,
+   "check": "2",
+   "say": "filter keeps 2 and 4, and count consumes the iterator to give 2."
+  },
+  {
+   "id": "rust:ch15:p8:pl1",
+   "part": "rust:ch15:p8",
+   "pgroup": "E",
+   "pos": 3,
+   "spare": 0,
+   "ask": "What does this program print?",
+   "code": "use std::cell::RefCell;\nuse std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(RefCell::new(0));\n    let b = Rc::clone(&a);\n    *b.borrow_mut() += 5;\n    println!(\"{}\", a.borrow());\n}",
+   "expect": {
+    "stdout": "5\n"
+   },
+   "options": [
+    "0",
+    "10",
+    "It does not compile: the mutable borrow of b is still active when a is printed.",
+    "5"
+   ],
+   "answer": 3,
+   "check": "5",
+   "say": "Rc shares ownership and RefCell allows changing through a shared handle, so a sees b's change."
+  },
+  {
+   "id": "rust:ch16:p2:pl1",
+   "part": "rust:ch16:p2",
+   "pgroup": "E",
+   "pos": 4,
+   "spare": 0,
+   "ask": "Does this program compile?",
+   "code": "use std::thread;\n\nfn main() {\n    let s = String::from(\"hi\");\n    let h = thread::spawn(|| println!(\"{s}\"));\n    h.join().unwrap();\n}",
+   "expect": {
+    "err": "E0373"
+   },
+   "options": [
+    "It compiles and prints hi.",
+    "It does not compile: the closure may outlive main, so it needs move.",
+    "It does not compile: s is moved twice.",
+    "It does not compile: the closure must take s as a parameter."
+   ],
+   "answer": 1,
+   "check": "the closure may outlive main, so it needs move",
+   "say": "Without move the closure borrows s, but the new thread may outlive main's frame, so the compiler asks for move (E0373)."
+  },
+  {
+   "id": "rust:ch13:p1:pl2",
+   "part": "rust:ch13:p1",
+   "pgroup": "E",
+   "pos": 1,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "fn main() {\n    let v = vec![1, 2, 3];\n    let f = || v.len();\n    println!(\"{}\", f());\n}",
+   "expect": {
+    "stdout": "3\n"
+   },
+   "options": [
+    "It does not compile: v was moved into the closure.",
+    "It does not compile: f must be marked mut because it reads v.",
+    "0",
+    "3"
+   ],
+   "answer": 3,
+   "check": "3",
+   "say": "The closure only reads v, so it takes a shared borrow; no move happens."
+  },
+  {
+   "id": "rust:ch13:p6:pl2",
+   "part": "rust:ch13:p6",
+   "pgroup": "E",
+   "pos": 2,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "fn main() {\n    let v = vec![1, 2, 3, 4, 5, 6];\n    let n = v.iter().filter(|x| **x % 2 == 0).count();\n    println!(\"{n}\");\n}",
+   "expect": {
+    "stdout": "3\n"
+   },
+   "options": [
+    "6",
+    "2",
+    "3",
+    "It does not compile: **x is not allowed."
+   ],
+   "answer": 2,
+   "check": "3",
+   "say": "filter keeps 2, 4 and 6, and count consumes the iterator to give 3."
+  },
+  {
+   "id": "rust:ch15:p8:pl2",
+   "part": "rust:ch15:p8",
+   "pgroup": "E",
+   "pos": 3,
+   "spare": 1,
+   "ask": "What does this program print?",
+   "code": "use std::cell::RefCell;\nuse std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(RefCell::new(1));\n    let b = Rc::clone(&a);\n    *b.borrow_mut() += 7;\n    println!(\"{}\", a.borrow());\n}",
+   "expect": {
+    "stdout": "8\n"
+   },
+   "options": [
+    "1",
+    "8",
+    "7",
+    "It does not compile: two Rc owners cannot mutate."
+   ],
+   "answer": 1,
+   "check": "8",
+   "say": "Rc shares ownership and RefCell allows changing through a shared handle; a sees b's 1 + 7."
+  },
+  {
+   "id": "rust:ch16:p2:pl2",
+   "part": "rust:ch16:p2",
+   "pgroup": "E",
+   "pos": 4,
+   "spare": 1,
+   "ask": "Does this program compile?",
+   "code": "use std::thread;\n\nfn main() {\n    let s = String::from(\"hi\");\n    let h = thread::spawn(move || println!(\"{s}\"));\n    println!(\"{s}\");\n    h.join().unwrap();\n}",
+   "expect": {
+    "err": "E0382"
+   },
+   "options": [
+    "It compiles and prints hi twice: the main thread and the new thread both print s.",
+    "It does not compile: the closure may outlive main, so it needs move.",
+    "It does not compile: s was moved into the closure, so the later print uses a moved value.",
+    "It does not compile: two threads cannot both call println!."
+   ],
+   "answer": 2,
+   "check": "s was moved into the closure",
+   "say": "The move closure takes s, so the later println! uses a moved value (E0382)."
+  }
+ ]
+}

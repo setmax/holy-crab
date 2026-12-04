@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics, Traits and Lifetimes</title>
+<link rel="stylesheet" href="/learn-assets/engine.css">
+</head>
+<body data-nav="learn">
+<div id="appbar"></div>
+<header id="chapterbar">
+  <div class="row"><span class="lesson-label" id="lesson-label">Chapter 10</span><h1 id="title">Loading…</h1><span class="muted small" id="prog"></span><span class="muted small" id="sync"></span>
+    <select id="agent" aria-label="Model for the optional help" title="Optional model help: Why was I wrong? and Grade with model" style="display:none"></select>
+    <button class="btn small" id="theme" type="button" aria-label="Switch light or dark">◐</button>
+    <button class="btn ghost small sections-btn" id="sections-btn" type="button" aria-controls="navwrap" aria-expanded="false"><span aria-hidden="true">☰</span> Sections</button></div>
+  <div class="bar" role="progressbar" aria-label="Chapter progress"><i id="barfill"></i></div>
+</header>
+<div class="lesson-shell">
+  <div class="lesson-panel">
+    <section class="lesson-hero" aria-labelledby="lesson-title"><div class="hero-art" aria-hidden="true"><span class="hero-num">10</span><span class="hero-note">chapter</span></div><div class="hero-copy"><p class="hero-kicker">Chapter 10</p><p class="hero-title" id="lesson-title">Generics, Traits and <em>Lifetimes</em></p><p class="hero-sub">18 parts · read in order, or open any part.</p></div></section>
+    <section id="reading" aria-label="Chapter text (reading version)">
+<p class="muted small">Reading version. The exercises are added on top of this text; with JavaScript off the chapter still reads.</p>
+<article class="rpart">
+<h2>Part 1 · Why generics, and generic functions</h2>
+<p>Same logic, different type = one generic function. A bare type parameter can do nothing until a bound gives it powers. Declare the parameter in &lt;&gt;, use it in the signature, and give it exactly the bounds the body needs. Return a reference to avoid needing Copy.</p>
+<h3>Rules</h3><ul class="rules"><li>A bare T can do nothing. Comparing, printing, copying each needs a trait bound.</li><li>Rust checks the generic body once, against its bounds. It does not wait for the call.</li><li>Declare parameters right after the function name: fn name&lt;T, U&gt;.</li><li>The same letter means the same type everywhere in the signature. Different letters are independent.</li><li>If the compiler cannot infer T, annotate the let or use the turbofish ::&lt;Type&gt;.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 2 · Generic structs and enums: Option and Result</h2>
+<p>One parameter = all fields share one type. Use two parameters when fields may differ. Each choice of type makes a different type. Option&lt;T&gt; and Result&lt;T, E&gt; are plain generic enums. A value that does not mention T still needs T to be known.</p>
+<h3>Rules</h3><ul class="rules"><li>Declare &lt;T&gt; after the struct name, then use T for the fields.</li><li>All fields typed T must be the same type in one value.</li><li>Point&lt;i32&gt; and Point&lt;f64&gt; are different types.</li><li>Option&lt;T&gt; and Result&lt;T, E&gt; are ordinary generic enums, nothing magic.</li><li>None and Ok(x) alone often need a type annotation.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 3 · Generic methods and specialised impls</h2>
+<p>impl&lt;T&gt; declares T for the whole block. Methods may add their own parameters. An impl for one concrete type gives that type extra methods.</p>
+<h3>Rules</h3><ul class="rules"><li>impl&lt;T&gt; Point&lt;T&gt;: the first &lt;T&gt; declares, the second uses.</li><li>impl Point&lt;f32&gt; (no declaration) adds methods for that one concrete type only.</li><li>A method can have its own parameters (fn mixup&lt;X2, Y2&gt;) that differ from the struct's.</li><li>Bounds on the impl block gate whole groups of methods.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 4 · Performance: monomorphization</h2>
+<p>Generics cost nothing at run time. The compiler makes one real copy per type you use, so you pay in code size and compile time instead.</p>
+<h3>Rules</h3><ul class="rules"><li>Generics are monomorphized: the compiler makes a real, separate copy for each concrete type used.</li><li>Cost at run time: zero. Cost elsewhere: binary size and compile time.</li><li>One copy per type used, not per call.</li><li>The compiler checks each generic call against its bounds. A type without the bound is a compile error.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 5 · Defining a trait</h2>
+<p>A trait is a contract: a list of method signatures a type can promise to provide. Implementing it means writing every required method.</p>
+<h3>Rules</h3><ul class="rules"><li>A trait is a list of method signatures: a contract, with no data.</li><li>impl Trait for Type must provide every required method, with the exact signature.</li><li>To call a trait method, the trait must be in scope (use it).</li><li>Traits can have associated functions without self; call them with Type::f() or &lt;Type as Trait&gt;::f().</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 6 · Implementing on types and the orphan rule</h2>
+<p>You may implement a trait for a type only if the trait or the type belongs to your crate. The newtype pattern is the standard way around it.</p>
+<h3>Rules</h3><ul class="rules"><li>Allowed: your trait on any type, or any trait on your type. Forbidden: foreign trait on a foreign type.</li><li>The reason is coherence: two crates must never write conflicting impls.</li><li>The fix is the newtype pattern: struct Wrapper(Vec&lt;T&gt;), then impl the trait on the wrapper.</li><li>Newtypes are free at run time. You may forward methods, or implement Deref if it fits.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 7 · Default implementations</h2>
+<p>A trait method may have a body. Types can keep it or override it. A default body may call other methods of the same trait, and can use only what the trait promises.</p>
+<h3>Rules</h3><ul class="rules"><li>A default body makes a method optional to implement. Writing it in the impl overrides it.</li><li>A default may call the trait's other methods, including ones that have no default.</li><li>A default can use only what the trait promises. To promise more, add a supertrait: trait A: B.</li><li>An override must keep the exact signature of the trait method.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 8 · Traits as parameters</h2>
+<p>&amp;impl Trait and &lt;T: Trait&gt; mean the same thing: accept any type that keeps the promise. Use one T when two arguments must be the same type.</p>
+<h3>Rules</h3><ul class="rules"><li>fn f(x: &amp;impl Trait) is shorthand for fn f&lt;T: Trait&gt;(x: &amp;T).</li><li>Use impl Trait when each argument may be a different type.</li><li>Use a named T when arguments must share one type, or when you need to refer to T elsewhere.</li><li>Both are static dispatch: one compiled copy per concrete type.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 9 · Multiple bounds and where clauses</h2>
+<p>Combine promises with +. Move long bounds into a where clause. Ask for exactly the abilities the body uses, nothing extra.</p>
+<h3>Rules</h3><ul class="rules"><li>T: A + B requires both. The body may use methods from both.</li><li>where keeps long signatures readable. It can also bound types like Vec&lt;T&gt;.</li><li>One operation, one bound: print needs Display, &gt; needs PartialOrd, .clone() needs Clone.</li><li>Ask for the weakest bounds that make the body compile.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 10 · Returning types that implement traits</h2>
+<p>-&gt; impl Trait says &quot;I return something that has this trait&quot; and hides the real type from the caller. The function still returns exactly one real type.</p>
+<h3>Rules</h3><ul class="rules"><li>-&gt; impl Trait means: this function returns something that has the trait. The caller does not learn the real type.</li><li>The real type is hidden, not flexible. The function still returns exactly one type.</li><li>The caller may use only what the trait promises. Reading a field of the hidden type is an error.</li><li>An if or match that returns two different types is error E0308, even if both have the trait. Fixing that needs a tool from a later chapter.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 11 · Conditional methods and blanket impls</h2>
+<p>A bound on an impl block turns methods on only for types that qualify. A blanket impl is one impl that gives a trait to every type that already has another trait.</p>
+<h3>Rules</h3><ul class="rules"><li>Bounds on an impl block switch its methods on only for types that satisfy the bounds.</li><li>A blanket impl is one impl for every type that has a bound. impl&lt;T: Named&gt; Describe for T means: every type with Named gets Describe, and you write it once.</li><li>A type does not need its own impl. If it has the bound it gets the trait. If it does not, it gets nothing.</li><li>std example: ToString is a blanket impl for every type with Display, so .to_string() works on anything printable.</li><li>Two impls that both fit one type are error E0119, because rustc would not know which one to run.</li><li>Coming later (chapter 17): the other way to use a trait, where one function accepts many different types and picks the right method while the program runs. Generics, which you learned here, decide at compile time.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 12 · Dangling references and the borrow checker</h2>
+<p>A reference must never outlive the value it points to. Rust rejects code where that could happen, at compile time. A borrow lasts from where the reference is created to its last use. While it is alive, the owner may not be changed, moved or dropped.</p>
+<h3>Rules</h3><ul class="rules"><li>A reference must not outlive the value it points to.</li><li>Never return a reference to a local variable. Return the owned value instead.</li><li>A borrow lives from creation to its last use (NLL), not to the end of the scope.</li><li>While a borrow is alive, the owner cannot be mutated, moved or dropped.</li><li>Error E0597 = &quot;does not live long enough&quot;. E0502 = conflicting borrow. E0505 = moved while borrowed.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 13 · Generic lifetimes in functions</h2>
+<p>When a function returns a reference and has several reference inputs, tell the compiler which input the output comes from. Lifetime names relate references.</p>
+<h3>Rules</h3><ul class="rules"><li>Lifetime parameters are declared in &lt;&gt; like type parameters: fn f&lt;'a&gt;.</li><li>'a on several references says: the output is valid for the overlap of those inputs.</li><li>Annotations describe relationships. They never change how long a value lives.</li><li>The compiler checks the signature, not the run-time values.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 14 · Lifetime annotations: the syntax and the relationships</h2>
+<p>A lifetime name starts with an apostrophe, is declared in &lt;&gt; and then used after &amp;. It is a label for relationships, never a duration: tie the output only to the inputs it really comes from. An annotation cannot rescue a reference to a local value.</p>
+<h3>Read it this way (1 of 4)</h3>
+<pre><code>fn keep_first&lt;'a&gt;(first: &amp;'a str, other: &amp;str) -&gt; &amp;'a str {
+    println!(&quot;ignoring {}&quot;, other);
+    first
+}
+
+fn main() {
+    let name = String::from(&quot;Ada&quot;);
+    let result;
+    {
+        let spare = String::from(&quot;Bob&quot;);
+        result = keep_first(name.as_str(), spare.as_str());
+    }
+    println!(&quot;{}&quot;, result);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">ignoring Bob
+Ada
+</pre>
+<ul class="read"><li>The name 'a is declared in &lt;&gt; after the function name. It is written after &amp; on first and on the result. That says: the result comes from first.</li><li>other has no name. The function reads it and never returns it, so nothing ties other to the result.</li><li>That is why spare can be dropped at the closing brace and result still works. In the hook, y was tied to the result as well, so other had to stay alive as long as the result was used.</li></ul>
+<h3>Read it this way (2 of 4)</h3>
+<pre><code>fn first_or_push(v: &amp;mut Vec&lt;String&gt;) -&gt; &amp;String {
+    if let Some(s) = v.first() {
+        return s;
+    }
+    v.push(String::from(&quot;new&quot;));
+    &amp;v[0]
+}
+
+fn main() {
+    let mut v: Vec&lt;String&gt; = Vec::new();
+    println!(&quot;{}&quot;, first_or_push(&amp;mut v));
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable
+ --&gt; main.rs:5:5
+  |
+1 | fn first_or_push(v: &amp;mut Vec&lt;String&gt;) -&gt; &amp;String {
+  |                     - let's call the lifetime of this reference `'1`
+2 |     if let Some(s) = v.first() {
+  |                      - immutable borrow occurs here
+3 |         return s;
+  |                - returning this value requires that `*v` is borrowed for `'1`
+4 |     }
+5 |     v.push(String::from(&quot;new&quot;));
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here</pre>
+<ul class="read"><li>The function returns a reference, so the borrow of v that return s hands back must live as long as the output. The compiler counts that borrow as alive on every path, even the path where the if did not run.</li><li>So v.push sees v as still borrowed: E0502. To a reader the code looks fine, but the check cannot tell which path really runs.</li><li>Ask first with a check that holds no borrow, if v.is_empty() { v.push(..) }, change v if needed, and borrow once at the end with &amp;v[0].</li></ul>
+<h3>Read it this way (3 of 4)</h3>
+<pre><code>fn main() {
+    let mut v = vec![1, 2];
+    let r = &amp;mut v;
+
+    let a = &amp;*r;
+    r.push(3);
+    println!(&quot;{}&quot;, a[0]);
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0502]: cannot borrow `*r` as mutable because it is also borrowed as immutable
+ --&gt; main.rs:6:5
+  |
+5 |     let a = &amp;*r;
+  |             --- immutable borrow occurs here
+6 |     r.push(3);
+  |     ^^^^^^^^^ mutable borrow occurs here
+7 |     println!(&quot;{}&quot;, a[0]);
+  |                    - immutable borrow later used here</pre>
+<ul class="read"><li>*r is the vector itself, and &amp;*r is a new shared reference to it: a reborrow. r is still the one &amp;mut, but it is paused while a lives.</li><li>The pause lasts until the last use of a, not until the end of the block. The r.push(3) comes before the last use of a, so it fails with E0502. Print a[0] first and the same code compiles.</li><li>Passing r to a function that takes &amp;mut Vec&lt;i32&gt; does the same reborrow for you without writing &amp;mut *r, so r is usable again after the call.</li></ul>
+<h3>Read it this way (4 of 4)</h3>
+<pre><code>line in main                                  name    spare   result
+let name = String::from(&quot;Ada&quot;);               alive   -       -
+let result;                                   alive   -       empty
+{ let spare = String::from(&quot;Bob&quot;);            alive   alive   empty
+  result = keep_first(name, spare);           alive   alive   points into name
+}  (spare is dropped here)                    alive   gone    points into name
+println!(&quot;{}&quot;, result);                       alive   gone    points into name
+}  (end of main)                              gone    gone    gone
+</code></pre>
+<ul class="read"><li>Read the rows from top to bottom. After the call, result points into name, because 'a ties the output to first only.</li><li>On the fifth row spare is gone, but result does not point into spare. So reading result on the sixth row is safe.</li><li>This table is only a picture of the program above. Nothing in it is run or checked.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Write a lifetime as 'a: declare it in &lt;&gt; (lifetimes first: &lt;'a, T&gt;), use it after the &amp;. An undeclared name is E0261.</li><li>A lifetime name relates references to each other. It does not say how long anything lives.</li><li>Tie the output to the inputs it really comes from. Leave the others unannotated.</li><li>You cannot return a reference to a local value, whatever the annotation says (E0515).</li><li>E0621 means: a parameter needs an explicit lifetime because the body returns it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 15 · Lifetimes in struct definitions</h2>
+<p>A struct that holds a reference needs a lifetime parameter. The struct can never outlive the data it borrows.</p>
+<h3>Read it this way (1 of 3)</h3>
+<pre><code>struct Quote&lt;'a&gt; {
+    words: &amp;'a str,
+}
+
+fn main() {
+    let book = String::from(&quot;It was the best of times, it was the worst of times&quot;);
+    let first = Quote { words: &amp;book[..10] };
+    let second = Quote { words: &amp;book[33..] };
+    println!(&quot;{}&quot;, first.words);
+    println!(&quot;{}&quot;, second.words);
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">It was the
+the worst of times
+</pre>
+<ul class="read"><li>Quote&lt;'a&gt; declares a lifetime name after the struct name. The field words: &amp;'a str uses it. The struct holds a reference, not its own text.</li><li>first and second both point into book. Nothing is copied, and one book can have many quotes.</li><li>book must stay alive as long as any Quote made from it. book is declared first, so it is dropped last.</li></ul>
+<h3>Read it this way (2 of 3)</h3>
+<pre><code>struct Page&lt;'a&gt; {
+    text: String,
+    first: &amp;'a str,
+}
+
+fn main() {
+    let text = String::from(&quot;hello world&quot;);
+    let p = Page { first: &amp;text[..5], text };
+    println!(&quot;{}&quot;, p.first);
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0505]: cannot move out of `text` because it is borrowed
+ --&gt; main.rs:8:39
+  |
+7 |     let text = String::from(&quot;hello world&quot;);
+  |         ---- binding `text` declared here
+8 |     let p = Page { first: &amp;text[..5], text };
+  |                            ----       ^^^^ move out of `text` occurs here
+  |                            |
+  |                            borrow of `text` occurs here
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+8 |     let p = Page { first: &amp;text.clone()[..5], text };
+  |                                ++++++++</pre>
+<ul class="read"><li>The struct owns text and wants first to point into it. A lifetime 'a must name a borrow of something that outlives the struct, and here the borrowed value is the one being moved into the struct.</li><li>Building the struct moves text while first still borrows it, and a borrowed value cannot be moved: E0505. In safe code a struct cannot hold a reference into its own field.</li><li>Keep the position instead: a field first_end: usize and a method fn first(&amp;self) -&gt; &amp;str { &amp;self.text[..self.first_end] }. The reference is made fresh from &amp;self each time, so it is always valid.</li></ul>
+<h3>Read it this way (3 of 3)</h3>
+<pre><code>line in main                                    book           first          second
+let book = String::from(&quot;It was the ...&quot;);      owns the text  -              -
+let first = Quote { words: &amp;book[..10] };       owns the text  borrows book   -
+let second = Quote { words: &amp;book[33..] };      owns the text  borrows book   borrows book
+println!(&quot;{}&quot;, first.words);                    alive          alive          alive
+println!(&quot;{}&quot;, second.words);                   alive          alive          alive
+}  (end of main)                                dropped 3rd    dropped 2nd    dropped 1st
+</code></pre>
+<ul class="read"><li>Each row shows who owns the text and who only borrows it. book owns it. first and second borrow it.</li><li>At the end of main, values are dropped in the reverse order they were made: second, then first, then book.</li><li>So a Quote is always dropped before the text it points into. The 'a on the struct is how the compiler keeps this true for every Quote. This table is only a picture of the program above: nothing in it is run or checked.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A struct with a reference field needs a lifetime parameter: struct S&lt;'a&gt; { x: &amp;'a str }.</li><li>The struct cannot outlive the data it points to.</li><li>One lifetime is the default. Use more only when sources are truly unrelated.</li><li>If the lifetimes get awkward, own the data: use String instead of &amp;str.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 16 · Lifetime elision</h2>
+<p>The compiler fills in lifetimes for you with three fixed rules. When the rules do not give one answer, it asks.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>fn tail(text: &amp;str) -&gt; &amp;str {
+    &amp;text[1..]
+}
+
+struct Page {
+    body: String,
+}
+
+impl Page {
+    fn head(&amp;self, note: &amp;str) -&gt; &amp;str {
+        println!(&quot;note: {}&quot;, note);
+        &amp;self.body[..4]
+    }
+}
+
+fn main() {
+    let page = Page { body: String::from(&quot;hello world&quot;) };
+    println!(&quot;{}&quot;, tail(&quot;abc&quot;));
+    println!(&quot;{}&quot;, page.head(&quot;short&quot;));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">bc
+note: short
+hell
+</pre>
+<ul class="read"><li>tail has one reference input and a reference output, and no 'a. With exactly one input, the output gets the same lifetime. This is rule 2.</li><li>head takes &amp;self. When one input is &amp;self, the output gets the lifetime of self. This is rule 3. note is only read, so it does not matter that it has its own lifetime.</li><li>Rule 1 comes first: every input reference gets its own lifetime. Rules 2 and 3 then pick the one for the output. If they cannot, you write it yourself.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>what you wrote                           what the compiler fills in
+
+fn tail(text: &amp;str) -&gt; &amp;str              fn tail&lt;'a&gt;(text: &amp;'a str) -&gt; &amp;'a str
+                                           rule 1: text gets 'a
+                                           rule 2: one input lifetime, so the output gets 'a
+
+fn head(&amp;self, note: &amp;str) -&gt; &amp;str       fn head&lt;'a, 'b&gt;(&amp;'a self, note: &amp;'b str) -&gt; &amp;'a str
+                                           rule 1: self gets 'a, note gets 'b
+                                           rule 3: one input is &amp;self, so the output gets 'a
+</code></pre>
+<ul class="read"><li>The left side is what you type. The right side is what the compiler works with. It adds the names and then checks the function body against them.</li><li>In tail there is only one name to give, so rule 2 is enough. In head, the output follows self, never note.</li><li>The output of head has the lifetime of self. If the output should follow note instead, rule 3 does not help, and you write the lifetimes out yourself.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Rule 1: each elided input reference gets its own lifetime.</li><li>Rule 2: if there is exactly one input lifetime, the output gets it.</li><li>Rule 3: if one input is &amp;self / &amp;mut self, the output gets self's lifetime.</li><li>If the output has no lifetime after the rules, the compiler asks you to write it.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 17 · Lifetimes in methods, and the 'static lifetime</h2>
+<p>impl&lt;'a&gt; declares the struct's lifetime. A method's output may borrow from self (rule 3) or from the struct's data ('a): they are not the same. 'static means the data can live for the whole run: string literals do. A T: 'static bound means &quot;holds no short-lived borrows&quot;, not &quot;lives forever&quot;.</p>
+<h3>Read it this way (1 of 4)</h3>
+<pre><code>struct Label&lt;'a&gt; {
+    name: &amp;'a str,
+    id: u32,
+}
+
+impl&lt;'a&gt; Label&lt;'a&gt; {
+    fn name(&amp;self) -&gt; &amp;'a str {
+        self.name
+    }
+    fn describe(&amp;self) -&gt; &amp;str {
+        self.name
+    }
+    fn kind(&amp;self) -&gt; &amp;'static str {
+        &quot;label&quot;
+    }
+}
+
+fn keep&lt;T: 'static&gt;(_value: T) {
+    println!(&quot;kept&quot;);
+}
+
+fn main() {
+    let owner = String::from(&quot;ann&quot;);
+    let name;
+    {
+        let label = Label { name: &amp;owner, id: 7 };
+        name = label.name();
+        println!(&quot;{} #{} {}&quot;, label.describe(), label.id, label.kind());
+    }
+    println!(&quot;{}&quot;, name);
+    keep(String::from(&quot;bob&quot;));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">ann #7 label
+ann
+kept
+</pre>
+<ul class="read"><li>owner is a plain String in main, not the struct. label is the struct, and it only holds a borrow of owner. 'a is the lifetime of that borrow of owner, not of label. impl&lt;'a&gt; Label&lt;'a&gt; brings the struct's lifetime into the impl block. describe writes no names. Its output follows &amp;self. So it is good only while label is alive. name writes &amp;'a str. Its output points into owner. So it stays good after label is gone.</li><li>kind returns &amp;'static str. A string literal is stored in the program itself, so it is good for the whole run. T: 'static on keep means &quot;T holds no short-lived borrows&quot;. An owned String holds none, so it fits.</li><li>In main, label ends at the closing brace, but name is printed after it. That is fine only because name() is tied to 'a, not to &amp;self.</li></ul>
+<h3>Read it this way (2 of 4)</h3>
+<pre><code>struct Counter&lt;'a&gt; {
+    name: &amp;'a str,
+    n: u32,
+}
+
+impl&lt;'a&gt; Counter&lt;'a&gt; {
+    fn bump(&amp;'a mut self) {
+        self.n += 1;
+    }
+}
+
+fn main() {
+    let mut c = Counter { name: &quot;c&quot;, n: 0 };
+    c.bump();
+    c.bump();
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0499]: cannot borrow `c` as mutable more than once at a time
+  --&gt; main.rs:15:5
+   |
+14 |     c.bump();
+   |     - first mutable borrow occurs here
+15 |     c.bump();
+   |     ^
+   |     |
+   |     second mutable borrow occurs here
+   |     first borrow later used here</pre>
+<ul class="read"><li>'a is the lifetime of the data inside the struct (name). Writing &amp;'a mut self says &quot;borrow me mutably for that long&quot;, which is usually the whole life of c.</li><li>After the first bump, c stays borrowed, so the second call asks for a second &amp;mut at the same time: E0499.</li><li>Plain &amp;mut self gets a new short lifetime on every call, and the same code compiles. Write 'a on self only when the output must carry it.</li></ul>
+<h3>Read it this way (3 of 4)</h3>
+<pre><code>fn needs_static&lt;T: 'static&gt;(_value: T) {}
+
+fn main() {
+    let owned = String::from(&quot;hi&quot;);
+    needs_static(owned.clone());
+    needs_static(&amp;owned);
+}
+</code></pre>
+<p class="muted small">Compiler message</p><pre class="out">error[E0597]: `owned` does not live long enough
+ --&gt; main.rs:6:18
+  |
+4 |     let owned = String::from(&quot;hi&quot;);
+  |         ----- binding `owned` declared here
+5 |     needs_static(owned.clone());
+6 |     needs_static(&amp;owned);
+  |     -------------^^^^^^-
+  |     |            |
+  |     |            borrowed value does not live long enough
+  |     argument requires that `owned` is borrowed for `'static`
+7 | }
+  | - `owned` dropped here while still borrowed</pre>
+<ul class="read"><li>'static is about what a value may hold, not how long a variable lives. &quot;hi&quot; points into the program, which lasts to the end. A String variable ends with its block, so a reference to it is not 'static.</li><li>T: 'static does not mean &quot;lives forever&quot;. It means T holds no borrow that can end early. The owned clone passes. &amp;owned is a short borrow, so E0597 stops the second call.</li><li>When the compiler asks for 'static, do not write it just to make the error go away: the short borrow is the problem. Give the value ownership instead, for example with clone.</li></ul>
+<h3>Read it this way (4 of 4)</h3>
+<pre><code>method                         output type        the result is good for
+describe(&amp;self) -&gt; &amp;str        &amp;str (rule 3)      as long as the borrow of label: label must stay alive
+name(&amp;self) -&gt; &amp;'a str         &amp;'a str            as long as the text in owner: label may go first
+kind(&amp;self) -&gt; &amp;'static str    &amp;'static str       the whole run of the program
+
+keep&lt;T: 'static&gt;(_value: T)    T holds no short-lived borrows
+  keep(String::from(&quot;bob&quot;))      an owned String borrows nothing: fits
+</code></pre>
+<ul class="read"><li>Three methods on one struct, three different promises. Only the lifetime in the output type decides how long the result may be used.</li><li>You do not need a lifetime on the method for 'a: it is already declared on the impl block, so the method just uses it.</li><li>The last two rows are about the bound. It looks at what is inside T. An owned value has no borrows inside, so it fits. This table is only a picture of the program above: nothing in it is run or checked.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Declare the struct's lifetime on the impl: impl&lt;'a&gt; Excerpt&lt;'a&gt;. Writing impl Excerpt is E0726. impl Excerpt&lt;'_&gt; also works.</li><li>An elided output follows &amp;self. Write &amp;'a T to tie it to the struct's data, so the result can outlive the struct value.</li><li>String literals and static items are &amp;'static: valid for the whole program. Do not use &amp;'static T to silence the compiler.</li><li>T: 'static means T holds no short-lived borrows. Owned types satisfy it; a reference to a local does not (E0597).</li><li>Typical place you meet it: thread::spawn, which needs values that own their data.</li></ul>
+</article>
+<article class="rpart">
+<h2>Part 18 · Generics, bounds and lifetimes together</h2>
+<p>One signature can carry a lifetime, a type parameter and a trait bound. Read it left to right: lifetimes first, then types, then the where clause.</p>
+<h3>Read it this way (1 of 2)</h3>
+<pre><code>use std::fmt::Display;
+
+fn bigger&lt;'a, T: PartialOrd + Display&gt;(x: &amp;'a T, y: &amp;'a T, label: &amp;str) -&gt; &amp;'a T {
+    println!(&quot;{}: comparing {} and {}&quot;, label, x, y);
+    if x &gt; y {
+        x
+    } else {
+        y
+    }
+}
+
+fn main() {
+    let a = 5;
+    let b = 9;
+    println!(&quot;{}&quot;, bigger(&amp;a, &amp;b, &quot;ints&quot;));
+    let s1 = String::from(&quot;pear&quot;);
+    let s2 = String::from(&quot;apple&quot;);
+    println!(&quot;{}&quot;, bigger(&amp;s1, &amp;s2, &quot;words&quot;));
+}
+</code></pre>
+<p class="muted small">Output</p><pre class="out">ints: comparing 5 and 9
+9
+words: comparing pear and apple
+pear
+</pre>
+<ul class="read"><li>Read the &lt;&gt; from left to right: the lifetime 'a first, then the type T with its bounds. A lifetime always comes before the type parameters.</li><li>T: PartialOrd + Display says what T must be able to do: be compared with &gt; and be printed with {}. i32 and String both can.</li><li>x, y and the result share 'a, because the result is one of them. label is only printed, so it has no name and is not tied to the result.</li></ul>
+<h3>Read it this way (2 of 2)</h3>
+<pre><code>the call                           what each part of the signature does
+
+bigger(&amp;s1, &amp;s2, &quot;words&quot;)
+  T                                T = String, because x and y are &amp;String
+  T: PartialOrd + Display          String can be compared and printed: the bound is met
+  'a                               the result is one of the two borrows, so it is
+                                   good while both s1 and s2 are alive
+  label: &amp;str                      its own lifetime, not tied to the result
+</code></pre>
+<ul class="read"><li>One signature answers three questions: which types (T), what they can do (the bounds), and how long the borrows live ('a).</li><li>The call bigger(&amp;a, &amp;b, &quot;ints&quot;) fills in T = i32. The same function serves both calls, with a different T each time.</li><li>This table is only a picture of the program above. Nothing in it is run or checked.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Order inside &lt;&gt;: lifetimes first, then type and const parameters: &lt;'a, T&gt;.</li><li>Bounds go inline (T: Display) or in a where clause.</li><li>struct S&lt;'a, T&gt;: the compiler infers that T outlives 'a.</li><li>Read a signature as three questions: which types? what can they do? how long do the borrows live?</li></ul>
+</article>
+<article class="rpart"><h2>Project · Score board</h2>
+<p>You will build a tiny score board: a list of names with scores. It uses all three ideas of this chapter. Steps 1 and 2 use generics. Steps 3 and 4 use a trait. Step 5 uses lifetimes. Every step has a short read card first, then code to write. The tests are already there: make them pass. Do the steps in order.</p>
+</article>
+<article class="rpart"><h2>Chapter exam</h2><p>The exam has 15 questions in the interactive version.</p></article>
+</section>
+    <div class="duebar" id="duebar" role="status" style="display:none"></div>
+    <div class="plannerbar" id="plannerbar" role="status" style="display:none"></div>
+    <div class="layout" id="layout"><nav id="navwrap" aria-label="Sections"><div class="nav-top"><span class="nav-title">Sections</span><button class="nav-close" id="sections-close" type="button" aria-label="Close sections">×</button></div><div class="list" id="nav"></div><div class="foot"><button class="btn" id="reset" type="button">Reset progress</button></div></nav><main id="main" tabindex="-1"></main></div>
+    <footer class="lesson-foot"><a class="link" href="/learn">← All chapters</a><span class="muted small">Progress saves as you go.</span></footer>
+  </div>
+</div>
+<div class="sections-scrim" id="sections-scrim" hidden></div>
+<script src="/learn/dev.js"></script>
+<script src="/learn-assets/data/ch10.data.js"></script>
+<script src="/learn-assets/engine.js"></script>
+</body>
+</html>

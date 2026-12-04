@@ -1,0 +1,697 @@
+{
+ "schema": 1,
+ "book": "rust",
+ "chapter": {
+  "id": "rust:ch11",
+  "number": 11,
+  "title": "Testing",
+  "slug": "testing",
+  "program_count": 178,
+  "parts": [
+   {
+    "id": "rust:ch11:p1",
+    "number": 1,
+    "title": "Why tests, and what #[test] does",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch11:p1:b1",
+    "steps": [
+     {
+      "id": "rust:ch11:p1:h1",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p1:w1",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p1:w2",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p1:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p1:q1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p1:b1",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p1:ex1",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p1:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The compiler checks types and borrows, [[not what the code means]], so a wrong answer can compile. A test is a function marked `#[test]` that checks a result. It fails when it panics, for example through `assert_eq!`. The other tests still run, and the report counts passed and failed."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p2",
+    "number": 2,
+    "title": "assert!, assert_eq! and assert_ne!",
+    "kind": "part",
+    "role": "core",
+    "cards": 8,
+    "skim_check": "rust:ch11:p2:q3",
+    "steps": [
+     {
+      "id": "rust:ch11:p2:h2",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p2:w3",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p2:w4",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p2:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p2:q2",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p2:q3",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p2:b2",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p2:ex1",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p2:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`assert!` takes a true/false condition and [b:only shows the condition text] when it fails. `assert_eq!` compares two values and prints `left` and `right`, so it gives a [[better report]]. `assert_ne!` checks that two values are not equal. A type used in `assert_eq!` needs `PartialEq` for `==` and `Debug` to be printed."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p3",
+    "number": 3,
+    "title": "Custom failure messages",
+    "kind": "part",
+    "role": "core",
+    "cards": 8,
+    "skim_check": "rust:ch11:p3:b3",
+    "steps": [
+     {
+      "id": "rust:ch11:p3:h3",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p3:w5",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p3:w6",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p3:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p3:q4",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p3:b3",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p3:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p3:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p3:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "After the condition (or after the two values in `assert_eq!`) you add quoted text with `{}` holes and then the values, like `println!`. The first extra argument [[must be quoted text]]. The message is added to the report, and `left` and `right` are still printed. A good message gives the input or the case, and the value the code produced, so you know what went wrong without running it again."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p4",
+    "number": 4,
+    "title": "Checking for panics with should_panic",
+    "kind": "part",
+    "role": "core",
+    "cards": 7,
+    "skim_check": "rust:ch11:p4:b4",
+    "steps": [
+     {
+      "id": "rust:ch11:p4:h4",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p4:w7",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p4:w8",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p4:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p4:q5",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p4:b4",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p4:ex1",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p4:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A plain `#[should_panic]` passes when the code panics for any reason, so a different bug can make it pass. `expected = \"text\"` makes it strict: [[the panic message must contain that text]], with the same capital letters. If the code does not panic at all, the test fails. Pick a part of the message that only the right panic has."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p5",
+    "number": 5,
+    "title": "Tests that return Result",
+    "kind": "part",
+    "role": "core",
+    "cards": 8,
+    "skim_check": "rust:ch11:p5:b5",
+    "steps": [
+     {
+      "id": "rust:ch11:p5:h5",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p5:w9",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p5:w10",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p5:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p5:q6",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p5:b5",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p5:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p5:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p5:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A test that returns `Result<(), E>` passes on `Ok(())` and fails on `Err`. The report prints the error with Debug, so `E` needs `Debug`. It lets you use `?` inside the test instead of `unwrap`. It [b:cannot be combined] with `#[should_panic]`. To check that a call gives an `Err`, do not use `?`; use `assert!(f(x).is_err())`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p6",
+    "number": 6,
+    "title": "Tests run at the same time",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch11:p6:q8",
+    "steps": [
+     {
+      "id": "rust:ch11:p6:h6",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p6:w11",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p6:w12",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p6:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p6:q7",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p6:q8",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p6:b6",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p6:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p6:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p6:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Tests run at the same time by default. If they share a value, such as a `static` counter or a file, they can disturb each other, so each test passes alone and they fail together. `--test-threads=1` makes the tests run one at a time, in the order of their names. That hides the problem but does not remove it. The real fix is no shared state: give each test its own value. Flags after `--` go to the test program, not to cargo."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p7",
+    "number": 7,
+    "title": "Output, filters and ignored tests",
+    "kind": "part",
+    "role": "core",
+    "cards": 10,
+    "skim_check": "rust:ch11:p7:q12",
+    "steps": [
+     {
+      "id": "rust:ch11:p7:h7",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p7:w13",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p7:w14",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p7:w15",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p7:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p7:q9",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p7:q12",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p7:b7",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p7:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p7:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p7:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "The text after `cargo test` is [[a filter]]: only tests whose full name (`module::test`) contains it run, so `network::` runs the `network` module and `--exact` needs the whole name. Tests marked `#[ignore]` are skipped in a plain run but still built; `-- --ignored` runs only them and `-- --include-ignored` runs everything. The test program hides what passing tests print, and shows it only for failing tests, unless you pass `-- --show-output`."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p8",
+    "number": 8,
+    "title": "Where unit tests live: #[cfg(test)] and private functions",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch11:p8:q14",
+    "steps": [
+     {
+      "id": "rust:ch11:p8:h8",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p8:w16",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p8:w17",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p8:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p8:q13",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p8:q14",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p8:b8",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p8:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p8:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p8:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "`#[cfg(test)]` marks code that is built only in a test build. A plain build leaves it out, so tests and test helpers cost nothing and `main` cannot use them. The `tests` module is written inside the module it tests, so it is a child, and [[a child sees the private items above it]]. `use super::*;` brings them in. A module next to it, or another crate, sees only `pub` items."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p9",
+    "number": 9,
+    "title": "Integration tests: the tests folder",
+    "kind": "part",
+    "role": "deep-dive",
+    "cards": 9,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch11:p9:h9",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p9:w18",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p9:w19",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p9:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p9:q16",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p9:q18",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p9:b9",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p9:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p9:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p9:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "A unit test lives in the same file as the code, in a `tests` module that is a child, so it sees private items. An integration test is a file in the `tests` folder. It is built as a [b:separate crate], so it must name your library with `use`, and it sees only `pub` items on a `pub` path. The library is built normally for it, so its `#[cfg(test)]` items do not exist. The file needs no `#[cfg(test)]` because only `cargo test` builds it."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:p10",
+    "number": 10,
+    "title": "Shared helpers and programs with only main.rs",
+    "kind": "part",
+    "role": "core",
+    "cards": 9,
+    "skim_check": "rust:ch11:p10:q20",
+    "steps": [
+     {
+      "id": "rust:ch11:p10:h10",
+      "kind": "hook"
+     },
+     {
+      "id": "rust:ch11:p10:w20",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p10:w21",
+      "kind": "worked"
+     },
+     {
+      "id": "rust:ch11:p10:rules",
+      "kind": "rules"
+     }
+    ],
+    "questions": [
+     {
+      "id": "rust:ch11:p10:q19",
+      "kind": "quiz",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p10:q20",
+      "kind": "quiz",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p10:b10",
+      "kind": "quiz",
+      "tier": "standard"
+     },
+     {
+      "id": "rust:ch11:p10:ex1",
+      "kind": "exercise",
+      "tier": "basic"
+     },
+     {
+      "id": "rust:ch11:p10:ex2",
+      "kind": "exercise",
+      "tier": "stretch"
+     },
+     {
+      "id": "rust:ch11:p10:words",
+      "kind": "words",
+      "tier": null,
+      "model_answer": "Every file directly in the `tests` folder is built as its own crate, so `tests/common.rs` becomes a test crate with 0 tests. Put the helpers in `tests/common/mod.rs` and write `mod common;` in each test file that needs them: a subfolder is not a crate, and the helper functions must be `pub`. A project with only `main.rs` is a binary crate, and [[a binary exports nothing]], so a test file has nothing to `use`. Put the logic in `src/lib.rs`, keep `main.rs` thin, and `tests` can use the library."
+     }
+    ]
+   },
+   {
+    "id": "rust:ch11:project",
+    "number": 11,
+    "title": "Mutant hunter",
+    "kind": "project",
+    "role": "core",
+    "cards": 4,
+    "skim_check": null,
+    "steps": [
+     {
+      "id": "rust:ch11:project:s1",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch11:project:s2",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch11:project:s3",
+      "kind": "step"
+     },
+     {
+      "id": "rust:ch11:project:s4",
+      "kind": "step"
+     }
+    ],
+    "questions": []
+   },
+   {
+    "id": "rust:ch11:exam",
+    "number": 12,
+    "title": "Chapter exam",
+    "kind": "exam",
+    "role": "core",
+    "cards": 15,
+    "skim_check": null,
+    "steps": [],
+    "questions": [
+     {
+      "id": "rust:ch11:exam:e1",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e2",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e3",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e4",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e5",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e6",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e7",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e8",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e9",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e10",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e11",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e12",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e13",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e14",
+      "kind": "exam",
+      "tier": null
+     },
+     {
+      "id": "rust:ch11:exam:e15",
+      "kind": "exam",
+      "tier": null
+     }
+    ]
+   }
+  ]
+ }
+}

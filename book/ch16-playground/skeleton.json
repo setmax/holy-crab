@@ -1,0 +1,547 @@
+{
+ "parts": [
+  {
+   "id": "p0",
+   "cards": [
+    {
+     "kind": "hook",
+     "compiled": true,
+     "idea": "two jobs one after another"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "spawn+join"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "move closure"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "many handles"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "channel"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "many senders"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "Mutex alone"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "Arc"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "Arc<Mutex>"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "cards": [
+    {
+     "kind": "hook",
+     "idea": "hook"
+    },
+    {
+     "kind": "worked",
+     "idea": "Send/Sync"
+    },
+    {
+     "kind": "worked",
+     "compiled": false,
+     "idea": "trace card"
+    },
+    {
+     "kind": "predict",
+     "idea": "q1"
+    },
+    {
+     "kind": "predict",
+     "idea": "q2"
+    },
+    {
+     "kind": "twin",
+     "idea": "q1 twin"
+    },
+    {
+     "kind": "bug",
+     "programs": 2,
+     "idea": "broken + fix"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    },
+    {
+     "kind": "exercise",
+     "idea": "ladder starter/solution"
+    }
+   ]
+  }
+ ],
+ "exam": 15,
+ "project": 8
+}

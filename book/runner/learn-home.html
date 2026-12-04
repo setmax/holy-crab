@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn · Holy Crab</title>
+<link rel="stylesheet" href="/learn/app.css">
+<style>.book-hint { margin: -6px 0 18px; max-width: 78ch; color: var(--muted); font-size: .92rem; line-height: 1.55; } .book-hint b { color: var(--ink); font-weight: 600; }</style>
+</head>
+<body>
+<div id="appbar" data-page-name="Learn"></div>
+<main class="wrap">
+  <header class="page-head">
+    <div class="hero">
+      <h1>Learn</h1>
+      <p class="page-sub">Pick a chapter. Each one is an interactive lesson with exercises, reviews and an exam.</p>
+    </div>
+    <div class="page-side">
+      <a class="btn" id="start-next" href="/learn" hidden>Start with chapter 1</a>
+    </div>
+  </header>
+  <div id="books" aria-live="polite"></div>
+</main>
+<script src="/learn/app.js"></script>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const STATE_TEXT = { ready: 'Start here', progress: 'In progress', done: 'Done', todo: 'Soon' };
+  const MODES = [['auto', 'Auto', 'Follows your starting level.'], ['everything', 'Everything', 'Every part, even ones Auto skims.'],
+    ['skim', 'Skim', 'The quick check and its short chain.'], ['reviews_only', 'Reviews only', 'No new parts; due reviews come.'],
+    ['skip', 'Skip', 'Nothing from this chapter. Progress is kept.']];
+  const MODE_NAME = { everything: 'Everything', skim: 'Skim', reviews_only: 'Reviews only', skip: 'Skipped' };
+  let books = [], settings = null, open = null, flash = {};
+  const pref = (n) => ((settings && settings.chapters) || []).find((c) => Number(c.number) === Number(n)) || null;
+  const TONES = [{ h: 16, s: 52 }, { h: 32, s: 45 }, { h: 4, s: 48 }, { h: 40, s: 38 }];
+
+  function titleNode(text) {
+    const span = document.createElement('span'); span.className = 'title';
+    const parts = String(text || '').trim().split(/\s+/);
+    const last = parts.pop() || '';
+    if (parts.length) span.append(document.createTextNode(parts.join(' ') + ' '));
+    const em = document.createElement('em'); em.textContent = last; span.append(em);
+    return span;
+  }
+  function card(book, it, i) {
+    const el = document.createElement('article'); el.className = 'learn-card'; el.dataset.chapter = String(it.number); if (open === it.number) el.classList.add('open');
+    const tone = TONES[i % TONES.length];
+    el.style.setProperty('--h', String(tone.h)); el.style.setProperty('--s', tone.s + '%');
+    const a = document.createElement('a'); a.className = 'learn-link'; a.href = it.lesson || '/learn';
+    const art = document.createElement('div'); art.className = 'art';
+    const num = document.createElement('span'); num.className = 'num'; num.textContent = String(it.number).padStart(2, '0');
+    const note = document.createElement('span'); note.className = 'art-note'; note.textContent = String(book.label || 'book').toUpperCase();
+    art.append(num, note);
+    const body = document.createElement('div'); body.className = 'lc-body';
+    const kicker = document.createElement('span'); kicker.className = 'lc-kicker'; kicker.textContent = 'Chapter ' + String(it.number).padStart(2, '0');
+    const meta = document.createElement('span'); meta.className = 'meta';
+    if (it.progress && it.progress.total) { const t = document.createElement('span'); t.textContent = it.progress.done + '/' + it.progress.total + ' steps'; meta.append(t); }
+    const p = pref(it.number);
+    if (p && p.mode !== 'auto') { const t = document.createElement('span'); t.textContent = MODE_NAME[p.mode] || p.mode; meta.append(t); }
+    const state = document.createElement('span'); state.className = 'state'; state.dataset.state = it.state; state.textContent = STATE_TEXT[it.state] || it.state;
+    body.append(kicker, titleNode(it.title), meta, state);
+    if (flash[it.number]) { const m = document.createElement('span'); m.className = 'msg err'; m.textContent = flash[it.number]; body.append(m); }
+    a.append(art, body);
+    el.append(a);
+    if (p) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'menu-btn';
+      btn.setAttribute('aria-label', 'Chapter menu for ' + it.title); btn.setAttribute('aria-expanded', String(open === it.number)); btn.textContent = '⋯';
+      btn.addEventListener('click', (e) => { e.preventDefault(); open = open === it.number ? null : it.number; paint(books); });
+      el.append(btn);
+      if (open === it.number) el.append(menu(p));
+    }
+    return el;
+  }
+  function menu(p) {
+    const box = document.createElement('div'); box.className = 'menu'; box.setAttribute('role', 'menu');
+    for (const [mode, label, help] of MODES) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mode' + (p.mode === mode ? ' on' : ''); b.dataset.mode = mode; b.textContent = label; b.title = help;
+      const why = (p.disabled && p.disabled[mode]) || (p.read && (mode === 'everything' || mode === 'skim') ? 'This chapter is read.' : null);
+      b.disabled = !!why; if (why) b.title = why;
+      b.addEventListener('click', () => setMode(p, mode));
+      box.append(b);
+      if (why) { const w = document.createElement('div'); w.className = 'why'; w.textContent = why; box.append(w); }
+    }
+    if (p.auto_summary) { const w = document.createElement('div'); w.className = 'why'; w.textContent = p.auto_summary; box.append(w); }
+    if (p.dependency_warning) { const w = document.createElement('div'); w.className = 'why'; w.textContent = p.dependency_warning; box.append(w); }
+    return box;
+  }
+  async function setMode(p, mode) {
+    try {
+      const out = await BBApp.api('/api/learn/planner/chapter-modes', { method: 'POST', body: { modes: { [p.chapter_id]: mode === 'auto' ? null : mode } } });
+      if (out && out.settings) settings = out.settings;
+      delete flash[p.number]; open = null; paint(books);
+    } catch (e) { flash[p.number] = e.message; paint(books); }
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { open = null; paint(books); } });
+  document.addEventListener('click', (e) => { if (open && !e.target.closest('.learn-card[data-chapter="' + open + '"]')) { open = null; paint(books); } });
+
+  function paint(list) {
+    books = list;
+    const books_ = list;
+    const host = $('books');
+    if (!books_.length) { host.textContent = 'No chapters yet.'; return; }
+    host.replaceChildren(...books_.map((book) => {
+      const section = document.createElement('section'); section.className = 'book-section'; section.style.setProperty('--book-hue', '16');
+      const head = document.createElement('div'); head.className = 'book-head';
+      const h = document.createElement('h2'); h.textContent = book.label;
+      const line = document.createElement('p'); line.className = 'book-line';
+      const done = book.items.filter((x) => x.state === 'done').length;
+      line.textContent = book.items.length + ' chapters' + (done ? ' · ' + done + ' done' : '');
+      head.append(h, line);
+      const cards = document.createElement('div'); cards.className = 'book-cards';
+      cards.append(...book.items.map((it, i) => card(book, it, i)));
+      const hint = document.createElement('p'); hint.className = 'book-hint';
+      hint.append('Use the ', Object.assign(document.createElement('b'), { textContent: '⋯' }), ' button on a chapter card to choose how it counts for you: ');
+      hint.append(Object.assign(document.createElement('b'), { textContent: 'Auto' }), ' follows your starting level (set in Settings), ',
+        Object.assign(document.createElement('b'), { textContent: 'Everything' }), ' shows every part, ',
+        Object.assign(document.createElement('b'), { textContent: 'Skim' }), ' keeps only the quick check, ',
+        Object.assign(document.createElement('b'), { textContent: 'Reviews only' }), ' gives no new parts, ',
+        Object.assign(document.createElement('b'), { textContent: 'Skip' }), ' leaves the chapter out. A choice that is greyed out says why.');
+      section.append(head, hint, cards); return section;
+    }));
+    let pick = null;
+    for (const b of books_) { pick = b.items.find((x) => x.lesson && (x.state === 'progress')) || b.items.find((x) => x.lesson && x.state === 'ready'); if (pick) break; }
+    const btn = $('start-next');
+    if (pick) { btn.hidden = false; btn.href = pick.lesson; btn.textContent = (pick.state === 'progress' ? 'Continue Ch ' : 'Start with Ch ') + String(pick.number).padStart(2, '0'); }
+  }
+  try { const [b, st] = await Promise.all([BBApp.loadOverview(), BBApp.api('/api/learn/planner/settings').catch(() => null)]); settings = st; paint(b); } catch (e) { $('books').textContent = 'Could not load Learn: ' + e.message; }
+})();
+</script>
+</body>
+</html>

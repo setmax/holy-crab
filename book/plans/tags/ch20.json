@@ -1,0 +1,131 @@
+{
+ "p1": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p2": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p3": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "standard",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "standard"
+  }
+ },
+ "p4": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p5": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p6": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p7": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p8": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p9": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "standard",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "standard"
+  }
+ },
+ "p10": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p11": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p12": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p13": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch"
+  }
+ }
+}

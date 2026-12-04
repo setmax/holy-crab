@@ -1,0 +1,30 @@
+[
+ {
+  "old": "rust:ch5:p2:pl1",
+  "new": "rust:ch5:p4:pl1"
+ },
+ {
+  "old": "rust:ch6:p5:pl2",
+  "new": "rust:ch6:p4:pl2"
+ },
+ {
+  "old": "rust:ch8:p2:pl2",
+  "new": "rust:ch8:p6:pl2"
+ },
+ {
+  "old": "rust:ch9:p2:pl2",
+  "new": "rust:ch9:p4:pl2"
+ },
+ {
+  "old": "rust:ch10:p9:pl2",
+  "new": "rust:ch10:p7:pl2"
+ },
+ {
+  "old": "rust:ch15:p1:pl2",
+  "new": "rust:ch15:p8:pl2"
+ },
+ {
+  "old": "rust:ch4:p4:pl2",
+  "new": "rust:ch4:p3:pl2"
+ }
+]

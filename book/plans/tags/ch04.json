@@ -1,0 +1,127 @@
+{
+ "p1": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p2": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q2"
+ },
+ "p3": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q3"
+ },
+ "p4": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q3"
+ },
+ "p5": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q3"
+ },
+ "p6": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q3"
+ },
+ "p7": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q3"
+ },
+ "p8": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p9": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  }
+ },
+ "p10": {
+  "role": "core",
+  "cards": {
+   "q1": "basic",
+   "q2": "standard",
+   "q3": "stretch",
+   "b1": "standard",
+   "ex1": "basic",
+   "ex2": "stretch"
+  },
+  "skim_check": "q3"
+ },
+ "p11": {
+  "role": "deep-dive",
+  "cards": {
+   "q1": "basic",
+   "q2": "stretch",
+   "b1": "standard",
+   "ex1": "stretch"
+  }
+ }
+}
