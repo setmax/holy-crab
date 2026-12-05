@@ -317,12 +317,12 @@ function waitForSync(ms) {
     })();
   });
 }
-// One completed/abandoned item: planner mode returns to /learn#planner after the run and the page sync are saved; free mode stays.
+// One completed/abandoned item: planner mode returns to /planner (Today on the public copy) after the run and the page sync are saved; free mode stays.
 function finishRun(completed) {
   if (!FROM_PLANNER) { stopItemTimer(completed); return; }
   if (returning) return;
   returning = true;
-  stopItemTimer(completed).then(() => waitForSync(4000)).then(() => { location.href = '/learn#planner'; });
+  stopItemTimer(completed).then(() => waitForSync(4000)).then(() => { location.href = '/planner'; });
 }
 window.addEventListener('pagehide', () => { if (itemTimer) stopItemTimer(false, true); });
 function plannerItemForView() {
@@ -342,7 +342,7 @@ function paintPlannerBar() {
   const item = plannerItemForView(), items = (plannerState && plannerState.items) || [];
   const at = item ? items.indexOf(item) : -1;
   box.append(el('span', { text: item ? `Planner · item ${at + 1} of ${items.length} · about ${item.minutes} min` : 'Planner' }));
-  const back = el('a', { href: '/learn#planner', text: 'Back to planner' });
+  const back = el('a', { href: '/planner', text: 'Back to planner' });
   back.addEventListener('click', () => { stopItemTimer(false); });
   box.append(back);
   bar.replaceChildren(box);
