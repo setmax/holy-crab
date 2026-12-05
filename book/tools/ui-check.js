@@ -93,6 +93,16 @@ async function main() {
       const headRadius = await page.evaluate(`(() => { const h = document.querySelector('.part-head'); if (!h) return null; const cs = getComputedStyle(h); return { bl: parseFloat(cs.borderBottomLeftRadius), br: parseFloat(cs.borderBottomRightRadius) }; })()`);
       check('the part heading card has rounded bottom corners', !!headRadius && headRadius.bl >= 12 && headRadius.br >= 12, JSON.stringify(headRadius));
 
+      // a part with an open step says so above the next-part card, and the box shrinks/hides as steps are done
+      if (process.env.UI_SHOT) { // optional: UI_SHOT=/path/prefix saves a screenshot of the box (light) so the look can be opened
+        await page.evaluate(`(() => { const b = document.querySelector('.steps-left'); if (b) b.scrollIntoView({ block: 'center' }); })()`);
+        await sleep(300);
+        const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(process.env.UI_SHOT + '.png', Buffer.from(shot.result.data, 'base64'));
+      }
+      const sl = await page.evaluate(`(() => { const b = document.querySelector('.steps-left'); if (!b) return null; const had = b.textContent; const rd = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'I read them'); const before = !b.hidden && /Read/.test(had) && /left/.test(had); if (rd) rd.click(); return { before, afterHasRead: /Read/.test(b.textContent) && !b.hidden, hasGo: [...b.querySelectorAll('button')].some((x) => /^Go to /.test(x.textContent)) }; })()`);
+      check('"steps left" box lists the open steps and drops Read after "I read them"', !!sl && sl.before && sl.hasGo && !sl.afterHasRead, JSON.stringify(sl));
+
       const groups = await page.evaluate('[...document.querySelectorAll(".opts")].map(g => [...g.querySelectorAll(".opt")].map(b => +b.dataset.i))');
       const shuffled = groups.filter((g) => g.some((v, i) => v !== i)).length;
       check('answer options are shuffled', groups.length === 0 || shuffled > 0, `(${shuffled}/${groups.length} groups not in original order)`);

@@ -1045,10 +1045,12 @@ const stepsOf = (p) => [
   ...(showsBug(p) ? [['bug', 'Fix the bug']] : []), ...(shownEx(p).length ? [['build', 'Build']] : []), ['words', 'In your words'], // only the cards this learner's group shows are steps; a words-only part (ch16 p0) has no bug card and no exercises
 ];
 const isDone = (pid, step) => !!S.done[pid + ':' + step];
+let stepsLeftPaint = null; // set by partView: repaints the "steps left" box when a step is marked
 function mark(pid, step) {
   const k = pid + ':' + step;
   if (S.done[k]) return;
   S.done[k] = 1; save(); paintNav();
+  if (stepsLeftPaint) stepsLeftPaint();
   const p = DATA.parts.find((x) => x.id === pid);
   if (!p) return;
   checkpoint(pid + '-' + step, 'Part ' + partNo(p) + ' · ' + (stepsOf(p).find(([s]) => s === step) || [0, step])[1] + ': ' + p.title);
@@ -1658,13 +1660,26 @@ function partView(p) {
   // 11.4: only the tiers this learner's group allows are shown; a part always keeps one review card and one exercise.
   const visPredict = shownPredicts(p), bugOn = showsBug(p), exList = shownEx(p);
   const L = 'Part ' + partNo(p) + ' · ';
-  if (p.hook) body.append(hookCard(p), fb(p.id + '/1-hook', L + 'Hook'));
-  if (p.worked) body.append(...(hookAnswer(p) ? [hookAnswer(p)] : []), workedCards(p), fb(p.id + '/2-worked', L + 'Worked examples'));
+  const anchors = {}; // step -> its element, so the "steps left" box can scroll to it
+  const tag = (step, node) => { anchors[step] = node; return node; };
+  if (p.hook) body.append(tag('hook', hookCard(p)), fb(p.id + '/1-hook', L + 'Hook'));
+  if (p.worked) body.append(...(hookAnswer(p) ? [hookAnswer(p)] : []), tag('worked', workedCards(p)), fb(p.id + '/2-worked', L + 'Worked examples'));
   else body.append(...(hookAnswer(p) ? [hookAnswer(p)] : []));
-  body.append(...(visPredict.length ? [predictCards(p, visPredict), fb(p.id + '/3-predict', L + 'Predict')] : []), rulesCard(p), fb(p.id + '/4-rules', L + 'Rules'),
-    ...(bugOn ? [bugCard(p), fb(p.id + '/5-bug', L + 'Fix the bug')] : []),
-    ...(p.ex && p.ex.length ? [el('h3', { class: 'build-head', text: 'Build it' }), buildCards(p, exList), fb(p.id + '/6-build', L + 'Build it')] : []), wordsCard(p), fb(p.id + '/7-words', L + 'In your words'), stuckCard(p),
+  body.append(...(visPredict.length ? [tag('predict', predictCards(p, visPredict)), fb(p.id + '/3-predict', L + 'Predict')] : []), tag('rules', rulesCard(p)), fb(p.id + '/4-rules', L + 'Rules'),
+    ...(bugOn ? [tag('bug', bugCard(p)), fb(p.id + '/5-bug', L + 'Fix the bug')] : []),
+    ...(p.ex && p.ex.length ? [el('h3', { class: 'build-head', text: 'Build it' }), tag('build', buildCards(p, exList)), fb(p.id + '/6-build', L + 'Build it')] : []), tag('words', wordsCard(p)), fb(p.id + '/7-words', L + 'In your words'), stuckCard(p),
     el('p', { class: 'muted small part-note', text: 'Your review of this part opens tomorrow in the Review tab.' }), scoreBox(p));
+  // A part saves and returns to the planner only when every step is done. If one is still open, say which, right above the next-part card.
+  const left = el('div', { class: 'advice warn steps-left' });
+  stepsLeftPaint = () => {
+    const open = stepsOf(p).filter(([st]) => !isDone(p.id, st));
+    left.hidden = !open.length;
+    left.replaceChildren(el('strong', { text: (open.length === 1 ? '1 step left' : open.length + ' steps left') + ' in this part: ' + open.map(([, lab]) => lab).join(', ') + '. ' }),
+      el('span', { text: 'The part is saved when all steps are done.' }),
+      el('div', { class: 'row', style: 'margin-top:8px' }, ...open.map(([st, lab]) => el('button', { class: 'btn', type: 'button', text: 'Go to ' + lab, onclick: () => { const n = anchors[st]; if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }))));
+  };
+  stepsLeftPaint();
+  body.append(left);
   const at = DATA.parts.indexOf(p), next = at >= 0 ? DATA.parts[at + 1] : null;
   if (next) body.append(nextPartCard(next, next.no != null ? next.no : at + 2));
   v.append(headEl, body);
