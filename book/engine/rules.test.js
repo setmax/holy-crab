@@ -125,6 +125,12 @@ test('cold Day 1 uses a medium exercise when there is no easy one, and skips car
   assert.deepStrictEqual(refs(none), ['look']);
 });
 
+test('a missed chapter-exam question comes back first in a later review of the chapter', () => {
+  const c = R.pickColdCards({ part: mk(), stage: 1, exam, openGotchas: ['exam:e4'] });
+  assert.strictEqual(refs(c)[0], 'exam:e4');
+  assert.strictEqual(new Set(refs(c)).size, c.length);
+});
+
 test('later days: every open mistake comes first, then new cards, never twice', () => {
   const c = R.pickColdCards({ part: mk(), stage: 1, exam, openGotchas: ['p2:q2', 'p2:b1', 'p9:q1'], failedNow: ['bug', 'ex:1'] });
   assert.deepStrictEqual(refs(c).slice(0, 3), ['predict:q2', 'bug', 'ex:1']);
@@ -188,4 +194,49 @@ test('cold pass rule: 2 of 3 right', () => {
   assert.strictEqual(R.coldPassed(3, 6), false);
   assert.strictEqual(R.coldPassed(2, 3), true);
   assert.strictEqual(R.coldPassed(0, 0), false);
+});
+
+// ---- no repeats: same question after a right answer (owner, 2026-12-10) ----
+test('pickVariant: first the twin; right -> the other variant; wrong -> the same one again; no twin -> the card', () => {
+  const q = { id: 'q1', twin: { id: 'q1t' } };
+  assert.strictEqual(R.pickVariant(q, null).ref, 'twin');
+  assert.strictEqual(R.pickVariant(q, { last: 'twin', ok: true }).ref, 'predict');
+  assert.strictEqual(R.pickVariant(q, { last: 'predict', ok: true }).ref, 'twin');
+  assert.strictEqual(R.pickVariant(q, { last: 'twin', ok: false }).ref, 'twin');
+  assert.strictEqual(R.pickVariant({ id: 'q2' }, { last: 'twin', ok: true }).ref, 'predict');
+});
+
+test('normal review: Day 1 asks the twin, Day 3 the original (after a right answer), a miss comes again', () => {
+  const part = mk();
+  const day1 = R.pickReviewQuestions(part, {});
+  assert.deepStrictEqual(day1.map((x) => x.ref), ['twin']);
+  const day3 = R.pickReviewQuestions(part, { 'p2:q1': { last: 'twin', ok: true } });
+  assert.deepStrictEqual(day3.map((x) => x.ref), ['predict']);
+  assert.strictEqual(day3[0].q, part.predict[0]);
+  assert.deepStrictEqual(R.pickReviewQuestions(part, { 'p2:q1': { last: 'twin', ok: false } }).map((x) => x.ref), ['twin']);
+});
+
+test('a part with no twins: asks 2 cards, a card answered right yields to one never asked', () => {
+  const part = { id: 'p9', predict: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+  assert.deepStrictEqual(R.pickReviewQuestions(part, {}).map((x) => x.base.id), ['b', 'c']);
+  assert.deepStrictEqual(R.pickReviewQuestions(part, { 'p9:c': { last: 'predict', ok: true }, 'p9:b': { last: 'predict', ok: true } }).map((x) => x.base.id), ['a', 'c']);
+  assert.deepStrictEqual(R.pickReviewQuestions(part, { 'p9:a': { last: 'predict', ok: true }, 'p9:c': { last: 'predict', ok: false } }).map((x) => x.base.id), ['b', 'c']); // the missed c stays, a (right) yields to b
+});
+
+test('cold later days: the card and its twin are never both asked; a bug card already shown is not shown again', () => {
+  const c = R.pickColdCards({ part: mk(), stage: 1, exam, seen: ['bug', 'twin:q1', 'predict:q1', 'predict:q2'], qHist: { 'p2:q1': { last: 'predict', ok: true } } });
+  assert.ok(!refs(c).includes('bug'));
+  assert.ok(!(refs(c).includes('twin:q1') && refs(c).includes('predict:q1')));
+  // every exam question already used in another part is skipped by the caller through `seen`
+  const c2 = R.pickColdCards({ part: mk(), stage: 1, exam, seen: ['bug', 'twin:q1', 'predict:q1', 'predict:q2', 'exam:e1', 'exam:e2'] });
+  assert.ok(refs(c2).includes('exam:e3') && !refs(c2).includes('exam:e1'));
+});
+
+// an exam goes after its own chapter's due reviews (the chapter page advises that); other chapters' reviews stay after it
+test('plannerList: exam goes after its own chapter reviews', () => {
+  const rv = (id, topic, stage) => ({ id, topic, kind: 'review', stage, due: '2026-12-11', minutes: 5 });
+  const got = R.plannerList({ minutes: 120, today: '2026-12-11', runs: [], events: [],
+    reviews: [rv('r-ch14-p3', 'rust/c14', 3), rv('r-ch4', 'rust/c4', 1)],
+    newItems: [{ id: 'exam|rust/c14', kind: 'exam', topic: 'rust/c14', minutes: 45 }] });
+  assert.deepStrictEqual(got.items.map((it) => it.id), ['r-ch14-p3', 'exam|rust/c14', 'r-ch4']);
 });

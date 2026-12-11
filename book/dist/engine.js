@@ -193,6 +193,30 @@ window.BB_BACKEND = "local";
   // A cold Day 1 passes at 2 of 3 right: "all right" would loop a beginner who has not read the part.
   function coldPassed(right, total) { return Number(total) > 0 && Number(right) / Number(total) >= COLD.PASS_SHARE; }
   function coldMinutes(cards) { return Math.round((cards || []).reduce((n, c) => n + (Number(c.minutes) || 0), 0) * 10) / 10; }
+  // ---- variants: never ask the same question again after it was answered right (owner, 2026-12-10) ----------------------
+  // A predict question with a `twin` has two variants (the card and its twin: same idea, different program).
+  // hist = {last: 'predict'|'twin', ok: boolean} for that question, or none. First time: the twin (as before).
+  // Right last time -> the OTHER variant; wrong last time -> the same one again.
+  function pickVariant(q, hist) {
+    if (!q || !q.twin) return { ref: 'predict', card: q };
+    const h = hist && (hist.last === 'predict' || hist.last === 'twin') ? hist : null;
+    const which = !h ? 'twin' : h.ok === false ? h.last : (h.last === 'twin' ? 'predict' : 'twin');
+    return { ref: which, card: which === 'twin' ? q.twin : q };
+  }
+  // The questions a normal Day 1 / Day 3 review asks for a part: one variant per twinned question (as the old twinsOf);
+  // a part with no twins asks 2 predict cards, a missed one first, then one never asked, then a right one.
+  // Returns [{q, base, key, ref}]; `key` = 'pid:qid' (the history key), `ref` = 'predict'|'twin'.
+  function pickReviewQuestions(part, qHist) {
+    const preds = Array.isArray(part && part.predict) ? part.predict : [];
+    const H = qHist || {};
+    const key = (q) => String(part.id) + ':' + q.id;
+    const twinned = preds.filter((q) => q.twin);
+    if (twinned.length) return twinned.map((q) => { const v = pickVariant(q, H[key(q)]); return { q: v.card, base: q, key: key(q), ref: v.ref }; });
+    const rank = (q) => { const h = H[key(q)]; return !h ? 1 : h.ok === false ? 0 : 2; };
+    return preds.map((q, i) => ({ q, i })).sort((a, b) => rank(a.q) - rank(b.q) || b.i - a.i).slice(0, 2).sort((a, b) => a.i - b.i)
+      .map(({ q }) => ({ q, base: q, key: key(q), ref: 'predict' }));
+  }
+
   // input: {part, stage 0..4, practical, openGotchas [keys 'pid:qid'], failedNow ['bug','ex:0'], seen [refs], exam [questions]}.
   // Returns [{type: look|question|bug|exercise|words, ref, minutes, gk?, level?}]. Pure and deterministic.
   // Refs: 'look', 'predict:<id>', 'twin:<id>' (the twin of predict <id>), 'bug', 'ex:<i>', 'words', 'exam:<id>'.
@@ -208,6 +232,7 @@ window.BB_BACKEND = "local";
     const open = new Set(inp.openGotchas || []);
     const failed = new Set(inp.failedNow || []);
     const seen = new Set(inp.seen || []);
+    const qHist = inp.qHist || {};
     const M = COLD.CARD_MINUTES;
     const out = [], have = new Set();
     const push = (c) => { if (!c || have.has(c.ref)) return false; have.add(c.ref); out.push(c); return true; };
@@ -239,10 +264,11 @@ window.BB_BACKEND = "local";
 
     // 1) mistakes first: every open gotcha of this part (its twin when it has one), then a failed bug or exercise
     const mistakes = [];
-    for (const q of predict) if (open.has(pid + ':' + q.id)) mistakes.push(qCard(q, !!q.twin));
+    for (const q of predict) if (open.has(pid + ':' + q.id)) mistakes.push(qCard(q, pickVariant(q, qHist[pid + ':' + q.id]).ref === 'twin'));
     if (part.bug && open.has(pid + ':' + part.bug.id)) mistakes.push(bugCard());
     if (failed.has('bug') && part.bug) mistakes.push(bugCard());
     exs.forEach((x, i) => { if (failed.has('ex:' + i)) mistakes.push(exCard(i)); });
+    for (const q of exam) if (open.has('exam:' + q.id)) mistakes.push(examCard(q)); // a missed chapter-exam question comes back in this chapter's reviews
     for (const m of mistakes.slice(0, COLD.MISTAKE_CAP)) push(m);
 
     // 2) new cards: the stage's own kind first (bug / exercise / words), then questions
@@ -250,12 +276,13 @@ window.BB_BACKEND = "local";
     let fresh = 0;
     const add = (c) => { if (fresh < target && push(c)) fresh++; };
     const order = COLD.LEVELS[stage];
-    if (COLD.BUG_STAGES.includes(stage)) add(bugCard());
+    if (COLD.BUG_STAGES.includes(stage) && !seen.has('bug')) add(bugCard()); // a bug card already shown is not shown again (a missed one comes back as a mistake above)
     if (fresh < target) { const i = pickEx(order); if (i >= 0) add(exCard(i)); }
     if (inp.practical && fresh < target) { const i = pickEx(stage <= 2 ? ['medium', 'hard', 'easy'] : ['hard', 'medium', 'easy']); if (i >= 0) add(exCard(i)); }
     if (COLD.WORDS_STAGES.includes(stage)) add(wordsCard());
     const pool = [];
-    for (const q of predict) { if (q.twin) pool.push(qCard(q, true)); pool.push(qCard(q, false)); }
+    // one variant per question (never the card and its twin in the same review); the one not asked last time, unless it was missed
+    for (const q of predict) pool.push(qCard(q, pickVariant(q, qHist[pid + ':' + q.id]).ref === 'twin'));
     for (const q of exam) pool.push(examCard(q));
     for (const c of pool.filter((x) => !seen.has(x.ref))) add(c);
     for (const c of pool.filter((x) => seen.has(x.ref))) add(c);
@@ -293,9 +320,10 @@ window.BB_BACKEND = "local";
     const items = [];
     let used = 0, ri = 0;
 
-    function addReviews(limit, onlyYoung) {
+    function addReviews(limit, onlyYoung, skip) {
       while (ri < ordered.length) {
         const r = ordered[ri];
+        if (skip && skip.includes(r)) { ri++; continue; }
         if (onlyYoung && Number(r.stage) > 1) { ri++; continue; }
         if (used + r.minutes > limit) {
           if (!items.length) { used += r.minutes; items.push(r); ri++; } // 5a: one review always fits
@@ -317,12 +345,15 @@ window.BB_BACKEND = "local";
     // step 6: the new item first, whole, then reviews fill M - its time (exam/project: only Day 1 and Day 3)
     function step6(n0) {
       items.length = 0; used = 0; ri = 0;
+      const exam = n0.kind === 'exam' || n0.kind === 'project';
+      // an exam/project is advised after its own chapter's due reviews (the chapter page says so), so those go first
+      const own = exam && n0.topic != null ? ordered.filter((r) => r.topic === n0.topic) : [];
+      for (const r of own) { items.push(r); used += r.minutes; }
       items.push(n0); used += n0.minutes;
       const room = M - used;
-      const exam = n0.kind === 'exam' || n0.kind === 'project';
-      if (room > 0) addReviews(room, exam);
+      if (room > 0) addReviews(room, exam, own);
       else {
-        const r = ordered.find((x) => Number(x.stage) <= 1);
+        const r = ordered.find((x) => Number(x.stage) <= 1 && !own.includes(x));
         if (r) { items.push(r); used += r.minutes; }
       }
       return finish();
@@ -364,7 +395,7 @@ window.BB_BACKEND = "local";
     INTERVALS, STAGE_NAME, BANDS, BAND_LABEL, ROLES, GROUPS, PLANNER_POLICY, STATUS, ALLOWED_TIERS, TIER_RANK,
     addDays, diffDays, levelsFromFacts, groupFromLevels, groupFromFacts, scorePlacement, placementMove,
     buildPlan, tierFor, firstSchedule, nextReview, plannerList,
-    COLD, coldPassed, coldMinutes, pickColdCards,
+    COLD, coldPassed, coldMinutes, pickColdCards, pickVariant, pickReviewQuestions,
   };
 });
 
@@ -687,7 +718,7 @@ function perm(n, seed) {
   return a;
 }
 
-['queue', 'rv', 'gotchas', 'why', 'grades', 'bands', 'stuck', 'noteText', 'overrides', 'plan', 'skimPassed', 'ansCount', 'opened', 'planReason', 'coldSeen'].forEach((k) => { S[k] = S[k] || {}; });
+['queue', 'rv', 'gotchas', 'why', 'grades', 'bands', 'stuck', 'noteText', 'overrides', 'plan', 'skimPassed', 'ansCount', 'opened', 'planReason', 'coldSeen', 'qSeen'].forEach((k) => { S[k] = S[k] || {}; });
 S.cold = Array.isArray(S.cold) ? S.cold : []; // parts made by "Reviews only" without reading (server list); they get bigger reviews
 S.tierShift = Number(S.tierShift) || 0;
 S.groupNo = Number(S.groupNo) || 0;
@@ -948,7 +979,7 @@ function stopItemTimer(completed, beacon) {
   t.sent = true;
   const now = Date.now(), delta = Math.max(0, now - t.lastTick);
   if (!beacon && !document.hidden && now - t.lastActive < 180000) t.activeMs += delta;
-  return sendPlannerRun({ kind: t.kind, partId: 'ch' + (DATA.chapter || '?') + ':' + t.partId, stage: t.stage, mode: t.mode, startedAt: t.startedAt, endedAt: new Date().toISOString(), activeSeconds: Math.round(t.activeMs / 1000), completed: !!completed }, beacon);
+  return sendPlannerRun({ kind: t.kind, partId: 'ch' + (DATA.chapter || '?') + ':' + t.partId, stage: t.stage, mode: t.mode, startedAt: t.startedAt, endedAt: new Date().toISOString(), activeSeconds: Math.round(t.activeMs / 1000), completed: !!completed, ...(t.planStatus ? { planStatus: t.planStatus } : {}) }, beacon);
 }
 function waitForSync(ms) {
   if (!SYNC) return Promise.resolve();
@@ -975,6 +1006,7 @@ function plannerItemForView() {
     const pid = plannerReviewPid || ((items.find((x) => x.kind === 'review' && x.state === 'open') || {}).partId || '');
     return items.find((x) => x.kind === 'review' && x.partId === pid) || null;
   }
+  if (S.view === 'exam') return items.find((x) => x.kind === 'exam') || null;
   return items.find((x) => x.kind === 'part' && x.partId === S.view) || null;
 }
 function paintPlannerBar() {
@@ -1880,7 +1912,7 @@ function projectView() {
 // advice above the exam: looks at unfinished parts and due reviews. Advice only; the exam is never locked.
 function examAdvice() {
   if (!DATA.parts.length) return null;
-  const t = todayStr(), late = dueIds(), open = DATA.parts.filter((p) => !stepsOf(p).every(([s]) => isDone(p.id, s)));
+  const t = todayStr(), late = dueIds(), open = DATA.parts.filter((p) => !isSkipped(p) && !stepsOf(p).every(([s]) => isDone(p.id, s))); // a part hidden for this level is not required (the planner skips it too)
   const fresh = Object.keys(S.rv).filter((id) => DATA.parts.some((p) => p.id === id) && S.rv[id].anchor === t);
   const days = late.length ? Math.round((new Date(t + 'T12:00:00') - new Date(S.rv[late[0]].due + 'T12:00:00')) / 864e5) : 0;
   let kind, title, text, btn;
@@ -1892,13 +1924,63 @@ function examAdvice() {
     btn ? el('div', { class: 'row' }, el('button', { class: 'btn primary', type: 'button', text: 'Go to reviews', onclick: () => go('review', late[0]) })) : null);
 }
 
+// Exam policy (owner + review, 2026-12-11): the FIRST finished try is the score that counts. Any finished first try ticks the exam and logs it.
+// 75% is only a label: "Solid" (12 of 15 or more) or "Needs review". A low score blocks nothing: the missed questions are Gotchas that come first
+// in this chapter's reviews, and this chapter's next review moves to tomorrow. "Practice again" is practice only: logged as a retake, never replaces the first score.
+const EXAM_SOLID = 0.75;
+const examNeed = () => Math.ceil(DATA.exam.length * EXAM_SOLID - 1e-9);
+const examLabel = (r) => (r >= examNeed() ? 'Solid' : 'Needs review');
+function examRight() { return DATA.exam.filter((q) => S.picks['exam:' + q.id] === q.answer).length; }
+function moveNextReviewToTomorrow() { // the chapter's soonest review that is not due yet comes tomorrow
+  const t = todayStr(), tomorrow = addDays(t, 1);
+  const later = Object.keys(S.rv).filter((id) => S.rv[id].due && S.rv[id].due > tomorrow && DATA.parts.some((p) => p.id === id)).sort((x, y) => S.rv[x].due.localeCompare(S.rv[y].due));
+  if (!later.length) return;
+  const p = DATA.parts.find((x) => x.id === later[0]);
+  saveReview(p, Object.assign({}, S.rv[p.id], { due: tomorrow }));
+}
 function examView() {
-  const v = el('div'); let got = 0;
-  v.append(el('h2', { text: 'Chapter exam', style: 'margin:0 0 4px' }), el('p', { class: 'muted', text: DATA.exam.length + ' questions. Answer them all, then see your score.' }), examAdvice());
-  const score = el('p', { class: 'verdict good', style: 'display:none' });
-  const update = () => { const n = DATA.exam.filter((q) => S.picks['exam:' + q.id] != null).length, r = DATA.exam.filter((q) => S.picks['exam:' + q.id] === q.answer).length; score.style.display = n === DATA.exam.length ? 'block' : 'none'; score.textContent = 'Score: ' + r + ' / ' + DATA.exam.length; if (n === DATA.exam.length && !S.done['exam']) { S.done['exam'] = 1; save(); paintNav(); checkpoint('exam', 'Chapter exam: ' + r + ' / ' + DATA.exam.length); } };
-  DATA.exam.forEach((q, i) => v.append(card(head('Question', (i + 1) + ' of ' + DATA.exam.length), ...(q.code ? [pre(q.code)] : []), el('p', { text: q.ask }), mcq('exam:' + q.id, q, null, { showOut: true, onAnswer: update, gotcha: { section: SEC(DATA.parts[DATA.parts.length - 1]), context: 'Mistake · Exam' } })), fb('exam/' + q.id, 'Exam · question ' + (i + 1))));
-  v.append(score); update();
+  const v = el('div'), n = DATA.exam.length, need = examNeed();
+  let loading = true, ended = false, countdown = null;
+  v.append(el('h2', { text: 'Chapter exam', style: 'margin:0 0 4px' }), el('p', { class: 'muted', text: n + ' questions. Answer them all, then see your score.' }),
+    el('div', { class: 'advice', role: 'note' }, el('b', { text: 'Take it when you are ready' }),
+      el('span', { text: 'Your first score counts: ' + need + ' of ' + n + ' or more is "Solid", less is "Needs review". Nothing is blocked either way. The questions you miss come back first in this chapter\'s reviews.' })), examAdvice());
+  const result = el('div', { style: 'display:none' });
+  const stay = () => { if (countdown) { clearInterval(countdown); countdown = null; } };
+  const toPlanner = (sent) => { stay(); sent.then(() => waitForSync(4000)).then(() => { location.href = '/planner'; }); };
+  const practiceBtn = () => el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', text: 'Practice again (not counted)', onclick: () => { stay(); DATA.exam.forEach((q) => { delete S.picks['exam:' + q.id]; }); save(); go('exam'); } }));
+  const firstTry = (r, quiet) => { // the first finished try: counts, ticks the exam, logs a completed run
+    S.examFirst = { score: r, of: n, day: todayStr() }; S.done['exam'] = 1; save(); paintNav();
+    checkpoint('exam', 'Chapter exam: ' + r + ' / ' + n + ' · ' + examLabel(r));
+    if (r < need) moveNextReviewToTomorrow();
+    const sent = stopItemTimer(true);
+    if (!FROM_PLANNER || quiet) return;
+    let left = 6; returning = true;
+    const line = el('span', { class: 'muted small', text: 'Back to the planner in ' + left + ' s...' });
+    const stayBtn = el('button', { class: 'btn', type: 'button', text: 'Stay here', onclick: () => { stay(); returning = false; line.textContent = ''; stayBtn.remove(); } });
+    result.append(el('div', { class: 'row' }, el('button', { class: 'btn primary', type: 'button', text: 'Back to planner', onclick: () => toPlanner(sent) }), stayBtn, line));
+    countdown = setInterval(() => { left--; if (left <= 0) toPlanner(sent); else line.textContent = 'Back to the planner in ' + left + ' s...'; }, 1000);
+  };
+  const update = () => {
+    const done = DATA.exam.filter((q) => S.picks['exam:' + q.id] != null).length;
+    if (done < n) { result.style.display = 'none'; return; }
+    const r = examRight();
+    if (!S.examFirst && S.done['exam']) { S.examFirst = { score: r, of: n, day: todayStr() }; save(); } // ticked by the old page: no first score was kept, this try stands in for it
+    const first = S.examFirst, liveNow = !loading, practice = !!S.done['exam'] && liveNow;
+    result.style.display = 'block';
+    if (first && (loading || practice)) {
+      result.replaceChildren(
+        ...(practice ? [el('p', { class: 'verdict info', text: 'Practice score: ' + r + ' / ' + n + ' (not counted)' })] : []),
+        el('p', { class: 'verdict ' + (first.score >= need ? 'good' : 'warn'), text: 'Your first score: ' + first.score + ' / ' + first.of + ' · ' + examLabel(first.score) }), practiceBtn());
+      if (practice && !ended) { ended = true; if (itemTimer) itemTimer.planStatus = 'retake'; stopItemTimer(false); }
+      return;
+    }
+    result.replaceChildren(el('p', { class: 'verdict ' + (r >= need ? 'good' : 'warn'), text: 'Score: ' + r + ' / ' + n + ' · ' + examLabel(r) }),
+      el('p', { class: 'muted', text: r >= n ? 'Nothing missed. Well done.' : r >= need ? 'The questions you missed come back in this chapter\'s reviews.' : 'No problem. The questions you missed come back first in this chapter\'s reviews, and the next review is moved to tomorrow.' }), practiceBtn());
+    if (!ended) { ended = true; firstTry(r, loading); }
+    if (liveNow) result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  DATA.exam.forEach((q, i) => v.append(card(head('Question', (i + 1) + ' of ' + n), ...(q.code ? [pre(q.code)] : []), el('p', { text: q.ask }), mcq('exam:' + q.id, q, null, { showOut: true, onAnswer: update, gotcha: { section: SEC(DATA.parts[DATA.parts.length - 1]), context: 'Mistake · Exam' } })), fb('exam/' + q.id, 'Exam · question ' + (i + 1))));
+  v.append(result); update(); loading = false;
   return v;
 }
 
@@ -1924,7 +2006,7 @@ function scheduleFirst(p) {
 const byNum = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const dueIds = () => Object.keys(S.rv).filter((id) => DATA.parts.some((p) => p.id === id) && S.rv[id].due && S.rv[id].due <= todayStr()).sort((a, b) => S.rv[a].due.localeCompare(S.rv[b].due) || byNum(a, b));
 const shuffled = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const twinsOf = (p) => { const t = p.predict.filter((q) => q.twin).map((q) => q.twin); return t.length ? t : p.predict.slice(-2); }; // a ch10 partial part may have no twins yet: review asks the last 2 predict cards
+const reviewQs = (p) => RULES.pickReviewQuestions(p, S.qSeen); // the questions a normal Day 1 / Day 3 review asks: the variant not asked last time (RULES.pickVariant)
 
 // D32: a review answer is self-rated in the same six bands. The band decides the move; no model is called.
 function wordsReview(p, onResult) {
@@ -1947,7 +2029,8 @@ function runReview(host, pid, back) {
   const got = (i, res) => { if (results[i] !== undefined) return; results[i] = res; update(); };
   const add = (build) => { const i = count++; wrap.append(build(i)); };
   // `from` = { gk, section, context } for a question that has a Gotchas entry: wrong here adds it, right removes it
-  const mcqCard = (q, i, lab, from) => card(head('Review', lab), ...(q.code ? [pre(q.code)] : []), el('p', { class: 'askq', html: md(q.ask) }), mcq('rv:' + Math.random(), q, null, { ephemeral: true, showOut: true, onAnswer: (ok) => got(i, { ok }), ...(from ? { gk: from.gk, gotcha: { section: from.section, context: from.context } } : {}) }));
+  // `hk` = { key: 'pid:qid', which: 'predict'|'twin' }: remember what was asked and if it was right, so the next review asks the OTHER variant (a miss is asked again)
+  const mcqCard = (q, i, lab, from, hk) => card(head('Review', lab), ...(q.code ? [pre(q.code)] : []), el('p', { class: 'askq', html: md(q.ask) }), mcq('rv:' + Math.random(), q, null, { ephemeral: true, showOut: true, onAnswer: (ok) => { if (hk) { S.qSeen[hk.key] = { last: hk.which, ok: !!ok }; save(); } got(i, { ok }); }, ...(from ? { gk: from.gk, gotcha: { section: from.section, context: from.context } } : {}) }));
   const doneParts = DATA.parts.filter((x) => S.rv[x.id] || stepsOf(x).every(([s]) => isDone(x.id, s)));
   // Cold part ("Reviews only", never read): a bigger review built by RULES.pickColdCards. Mistakes first, then new cards; a pass is 2 of 3 right.
   const cold = S.cold.includes(pid);
@@ -1956,8 +2039,9 @@ function runReview(host, pid, back) {
     const keys = [...p.predict.map((q) => p.id + ':' + q.id), ...(p.bug ? [p.id + ':' + p.bug.id] : [])];
     const now = (S.sc && S.sc.now) || {};
     const practical = DATA.practical != null ? !!DATA.practical : DATA.parts.reduce((n, x) => n + x.ex.filter((e) => e.level === 'medium' || e.level === 'hard').length, 0) / Math.max(1, DATA.parts.length) >= 1.5;
-    coldCards = RULES.pickColdCards({ part: p, stage, practical, exam: DATA.exam || [], seen: S.coldSeen[pid] || [],
-      openGotchas: keys.filter((k) => S.gotchas[gid(k)]),
+    coldCards = RULES.pickColdCards({ part: p, stage, practical, exam: DATA.exam || [], qHist: S.qSeen,
+      seen: [...(S.coldSeen[pid] || []), ...Object.values(S.coldSeen).flat().filter((r) => /^exam:/.test(r))], // an exam question shown in ANY part's review counts as seen (else every part's Day 3 got the same first one)
+      openGotchas: [...keys, ...(DATA.exam || []).map((q) => 'exam:' + q.id)].filter((k) => S.gotchas[gid(k)]),
       failedNow: [...(p.bug && now[p.id + ':bug'] === 0 ? ['bug'] : []), ...p.ex.map((x, i) => i).filter((i) => now[p.id + ':ex:' + i] === 0).map((i) => 'ex:' + i)] });
     const nq = coldCards.filter((c) => c.type !== 'look').length;
     let qn = 0;
@@ -1972,7 +2056,8 @@ function runReview(host, pid, back) {
         let q, f = from;
         if (/^exam:/.test(c.ref)) { q = (DATA.exam || []).find((x) => 'exam:' + x.id === c.ref); f = { gk: c.gk, section: lastSec, context: 'Mistake · Exam' }; }
         else { const pq = p.predict.find((x) => x.id === c.gk.split(':')[1]); q = c.ref.startsWith('twin:') ? pq && pq.twin : pq; }
-        if (q) add((i) => mcqCard(q, i, lab(c), f));
+        const hk = /^exam:/.test(c.ref) ? null : { key: c.gk, which: c.ref.startsWith('twin:') ? 'twin' : 'predict' };
+        if (q) add((i) => mcqCard(q, i, lab(c), f, hk));
       } else if (c.type === 'bug') add((i) => bugCard(p, { review: true, gk: c.gk, onResult: (ok) => { scSet('now', p.id, 'bug', ok); got(i, { ok }); } }));
       else if (c.type === 'exercise') { const idx = +c.ref.slice(3), x = p.ex[idx]; add((i) => exerciseCard(p.id, x, 'r', null, { review: true, onResult: (ok) => { scSet('now', p.id, 'ex:' + idx, ok); got(i, { ok }); } })); }
       else if (c.type === 'words') add((i) => wordsReview(p, (res) => got(i, res)));
@@ -1980,19 +2065,20 @@ function runReview(host, pid, back) {
     if (nq) wrap.prepend(el('p', { class: 'muted small', text: nq + ' cards · about ' + Math.round(RULES.coldMinutes(coldCards)) + ' min · 2 of 3 right is a pass.' }));
   }
   if (cold) { /* built above */ }
-  else if (stage === 0) twinsOf(p).forEach((q, k) => add((i) => mcqCard(q, i, 'Question ' + (k + 1) + ' of ' + twinsOf(p).length + ' · Part ' + partNo(p))));
+  else if (stage === 0) reviewQs(p).forEach((it, k, all) => add((i) => mcqCard(it.q, i, 'Question ' + (k + 1) + ' of ' + all.length + ' · Part ' + partNo(p), null, { key: it.key, which: it.ref })));
   else if (stage === 1) {
     if (p.bug) add((i) => bugCard(p, { review: true, gk: p.id + ':' + p.bug.id, onResult: (ok) => { scSet('now', p.id, 'bug', ok); got(i, { ok }); } }));
-    twinsOf(p).forEach((q, k) => add((i) => mcqCard(q, i, 'Question ' + (k + 1) + ' of ' + twinsOf(p).length + ' · Part ' + partNo(p))));
+    reviewQs(p).forEach((it, k, all) => add((i) => mcqCard(it.q, i, 'Question ' + (k + 1) + ' of ' + all.length + ' · Part ' + partNo(p), null, { key: it.key, which: it.ref })));
   } else if (stage === 2) {
     if (p.ex.length) { const x = p.ex[Math.floor(Math.random() * p.ex.length)];
       add((i) => exerciseCard(p.id, x, 'r', null, { review: true, onResult: (ok) => { scSet('now', p.id, 'ex:' + p.ex.indexOf(x), ok); got(i, { ok }); } })); }
     add((i) => wordsReview(p, (res) => got(i, res)));
   } else if (stage === 3) {
     const lastSec = SEC(DATA.parts[DATA.parts.length - 1]);
-    const pool = [...doneParts.flatMap((x) => [...twinsOf(x).map((q) => ({ q })), ...x.predict.map((q) => ({ q, from: { gk: x.id + ':' + q.id, section: SEC(x), context: 'Mistake · Part ' + partNo(x) + ' · ' + x.title } }))]),
+    // one variant per question (never a card and its twin in the same mix)
+    const pool = [...doneParts.flatMap((x) => x.predict.map((q) => { const v = RULES.pickVariant(q, S.qSeen[x.id + ':' + q.id]); return { q: v.card, hk: { key: x.id + ':' + q.id, which: v.ref }, from: { gk: x.id + ':' + q.id, section: SEC(x), context: 'Mistake · Part ' + partNo(x) + ' · ' + x.title } }; })),
       ...(DATA.exam || []).map((q) => ({ q, from: { gk: 'exam:' + q.id, section: lastSec, context: 'Mistake · Exam' } }))];
-    shuffled(pool).slice(0, 5).forEach((it, k) => add((i) => mcqCard(it.q, i, 'Mixed question ' + (k + 1) + ' of 5', it.from)));
+    shuffled(pool).slice(0, 5).forEach((it, k) => add((i) => mcqCard(it.q, i, 'Mixed question ' + (k + 1) + ' of 5', it.from, it.hk)));
   } else {
     const others = shuffled(doneParts.filter((x) => x.id !== pid)).slice(0, 2);
     [p, ...others].forEach((x) => add((i) => wordsReview(x, (res) => got(i, res))));
@@ -2109,6 +2195,7 @@ function go(id, startId) {
   }
   if (part) startItemTimer('part', id, null);
   else if (id === 'review') { if (!itemTimer || itemTimer.kind !== 'review') stopItemTimer(false); }
+  else if (id === 'exam' && DATA.exam) startItemTimer('exam', 'exam', null);
   else stopItemTimer(false);
   paintPlannerBar();
   root.replaceChildren(part ? partView(part) : id === 'project' ? projectView() : id === 'review' ? reviewView(startId) : id === 'notes' ? notesView() : examView());

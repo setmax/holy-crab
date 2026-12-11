@@ -192,6 +192,30 @@
   // A cold Day 1 passes at 2 of 3 right: "all right" would loop a beginner who has not read the part.
   function coldPassed(right, total) { return Number(total) > 0 && Number(right) / Number(total) >= COLD.PASS_SHARE; }
   function coldMinutes(cards) { return Math.round((cards || []).reduce((n, c) => n + (Number(c.minutes) || 0), 0) * 10) / 10; }
+  // ---- variants: never ask the same question again after it was answered right (owner, 2026-12-10) ----------------------
+  // A predict question with a `twin` has two variants (the card and its twin: same idea, different program).
+  // hist = {last: 'predict'|'twin', ok: boolean} for that question, or none. First time: the twin (as before).
+  // Right last time -> the OTHER variant; wrong last time -> the same one again.
+  function pickVariant(q, hist) {
+    if (!q || !q.twin) return { ref: 'predict', card: q };
+    const h = hist && (hist.last === 'predict' || hist.last === 'twin') ? hist : null;
+    const which = !h ? 'twin' : h.ok === false ? h.last : (h.last === 'twin' ? 'predict' : 'twin');
+    return { ref: which, card: which === 'twin' ? q.twin : q };
+  }
+  // The questions a normal Day 1 / Day 3 review asks for a part: one variant per twinned question (as the old twinsOf);
+  // a part with no twins asks 2 predict cards, a missed one first, then one never asked, then a right one.
+  // Returns [{q, base, key, ref}]; `key` = 'pid:qid' (the history key), `ref` = 'predict'|'twin'.
+  function pickReviewQuestions(part, qHist) {
+    const preds = Array.isArray(part && part.predict) ? part.predict : [];
+    const H = qHist || {};
+    const key = (q) => String(part.id) + ':' + q.id;
+    const twinned = preds.filter((q) => q.twin);
+    if (twinned.length) return twinned.map((q) => { const v = pickVariant(q, H[key(q)]); return { q: v.card, base: q, key: key(q), ref: v.ref }; });
+    const rank = (q) => { const h = H[key(q)]; return !h ? 1 : h.ok === false ? 0 : 2; };
+    return preds.map((q, i) => ({ q, i })).sort((a, b) => rank(a.q) - rank(b.q) || b.i - a.i).slice(0, 2).sort((a, b) => a.i - b.i)
+      .map(({ q }) => ({ q, base: q, key: key(q), ref: 'predict' }));
+  }
+
   // input: {part, stage 0..4, practical, openGotchas [keys 'pid:qid'], failedNow ['bug','ex:0'], seen [refs], exam [questions]}.
   // Returns [{type: look|question|bug|exercise|words, ref, minutes, gk?, level?}]. Pure and deterministic.
   // Refs: 'look', 'predict:<id>', 'twin:<id>' (the twin of predict <id>), 'bug', 'ex:<i>', 'words', 'exam:<id>'.
@@ -207,6 +231,7 @@
     const open = new Set(inp.openGotchas || []);
     const failed = new Set(inp.failedNow || []);
     const seen = new Set(inp.seen || []);
+    const qHist = inp.qHist || {};
     const M = COLD.CARD_MINUTES;
     const out = [], have = new Set();
     const push = (c) => { if (!c || have.has(c.ref)) return false; have.add(c.ref); out.push(c); return true; };
@@ -238,10 +263,11 @@
 
     // 1) mistakes first: every open gotcha of this part (its twin when it has one), then a failed bug or exercise
     const mistakes = [];
-    for (const q of predict) if (open.has(pid + ':' + q.id)) mistakes.push(qCard(q, !!q.twin));
+    for (const q of predict) if (open.has(pid + ':' + q.id)) mistakes.push(qCard(q, pickVariant(q, qHist[pid + ':' + q.id]).ref === 'twin'));
     if (part.bug && open.has(pid + ':' + part.bug.id)) mistakes.push(bugCard());
     if (failed.has('bug') && part.bug) mistakes.push(bugCard());
     exs.forEach((x, i) => { if (failed.has('ex:' + i)) mistakes.push(exCard(i)); });
+    for (const q of exam) if (open.has('exam:' + q.id)) mistakes.push(examCard(q)); // a missed chapter-exam question comes back in this chapter's reviews
     for (const m of mistakes.slice(0, COLD.MISTAKE_CAP)) push(m);
 
     // 2) new cards: the stage's own kind first (bug / exercise / words), then questions
@@ -249,12 +275,13 @@
     let fresh = 0;
     const add = (c) => { if (fresh < target && push(c)) fresh++; };
     const order = COLD.LEVELS[stage];
-    if (COLD.BUG_STAGES.includes(stage)) add(bugCard());
+    if (COLD.BUG_STAGES.includes(stage) && !seen.has('bug')) add(bugCard()); // a bug card already shown is not shown again (a missed one comes back as a mistake above)
     if (fresh < target) { const i = pickEx(order); if (i >= 0) add(exCard(i)); }
     if (inp.practical && fresh < target) { const i = pickEx(stage <= 2 ? ['medium', 'hard', 'easy'] : ['hard', 'medium', 'easy']); if (i >= 0) add(exCard(i)); }
     if (COLD.WORDS_STAGES.includes(stage)) add(wordsCard());
     const pool = [];
-    for (const q of predict) { if (q.twin) pool.push(qCard(q, true)); pool.push(qCard(q, false)); }
+    // one variant per question (never the card and its twin in the same review); the one not asked last time, unless it was missed
+    for (const q of predict) pool.push(qCard(q, pickVariant(q, qHist[pid + ':' + q.id]).ref === 'twin'));
     for (const q of exam) pool.push(examCard(q));
     for (const c of pool.filter((x) => !seen.has(x.ref))) add(c);
     for (const c of pool.filter((x) => seen.has(x.ref))) add(c);
@@ -292,9 +319,10 @@
     const items = [];
     let used = 0, ri = 0;
 
-    function addReviews(limit, onlyYoung) {
+    function addReviews(limit, onlyYoung, skip) {
       while (ri < ordered.length) {
         const r = ordered[ri];
+        if (skip && skip.includes(r)) { ri++; continue; }
         if (onlyYoung && Number(r.stage) > 1) { ri++; continue; }
         if (used + r.minutes > limit) {
           if (!items.length) { used += r.minutes; items.push(r); ri++; } // 5a: one review always fits
@@ -316,12 +344,15 @@
     // step 6: the new item first, whole, then reviews fill M - its time (exam/project: only Day 1 and Day 3)
     function step6(n0) {
       items.length = 0; used = 0; ri = 0;
+      const exam = n0.kind === 'exam' || n0.kind === 'project';
+      // an exam/project is advised after its own chapter's due reviews (the chapter page says so), so those go first
+      const own = exam && n0.topic != null ? ordered.filter((r) => r.topic === n0.topic) : [];
+      for (const r of own) { items.push(r); used += r.minutes; }
       items.push(n0); used += n0.minutes;
       const room = M - used;
-      const exam = n0.kind === 'exam' || n0.kind === 'project';
-      if (room > 0) addReviews(room, exam);
+      if (room > 0) addReviews(room, exam, own);
       else {
-        const r = ordered.find((x) => Number(x.stage) <= 1);
+        const r = ordered.find((x) => Number(x.stage) <= 1 && !own.includes(x));
         if (r) { items.push(r); used += r.minutes; }
       }
       return finish();
@@ -363,6 +394,6 @@
     INTERVALS, STAGE_NAME, BANDS, BAND_LABEL, ROLES, GROUPS, PLANNER_POLICY, STATUS, ALLOWED_TIERS, TIER_RANK,
     addDays, diffDays, levelsFromFacts, groupFromLevels, groupFromFacts, scorePlacement, placementMove,
     buildPlan, tierFor, firstSchedule, nextReview, plannerList,
-    COLD, coldPassed, coldMinutes, pickColdCards,
+    COLD, coldPassed, coldMinutes, pickColdCards, pickVariant, pickReviewQuestions,
   };
 });

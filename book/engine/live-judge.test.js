@@ -11,7 +11,7 @@ function browserCopy() {
   const src = pageOutput.engineJs();
   const cut = src.indexOf('// ---- page engine ----');
   assert.ok(cut > 0, 'the engine bundle has the page-engine marker');
-  const ctx = {};
+  const ctx = { window: {} };
   vm.createContext(ctx);
   vm.runInContext(src.slice(0, cut) + '\nthis.__api = { judgeRun, judgeLive, sourceFails, lineJudge };', ctx);
   return ctx.__api;

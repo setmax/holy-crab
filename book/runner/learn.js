@@ -1061,8 +1061,13 @@ function clampPlanMinutes(v) {
 function itemTopic(it) {
   return typeof it.topic === "string" ? it.topic : "";
 }
-function publicItem(it, state) {
-  return { id: it.id, kind: it.kind, partId: it.partId, stage: it.stage == null ? null : Number(it.stage), label: it.label, chapter: it.chapter, url: it.url, minutes: it.minutes, status: it.status || null, state };
+// "Not today" on an exam: how many days the learner has moved this exam item to tomorrow (the planner's own Move-to-tomorrow list, kept per day).
+const EXAM_SNOOZE_FIRST = 3;
+function examSnoozes(data, id) {
+  return Object.values((data && data.days) || {}).filter((d) => d && Array.isArray(d.deferred) && d.deferred.includes(id)).length;
+}
+function publicItem(it, state, data) {
+  return { ...(it.kind === "exam" && data ? { snoozed: examSnoozes(data, it.id) } : {}), id: it.id, kind: it.kind, partId: it.partId, stage: it.stage == null ? null : Number(it.stage), label: it.label, chapter: it.chapter, url: it.url, minutes: it.minutes, status: it.status || null, state };
 }
 function itemDone(it, chapters, today) {
   if (it.done === true) return true;
@@ -1076,6 +1081,9 @@ function itemDone(it, chapters, today) {
     const p = (ch.data.parts || []).find((x) => x.id === it.partId);
     return !!p && ((ch.review[p.id] !== undefined && !isColdPart(ch, p)) || partStatus(ch, p).complete);
   }
+  if (it.kind === "project") return ch.doneKeys.has("project");
+  // exam: any finished first try ticks it (75% is only a label)
+  if (it.kind === "exam") return ch.doneKeys.has("exam");
   return false;
 }
 function plannerStateObject(ctx, data, today) {
@@ -1087,7 +1095,7 @@ function plannerStateObject(ctx, data, today) {
   if (raw.length) {
     const { chapters } = plannerCatalog(ctx);
     const map = new Map(chapters.map((c) => [`${c.domain}/${c.topic}`, c]));
-    items = raw.map((it) => publicItem(it, itemDone(it, map, today) ? "done" : "locked"));
+    items = raw.map((it) => publicItem(it, itemDone(it, map, today) ? "done" : "locked", data));
     const first = items.findIndex((it) => it.state !== "done");
     if (first !== -1) items[first].state = "open";
   }
@@ -1402,6 +1410,11 @@ function postPlannerPlan(ctx, b) {
   const list = RULES.plannerList({ minutes: Math.max(0, minutes - doneMinutes), reviews, newItems, runs, events, today });
   const byId = new Map([...reviews, ...newItems].map((c) => [c.id, c]));
   const fresh = list.items.map((it) => byId.get(it.id)).filter(Boolean).filter((c) => !deferred.has(c.id) && !kept.has(c.id)).map((c) => planItem(c, groups, own));
+  // an exam moved to tomorrow 3 times comes first (it never counts as done without a try)
+  for (const c of newItems.filter((x) => x.kind === "exam" && !deferred.has(x.id) && !kept.has(x.id) && examSnoozes(data, x.id) >= EXAM_SNOOZE_FIRST)) {
+    const at = fresh.findIndex((x) => x.id === c.id);
+    fresh.unshift(at === -1 ? planItem(c, groups, own) : fresh.splice(at, 1)[0]);
+  }
   const statusCount = {};
   for (const c of newItems) statusCount[c.status || "include"] = (statusCount[c.status || "include"] || 0) + 1;
   day.items = [...doneItems, ...fresh];
@@ -1455,6 +1468,7 @@ function postPlannerRun(ctx, b) {
     run_id: crypto.randomUUID(), user_id: "u_owner", day: ctx.todayStr(), kind, part_id: partId,
     review_stage: stage, mode, started_at: startedAt, ended_at: endedAt,
     active_seconds: capSeconds(b.activeSeconds), completed: b.completed === true || b.completed === 1 ? 1 : 0,
+    ...(b.planStatus === "retake" ? { plan_status: "retake" } : {}),
   };
   fs.mkdirSync(ctx.DATA_DIR, { recursive: true });
   fs.appendFileSync(studyLogPath(ctx), VAULT.studyLogLine(row));
