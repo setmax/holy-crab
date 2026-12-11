@@ -387,6 +387,17 @@
       }
     }
     addReviews(M); // step 5c: no new item today, so its minutes go back to reviews
+    // step 5d: the due reviews ran out and time is left, so more new parts fill it (only if a new item is already in today's list,
+    // so the forward-gap pacing still holds; not on a brake day; an exam/project is never pulled in here)
+    const isNew = (it) => it.kind && it.kind !== 'review';
+    if (used < M && !brake && items.some(isNew)) {
+      for (const nx of newItems) {
+        if (items.includes(nx) || items.some((it) => it.id === nx.id)) continue;
+        if (nx.kind === 'exam' || nx.kind === 'project') break;
+        if (used + nx.minutes > M + P.SLACK) break;
+        items.push(nx); used += nx.minutes;
+      }
+    }
     return finish();
   }
 

@@ -1062,7 +1062,7 @@
  "plannerList": [
   {
    "id": "list-01",
-   "from": "11.5 (60 min: reviews get 2/3, one new part fits N+SLACK)",
+   "from": "11.5 (60 min: reviews get 2/3, one new part fits N+SLACK; step 5d: reviews ran out, a second new part fills the time)",
    "today": "2026-11-10",
    "minutes": 60,
    "reviews": [
@@ -1090,7 +1090,8 @@
    "expect": {
     "ids": [
      "r1",
-     "n1"
+     "n1",
+     "n2"
     ],
     "R": 40,
     "N": 20,
