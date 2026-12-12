@@ -1401,13 +1401,12 @@ function postPlannerPlan(ctx, b) {
   const skipped = new Set(Object.entries(chapterModes()).filter(([, m]) => m === "skip").map(([k]) => k));
   const events = readReviewEvents().filter((e) => !e.cold && (!e.chapter || !skipped.has(e.chapter)));
   const deferred = new Set(Array.isArray(day.deferred) ? day.deferred : []);
-  // done items stay in the list and keep their time; the rest is built by the D27 policy over what is left
+  // done items stay in the list for the record; they do not use up the minutes: the rest is built by the D27 policy for the full chosen minutes (owner, 2026-12-12)
   const doneItems = (Array.isArray(day.items) ? day.items : []).filter((it) => itemDone(it, map, today));
   const kept = new Set(doneItems.map((it) => it.id));
-  const doneMinutes = doneItems.reduce((n, it) => n + (Number(it.minutes) || 0), 0);
   const { reviews, newItems } = planCandidates(chapters, today);
   for (const c of [...reviews, ...newItems]) c.minutes = c.status === "skim" ? Math.min(10, candidateMinutesOf(c, groups, own)) : candidateMinutesOf(c, groups, own);
-  const list = RULES.plannerList({ minutes: Math.max(0, minutes - doneMinutes), reviews, newItems, runs, events, today });
+  const list = RULES.plannerList({ minutes, reviews, newItems, runs, events, today });
   const byId = new Map([...reviews, ...newItems].map((c) => [c.id, c]));
   const fresh = list.items.map((it) => byId.get(it.id)).filter(Boolean).filter((c) => !deferred.has(c.id) && !kept.has(c.id)).map((c) => planItem(c, groups, own));
   // an exam moved to tomorrow 3 times comes first (it never counts as done without a try)
