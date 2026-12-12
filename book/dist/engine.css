@@ -379,7 +379,7 @@ button:focus-visible, textarea:focus-visible, .opt:focus-visible, a:focus-visibl
 :root[data-backend="local"] #prog { margin-left: auto; }
 :root[data-backend="local"] .bar { max-width: 1120px; }
 :root[data-backend="local"] .layout { display: block; padding: 0 20px 8px; }
-:root[data-backend="local"] #navwrap { position: fixed; top: var(--topbar-h); right: 0; bottom: 0; width: 350px; max-height: none; z-index: 60; background: var(--panel); padding: 24px 22px; border-radius: 24px 0 0 24px; box-shadow: var(--shadow-2); transform: translateX(104%); transition: transform .22s ease; }
+:root[data-backend="local"] #navwrap { position: fixed; top: var(--topbar-h); right: 0; bottom: 0; width: 350px; align-self: stretch; max-height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; z-index: 60; background: var(--panel); padding: 24px 22px; border-radius: 24px 0 0 24px; box-shadow: var(--shadow-2); transform: translateX(104%); transition: transform .22s ease; }
 :root[data-backend="local"] .nav-top { display: flex; }
 :root[data-backend="local"] body.sections-open #navwrap { transform: none; }
 :root[data-backend="local"] #navwrap .foot { margin-top: 24px; }
@@ -445,7 +445,7 @@ button:focus-visible, textarea:focus-visible, .opt:focus-visible, a:focus-visibl
   .next-card .btn { grid-column: 1 / -1; justify-self: start; }
   .lesson-foot { padding: 20px 22px 24px; }
   :root[data-backend="local"] .layout { padding: 0 14px 8px; }
-  :root[data-backend="local"] #navwrap { top: auto; left: 0; width: auto; height: min(78vh, 620px); border-radius: 22px 22px 0 0; transform: translateY(104%); padding: 20px 18px; }
+  :root[data-backend="local"] #navwrap { top: auto; left: 0; width: auto; height: min(78vh, 620px); max-height: none; border-radius: 22px 22px 0 0; transform: translateY(104%); padding: 20px 18px; }
   :root[data-backend="local"] body.sections-open #navwrap { transform: none; }
   .duebar, .plannerbar { max-width: 100%; }
 }
