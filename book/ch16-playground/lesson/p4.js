@@ -42,12 +42,12 @@ fn main() {
 `,
       read: [
         '`mpsc::channel()` makes a channel and gives back two ends: `tx` to send with and `rx` to receive with. `tx` moves into the thread, `rx` stays in main.',
-        '`tx.send(value)` puts the value into the channel and [b:moves it]: the thread no longer owns the `String`. `rx.recv()` waits until a value arrives and hands it to main.',
+        '`tx.send(value)` puts the value into the channel and [[b:moves it]]: the thread no longer owns the `String`. `rx.recv()` waits until a value arrives and hands it to main.',
         'Both calls give a `Result`, so both get an `unwrap`. Main prints only after `recv` returned, so the order of the output is fixed without a `join`.',
       ],
       words: [
         ['channel', 'A pipe between threads. One end puts values in, the other end takes them out, in the order they went in.'],
-        ['mpsc', 'The name of the module. It stands for [b:multiple producer, single consumer]: many threads may send, but only one place receives. You see many senders in the next part.'],
+        ['mpsc', 'The name of the module. It stands for [[b:multiple producer, single consumer]]: many threads may send, but only one place receives. You see many senders in the next part.'],
       ] },
     { id: 'w2', text: true,
       code: `step  main                           t1

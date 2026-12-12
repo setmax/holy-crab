@@ -100,7 +100,7 @@ y.deref()                  returns &amp;5, a plain reference to the inner 5
 *(&amp;5)                      follows the reference and gives 5
 5 == 5                     true
 </code></pre>
-<ul class="read"><li>Each line is one step Rust takes for 5 == *y. The * you typed becomes a call to deref and then a plain * on a reference.</li><li>This is why deref [b:returns a reference, not the value]: the value stays inside MyBox, and * follows the reference to it.</li><li>You never call deref yourself here. Rust inserts the call.</li></ul>
+<ul class="read"><li>Each line is one step Rust takes for 5 == *y. The * you typed becomes a call to deref and then a plain * on a reference.</li><li>This is why deref returns a reference, not the value: the value stays inside MyBox, and * follows the reference to it.</li><li>You never call deref yourself here. Rust inserts the call.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>* follows a reference to the value. A smart pointer such as Box works with * too.</li><li>Deref has type Target and one method: fn deref(&amp;self) -&gt; &amp;Self::Target.</li><li>*y runs *(y.deref()): call deref, then follow the reference.</li><li>Return a reference: &amp;self.0, not self.0 (E0308).</li><li>A type without Deref cannot use * (E0614).</li></ul>
 </article>
 <article class="rpart">

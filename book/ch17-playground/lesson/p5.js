@@ -48,10 +48,10 @@ fn main() {
       read: [
         '`trpl::channel()` gives a sender and a receiver, like `mpsc::channel`. `tx.send(n)` is a normal call: it does not wait, it just puts the value in. The receiver must be `mut` because receiving changes it.',
         '`rx.recv().await` is a future. It waits for the next value without blocking the thread, and gives `Some(value)`, or `None` when nothing more can ever arrive.',
-        'The task owns `tx` (`async move`). When the task ends, `tx` is dropped, `recv` gives `None`, and the loop ends. [b:The loop only ends when every sender is gone.]',
+        'The task owns `tx` (`async move`). When the task ends, `tx` is dropped, `recv` gives `None`, and the loop ends. [[b:The loop only ends when every sender is gone.]]',
       ],
       words: [
-        ['trpl::channel', 'A channel for async code. `send` is a plain call and [b:`recv().await`] waits for the next value, giving `Some(value)` or `None`.'],
+        ['trpl::channel', 'A channel for async code. `send` is a plain call and `recv().await` waits for the next value, giving `Some(value)` or `None`.'],
       ] },
     { id: 'w2', text: true,
       code: `step  the task (owns tx)       the receiver block (rx)
@@ -99,7 +99,7 @@ output:  got 1
       read: [
         'Here `tx` is not moved into a task. It stays alive in the same block as the receiver, so a sender still exists while the loop waits.',
         'After the third value `recv().await` waits for a fourth one. The only sender could send it, so the channel is not finished and `None` never comes. `done` is never printed.',
-        'This is the usual async hang: a receive loop only ends when [b:every sender has been dropped], including the one you kept yourself.',
+        'This is the usual async hang: a receive loop only ends when [[b:every sender has been dropped]], including the one you kept yourself.',
       ],
       words: [] },
   ],
@@ -174,7 +174,7 @@ loop {
 }`,
       ask: 'Both tasks have sent their value and ended. When does the loop end?',
       options: ['When both senders are dropped: here, as soon as both tasks end', 'As soon as the first task has sent its value', 'Never: a cloned sender keeps the channel open forever', 'After exactly two values, whether or not a sender is left'], answer: 0,
-      say: 'The channel is finished when [b:every] sender is gone. `tx` was moved into the first task and `tx2` into the second, so both drop when their task ends. Then `recv` gives `None` and the loop ends. One alive sender would keep it waiting.' },
+      say: 'The channel is finished when [[b:every]] sender is gone. `tx` was moved into the first task and `tx2` into the second, so both drop when their task ends. Then `recv` gives `None` and the loop ends. One alive sender would keep it waiting.' },
   ],
   rules: [
     '`let (tx, mut rx) = trpl::channel();` gives a sender and a receiver. `tx.send(v).unwrap()` is a plain call; the receiver must be `mut`.',

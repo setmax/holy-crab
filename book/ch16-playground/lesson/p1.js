@@ -43,7 +43,7 @@ fn main() {
         'The line in the thread prints before `answer 42` because main only prints after `join` returned. That order is fixed. Without `join` it would not be.',
       ],
       words: [
-        ['thread', 'One line of work inside a running program. Your program already has one, `main`. [b:`spawn` starts another], which runs at the same time as main.'],
+        ['thread', 'One line of work inside a running program. Your program already has one, `main`. [[b:`spawn` starts another]], which runs at the same time as main.'],
         ['JoinHandle', 'The ticket you get from `spawn`. You keep it, and later you call `join` on it to wait for the thread and get its result.'],
       ] },
     { id: 'w2', text: true,
@@ -60,7 +60,7 @@ not fixed:  what main would print between step 1 and step 2, if it printed
       read: [
         'Read down one column to follow one thread. Read across a row to see what both do at the same step.',
         'At step 2 main stops and waits. Until `join` returns, main cannot print the answer, so the answer line is last.',
-        'The last row says what is [b:the same on every run]. In this chapter a question only ever asks about that part.',
+        'The last row says what is [[b:the same on every run]]. In this chapter a question only ever asks about that part.',
       ],
       words: [] },
     { id: 'w3', text: true, unchecked: true,

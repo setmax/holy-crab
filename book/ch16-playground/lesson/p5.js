@@ -45,7 +45,7 @@ fn main() {
 `,
       read: [
         '`for got in rx` treats the receiver like a list: each round takes the next value, waiting if none is there yet.',
-        'The loop ends when [b:every sender is gone]. The only `tx` moved into the thread, and when the thread ends its closure is dropped, and the `tx` with it.',
+        'The loop ends when [[b:every sender is gone]]. The only `tx` moved into the thread, and when the thread ends its closure is dropped, and the `tx` with it.',
         'So the loop stops by itself after 30. Main did not have to know the count.',
       ],
       words: [] },
@@ -79,7 +79,7 @@ fn main() {
 }
 `,
       read: [
-        '`tx.clone()` makes a second sender into the [b:same] channel. Each thread gets its own sender, and `rx` receives from both.',
+        '`tx.clone()` makes a second sender into the [[b:same]] channel. Each thread gets its own sender, and `rx` receives from both.',
         'Both senders were moved into threads, so main holds none. When both threads end, every sender is gone and the loop stops.',
         'The two threads send at the same time, so the values can arrive mixed. Main sorts the list, and then the output is the same on every run.',
       ],

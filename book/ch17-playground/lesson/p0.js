@@ -49,8 +49,8 @@ gap for other work: steps 2 and 3      gap for other work: none
         'A gap in the left job is a chance: another job could use steps 2 and 3. The right job has no gap, so a second helper only helps if it has its own core.',
       ],
       words: [
-        ['I/O-bound', 'A job that spends most of its time [b:waiting] for input or output: a file, a network, a timer. "I/O" means input and output.'],
-        ['CPU-bound', 'A job that spends most of its time [b:computing]. It runs as fast as the processor can go, and there is no waiting to fill.'],
+        ['I/O-bound', 'A job that spends most of its time [[b:waiting]] for input or output: a file, a network, a timer. "I/O" means input and output.'],
+        ['CPU-bound', 'A job that spends most of its time [[b:computing]]. It runs as fast as the processor can go, and there is no waiting to fill.'],
         ['blocking', 'Waiting in a way that stops the helper completely: it cannot do anything else until the wait ends. `thread::sleep` is blocking.'],
       ] },
   ],

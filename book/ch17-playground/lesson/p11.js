@@ -43,11 +43,11 @@ fn main() {
 `,
       read: [
         'Every `async { ... }` block is its own type, so `a` and `b` cannot be in one `Vec` as they are. `Box::pin(a)` puts the future in a box. The type `Pin<Box<dyn Future<Output = i32>>>` means "any future that produces an i32". {{early:dyn-trait-object}} {{early:vec-box-dyn}}',
-        '[[Pin]] is a promise that a value will [b:stay at the same place] in memory. A future may keep pointers into itself while it is polled. Moving it would leave those pointers wrong, so the runtime needs the promise before it polls.',
+        '[[Pin]] is a promise that a value will [[b:stay at the same place]] in memory. A future may keep pointers into itself while it is polled. Moving it would leave those pointers wrong, so the runtime needs the promise before it polls.',
         '[[Unpin]] is the label for types that may be moved even when pinned. Most simple types have it, an async block does not. A `Box<F>` is a future only when `F` is Unpin, so a `Box<dyn Future>` is not one. `Pin<Box<..>>` is a future, because it is pinned and can be polled in place.',
       ],
       words: [
-        ['Pin', 'A wrapper that says the value inside [b:will not move]. `Box::pin(future)` puts a future in a box on the heap and pins it there.'],
+        ['Pin', 'A wrapper that says the value inside [[b:will not move]]. `Box::pin(future)` puts a future in a box on the heap and pins it there.'],
         ['Unpin', 'A label for types that are safe to move even when pinned. Numbers have it; an async block does not.'],
       ] },
     { id: 'w2', text: true,

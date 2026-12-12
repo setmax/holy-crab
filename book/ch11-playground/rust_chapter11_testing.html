@@ -168,7 +168,7 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
 <ul class="read"><li>assert!(condition) panics when the condition is false. The report only shows the text of the condition, not the values inside it.</li><li>assert_ne!(a, b) is the opposite of assert_eq!: it panics when a and b ARE equal. Use it when you only know what the answer must not be.</li><li>To check that something is false, put ! in front: assert!(!is_big(5)).</li></ul>
-<h3>Rules</h3><ul class="rules"><li>assert!(c) panics when c is false. The report only shows the text of c.</li><li>assert_eq!(a, b) prints left (first) and right (second). assert_ne! [b:panics when they are equal].</li><li>Your own types need #[derive(Debug, PartialEq)] before assert_eq! and assert_ne! can use them.</li><li>E0369 = you used == on a type with no PartialEq.</li><li>E0277 = a type cannot be printed because it has no Debug.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>assert!(c) panics when c is false. The report only shows the text of c.</li><li>assert_eq!(a, b) prints left (first) and right (second). assert_ne! panics when they are equal.</li><li>Your own types need #[derive(Debug, PartialEq)] before assert_eq! and assert_ne! can use them.</li><li>E0369 = you used == on a type with no PartialEq.</li><li>E0277 = a type cannot be printed because it has no Debug.</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 3 · Custom failure messages</h2>
@@ -212,7 +212,7 @@ failures:
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
-<ul class="read"><li>Everything after the condition is the message. It works like println!: a text in quotes, with {} where a value goes, then the values.</li><li>The message is [b:only built when the check fails]. A passing test pays nothing for it.</li><li>Now the report shows the real value, Hello!, and the bug is easy to see: the name is missing.</li></ul>
+<ul class="read"><li>Everything after the condition is the message. It works like println!: a text in quotes, with {} where a value goes, then the values.</li><li>The message is only built when the check fails. A passing test pays nothing for it.</li><li>Now the report shows the real value, Hello!, and the bug is easy to see: the name is missing.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>fn add_two(x: i32) -&gt; i32 {
     x + 3
@@ -343,7 +343,7 @@ failures:
 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
-<ul class="read"><li>expected = &quot;text&quot; checks the panic message. The test passes only if the message contains that text.</li><li>The text is a part of the message, and it can include a value like got 150. [b:Capital letters count]: Percent is not in the message.</li><li>Without expected, any panic passes. With it, only the panic you meant to test can pass.</li></ul>
+<ul class="read"><li>expected = &quot;text&quot; checks the panic message. The test passes only if the message contains that text.</li><li>The text is a part of the message, and it can include a value like got 150. Capital letters count: Percent is not in the message.</li><li>Without expected, any panic passes. With it, only the panic you meant to test can pass.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>#[should_panic] goes next to #[test]. The test passes only when the code panics.</li><li>No panic means the test fails: test did not panic as expected.</li><li>A plain #[should_panic] passes on any panic, even one from a different bug.</li><li>expected = &quot;text&quot; must be a part of the panic message. Capital letters count.</li><li>Pick a part of the message that only the right panic has.</li></ul>
 </article>
 <article class="rpart">
@@ -390,7 +390,7 @@ failures:
 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
-<ul class="read"><li>A test can return Result&lt;(), E&gt;. Now ? works inside it, as in any function that returns a Result.</li><li>The test passes when it returns Ok(()) and fails when it returns an Err. parses_word fails here: the ? returns the Err early.</li><li>The report prints Error: and the error value. It does not say panicked at, because [b:nothing panicked].</li></ul>
+<ul class="read"><li>A test can return Result&lt;(), E&gt;. Now ? works inside it, as in any function that returns a Result.</li><li>The test passes when it returns Ok(()) and fails when it returns an Err. parses_word fails here: the ? returns the Err early.</li><li>The report prints Error: and the error value. It does not say panicked at, because nothing panicked.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>fn add_two(x: i32) -&gt; i32 {
     x + 3
@@ -427,7 +427,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
 <ul class="read"><li>The error type can be any type you like. Here it is a String, and you choose the text.</li><li>A failing test prints the error with {:?}. That is why the text has quotes in the report.</li><li>So the error type needs Debug. String and the error types of the standard library already have it.</li></ul>
-<h3>Rules</h3><ul class="rules"><li>A test may return Result&lt;(), E&gt;: Ok(()) passes, Err fails, and the report prints Error: ....</li><li>E0277 = you used ? in a function that does not return a Result. Give the test a return type.</li><li>The error type must have Debug, because the report prints it.</li><li>#[should_panic] [b:does not work] on a test that returns a Result.</li><li>To check that a call gives an Err, do not use ?. Use assert!(f(0).is_err()).</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A test may return Result&lt;(), E&gt;: Ok(()) passes, Err fails, and the report prints Error: ....</li><li>E0277 = you used ? in a function that does not return a Result. Give the test a return type.</li><li>The error type must have Debug, because the report prints it.</li><li>#[should_panic] does not work on a test that returns a Result.</li><li>To check that a call gives an Err, do not use ?. Use assert!(f(0).is_err()).</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 6 · Tests run at the same time</h2>
@@ -478,7 +478,7 @@ failures:
 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
-<ul class="read"><li>A static is one value that the whole program shares, for the whole run. Chapter 20 covers this fully, in part 1. This is the same file. This time the tests run the way cargo test runs them by default: all at the same time.</li><li>The counter gives 1 to one test and 2 to the other. Exactly one test fails, but which one can change from run to run.</li><li>The bug is not the order. Both tests use [b:one shared counter]. Running them one by one only hides it.</li></ul>
+<ul class="read"><li>A static is one value that the whole program shares, for the whole run. Chapter 20 covers this fully, in part 1. This is the same file. This time the tests run the way cargo test runs them by default: all at the same time.</li><li>The counter gives 1 to one test and 2 to the other. Exactly one test fails, but which one can change from run to run.</li><li>The bug is not the order. Both tests use one shared counter. Running them one by one only hides it.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -512,7 +512,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
 <ul class="read"><li>The function now gets the counter as a parameter. Each test makes its own counter, so nothing is shared.</li><li>Run at the same time, both tests pass, every time. They cannot disturb each other.</li><li>This is the real fix: no shared state. The flag --test-threads=1 would give the same green, but it hides the problem instead of removing it.</li></ul>
-<h3>Rules</h3><ul class="rules"><li>Tests run at the same time by default, in no promised order.</li><li>A value that tests share (a static, a file) can break them. Each test passes alone and they fail together.</li><li>cargo test -- --test-threads=1 runs one test at a time, in the order of the names. It [b:hides the problem]. It does not fix it.</li><li>In cargo test add -- --test-threads=1, cargo reads add. The test program reads what comes after --.</li><li>The real fix: no shared state. Give each test its own value.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Tests run at the same time by default, in no promised order.</li><li>A value that tests share (a static, a file) can break them. Each test passes alone and they fail together.</li><li>cargo test -- --test-threads=1 runs one test at a time, in the order of the names. It hides the problem. It does not fix it.</li><li>In cargo test add -- --test-threads=1, cargo reads add. The test program reads what comes after --.</li><li>The real fix: no shared state. Give each test its own value.</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 7 · Output, filters and ignored tests</h2>
@@ -810,7 +810,7 @@ test tests::doubles_sample ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
-<ul class="read"><li>#[cfg(test)] means: this item exists only in a test build. Here it is on the module tests and on the helper sample.</li><li>A plain build, like cargo run, does not contain sample or tests at all. The other direction is #[cfg(not(test))]: the next item exists in a plain build and is left out of a test build. That is how you swap a real value for a test value: a now_secs() clock can return the real time in a plain build and a fixed 1000 in a test build.</li><li>It is [b:about the build, not about privacy]. The test module sees private functions because it is a child, not because of cfg(test).</li></ul>
+<ul class="read"><li>#[cfg(test)] means: this item exists only in a test build. Here it is on the module tests and on the helper sample.</li><li>A plain build, like cargo run, does not contain sample or tests at all. The other direction is #[cfg(not(test))]: the next item exists in a plain build and is left out of a test build. That is how you swap a real value for a test value: a now_secs() clock can return the real time in a plain build and a fixed 1000 in a test build.</li><li>It is about the build, not about privacy. The test module sees private functions because it is a child, not because of cfg(test).</li></ul>
 <h3>Rules</h3><ul class="rules"><li>#[cfg(test)] marks code that exists only in a test build. A plain build leaves it out, so main must not use it.</li><li>The tests module is a child of the code it tests. A child sees private items, and use super::*; brings them in.</li><li>A module next to the code, not inside it, sees only pub items. A private call from there is E0603.</li><li>cfg!(test) is a bool: false in a plain run, true in a test build.</li><li>Tests run as a debug build: 255u8 + 1 panics, because a debug build checks for overflow. A --release build does not check, so the same line wraps to 0.</li></ul>
 </article>
 <article class="rpart">
@@ -874,7 +874,7 @@ note: the function `internal_adder` is defined here
 5 | fn internal_adder(left: usize, right: usize) -&gt; usize {
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>
 <ul class="read"><li>This time the use line is there, but the function is private in the library. The error is E0603: the function is private.</li><li>Inside src/lib.rs the tests module was a child, so private was fine. A tests folder file is another crate, and another crate sees only pub items.</li><li>That is why it catches a different kind of mistake: an internal rename or a missing pub shows up here even when every unit test still passes.</li></ul>
-<h3>Rules</h3><ul class="rules"><li>Each file in the tests folder is its own crate. Name your library with use libname::....</li><li>It sees only pub items, and every module on the path must be pub too. A private call is E0603.</li><li>The library is built as a normal library for these tests, so its #[cfg(test)] items are [b:not there] (E0433).</li><li>Files in the tests folder are built only by cargo test: they need no #[cfg(test)] and no mod tests.</li><li>cargo test --test name runs one file of the tests folder.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Each file in the tests folder is its own crate. Name your library with use libname::....</li><li>It sees only pub items, and every module on the path must be pub too. A private call is E0603.</li><li>The library is built as a normal library for these tests, so its #[cfg(test)] items are not there (E0433).</li><li>Files in the tests folder are built only by cargo test: they need no #[cfg(test)] and no mod tests.</li><li>cargo test --test name runs one file of the tests folder.</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 10 · Shared helpers and programs with only main.rs</h2>
@@ -923,7 +923,7 @@ fn it_adds_two() {
   |     ^^^^^^^^^ use of unresolved module or unlinked crate `myproject`
   |
   = help: you might be missing a crate named `myproject`</pre>
-<ul class="read"><li>The test names myproject, but the compiler says E0432: it cannot find that crate to import from.</li><li>A project with only src/main.rs is a binary crate. [b:A binary exports nothing], so a file in tests has nothing to use, even if the function is pub.</li><li>Real cargo gives the same error for this layout. The fix is to move the logic into src/lib.rs.</li></ul>
+<ul class="read"><li>The test names myproject, but the compiler says E0432: it cannot find that crate to import from.</li><li>A project with only src/main.rs is a binary crate. A binary exports nothing, so a file in tests has nothing to use, even if the function is pub.</li><li>Real cargo gives the same error for this layout. The fix is to move the logic into src/lib.rs.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>Every file directly in tests is a crate, so tests/common.rs shows up as a section with 0 tests.</li><li>Put shared helpers in tests/common/mod.rs and write mod common; in each test file that needs them. A subfolder is not a crate.</li><li>Helper functions must be pub, or the test file gets E0603.</li><li>A project with only main.rs has nothing for tests to use (E0432). Put the logic in src/lib.rs and keep main.rs thin.</li><li>Unit tests written inside main.rs still work.</li></ul>
 </article>
 <article class="rpart"><h2>Project · Mutant hunter</h2>

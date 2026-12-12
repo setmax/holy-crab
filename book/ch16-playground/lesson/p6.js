@@ -36,12 +36,12 @@ fn main() {
 }
 `,
       read: [
-        '`Mutex::new(5)` puts the number behind a lock. `m.lock()` waits until nobody holds the lock, closes it, and gives a `Result` with a [b:guard]. `unwrap` gives the guard.',
+        '`Mutex::new(5)` puts the number behind a lock. `m.lock()` waits until nobody holds the lock, closes it, and gives a `Result` with a [[b:guard]]. `unwrap` gives the guard.',
         'The guard works like a `&mut`: `*num = 6` changes the number inside. The guard must be `mut` to change it.',
-        'The block ends, the guard is dropped (chapter 15), and the lock [b:opens again by itself]. That is why the second `lock()` works. There is no `unlock` call.',
+        'The block ends, the guard is dropped (chapter 15), and the lock [[b:opens again by itself]]. That is why the second `lock()` works. There is no `unlock` call.',
       ],
       words: [
-        ['Mutex', 'Short for [b:mutual exclusion]: only one thread at a time may use the value inside. Other threads wait their turn at `lock`.'],
+        ['Mutex', 'Short for [[b:mutual exclusion]]: only one thread at a time may use the value inside. Other threads wait their turn at `lock`.'],
         ['guard', 'What `lock()` gives you: a value that stands for the closed lock and lets you reach the data inside. When the guard is dropped, the lock opens.'],
       ] },
     { id: 'w2', text: true,

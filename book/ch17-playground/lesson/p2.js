@@ -39,7 +39,7 @@ fn main() {
         '`run` does not return until the future is done, so after the two calls both values exist and `main` can print them. `run` itself is a normal function call, and that is why `main` can stay a normal `fn`.',
       ],
       words: [
-        ['runtime', 'The part of a program that [b:runs futures]. It starts them, and when one is waiting it can give another one a turn.'],
+        ['runtime', 'The part of a program that [[b:runs futures]]. It starts them, and when one is waiting it can give another one a turn.'],
         ['trpl::run', 'Starts a runtime, runs one future until it is finished, and gives back its result. It is a normal function, so it can be called from a normal `main`.'],
       ] },
     { id: 'w2', text: true,

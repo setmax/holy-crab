@@ -2,8 +2,8 @@
  "schema": 1,
  "book": "rust",
  "rust_version": "1.89",
- "built_at": "2026-12-11T21:20:30.918Z",
- "hash": "2d9d327872eb9e36fa42354cffae2e41a3f441c110b713de6a1b8529c99cb4f6",
+ "built_at": "2026-12-12T15:30:15.522Z",
+ "hash": "d1d0fff302c3c154f3e7619727c5d79d0ebdb2dcefdc231115961f6fdec48632",
  "chapters": [
   {
    "id": "rust:ch3",
@@ -5059,7 +5059,7 @@
        "id": "rust:ch11:p2:words",
        "kind": "words",
        "tier": null,
-       "model_answer": "`assert!` takes a true/false condition and [b:only shows the condition text] when it fails. `assert_eq!` compares two values and prints `left` and `right`, so it gives a [[better report]]. `assert_ne!` checks that two values are not equal. A type used in `assert_eq!` needs `PartialEq` for `==` and `Debug` to be printed."
+       "model_answer": "`assert!` takes a true/false condition and [[b:only shows the condition text]] when it fails. `assert_eq!` compares two values and prints `left` and `right`, so it gives a [[better report]]. `assert_ne!` checks that two values are not equal. A type used in `assert_eq!` needs `PartialEq` for `==` and `Debug` to be printed."
       }
      ]
     },
@@ -5219,7 +5219,7 @@
        "id": "rust:ch11:p5:words",
        "kind": "words",
        "tier": null,
-       "model_answer": "A test that returns `Result<(), E>` passes on `Ok(())` and fails on `Err`. The report prints the error with Debug, so `E` needs `Debug`. It lets you use `?` inside the test instead of `unwrap`. It [b:cannot be combined] with `#[should_panic]`. To check that a call gives an `Err`, do not use `?`; use `assert!(f(x).is_err())`."
+       "model_answer": "A test that returns `Result<(), E>` passes on `Ok(())` and fails on `Err`. The report prints the error with Debug, so `E` needs `Debug`. It lets you use `?` inside the test instead of `unwrap`. It [[b:cannot be combined]] with `#[should_panic]`. To check that a call gives an `Err`, do not use `?`; use `assert!(f(x).is_err())`."
       }
      ]
     },
@@ -5463,7 +5463,7 @@
        "id": "rust:ch11:p9:words",
        "kind": "words",
        "tier": null,
-       "model_answer": "A unit test lives in the same file as the code, in a `tests` module that is a child, so it sees private items. An integration test is a file in the `tests` folder. It is built as a [b:separate crate], so it must name your library with `use`, and it sees only `pub` items on a `pub` path. The library is built normally for it, so its `#[cfg(test)]` items do not exist. The file needs no `#[cfg(test)]` because only `cargo test` builds it."
+       "model_answer": "A unit test lives in the same file as the code, in a `tests` module that is a child, so it sees private items. An integration test is a file in the `tests` folder. It is built as a [[b:separate crate]], so it must name your library with `use`, and it sees only `pub` items on a `pub` path. The library is built normally for it, so its `#[cfg(test)]` items do not exist. The file needs no `#[cfg(test)]` because only `cargo test` builds it."
       }
      ]
     },

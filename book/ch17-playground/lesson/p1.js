@@ -46,7 +46,7 @@ fn main() {
       ],
       words: [
         ['async function', 'A function written with `async fn`. It returns a future at once and runs its body only when someone awaits that future.'],
-        ['future', 'A value that stands for [b:work that has not finished yet]. Creating one does nothing; it runs when it is awaited.'],
+        ['future', 'A value that stands for [[b:work that has not finished yet]]. Creating one does nothing; it runs when it is awaited.'],
         ['.await', 'Written after a future. It starts the future, waits for the result, and hands the result back. Other work can run while this code waits.'],
       ] },
     { id: 'w2', text: true,

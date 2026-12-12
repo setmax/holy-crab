@@ -47,8 +47,8 @@ fn main() {
         'The pushes come in any order, so main sorts the list before it prints.',
       ],
       words: [
-        ['Send', 'A type marked [b:Send] may be [b:moved] to another thread. Most types are: numbers, `String`, `Vec`, `Mutex`. `Arc` is Send only if what it holds is Send and Sync. `Rc` is not.'],
-        ['Sync', 'A type marked [b:Sync] may be [b:shared by reference] between threads, so `&T` may go to another thread. `Mutex` is Sync, `RefCell` is not.'],
+        ['Send', 'A type marked [[b:Send]] may be [[b:moved]] to another thread. Most types are: numbers, `String`, `Vec`, `Mutex`. `Arc` is Send only if what it holds is Send and Sync. `Rc` is not.'],
+        ['Sync', 'A type marked [[b:Sync]] may be [[b:shared by reference]] between threads, so `&T` may go to another thread. `Mutex` is Sync, `RefCell` is not.'],
       ] },
     { id: 'w2', text: true,
       code: `type                 Send   Sync   why

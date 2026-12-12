@@ -67,7 +67,7 @@ answer 42
 fixed:      the t1 line is before &quot;answer 42&quot;  (main waited at step 2)
 not fixed:  what main would print between step 1 and step 2, if it printed
 </code></pre>
-<ul class="read"><li>Read down one column to follow one thread. Read across a row to see what both do at the same step.</li><li>At step 2 main stops and waits. Until join returns, main cannot print the answer, so the answer line is last.</li><li>The last row says what is [b:the same on every run]. In this chapter a question only ever asks about that part.</li></ul>
+<ul class="read"><li>Read down one column to follow one thread. Read across a row to see what both do at the same step.</li><li>At step 2 main stops and waits. Until join returns, main cannot print the answer, so the answer line is last.</li><li>The last row says what is the same on every run. In this chapter a question only ever asks about that part.</li></ul>
 <h3>Read it this way (3 of 3)</h3>
 <pre><code>use std::thread;
 
@@ -181,7 +181,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">got hi
 </pre>
-<ul class="read"><li>mpsc::channel() makes a channel and gives back two ends: tx to send with and rx to receive with. tx moves into the thread, rx stays in main.</li><li>tx.send(value) puts the value into the channel and [b:moves it]: the thread no longer owns the String. rx.recv() waits until a value arrives and hands it to main.</li><li>Both calls give a Result, so both get an unwrap. Main prints only after recv returned, so the order of the output is fixed without a join.</li></ul>
+<ul class="read"><li>mpsc::channel() makes a channel and gives back two ends: tx to send with and rx to receive with. tx moves into the thread, rx stays in main.</li><li>tx.send(value) puts the value into the channel and moves it: the thread no longer owns the String. rx.recv() waits until a value arrives and hands it to main.</li><li>Both calls give a Result, so both get an unwrap. Main prints only after recv returned, so the order of the output is fixed without a join.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>step  main                           t1
 1     channel() -&gt; tx, rx
@@ -221,7 +221,7 @@ fn main() {
 got 20
 got 30
 </pre>
-<ul class="read"><li>for got in rx treats the receiver like a list: each round takes the next value, waiting if none is there yet.</li><li>The loop ends when [b:every sender is gone]. The only tx moved into the thread, and when the thread ends its closure is dropped, and the tx with it.</li><li>So the loop stops by itself after 30. Main did not have to know the count.</li></ul>
+<ul class="read"><li>for got in rx treats the receiver like a list: each round takes the next value, waiting if none is there yet.</li><li>The loop ends when every sender is gone. The only tx moved into the thread, and when the thread ends its closure is dropped, and the tx with it.</li><li>So the loop stops by itself after 30. Main did not have to know the count.</li></ul>
 <h3>Read it this way (2 of 4)</h3>
 <pre><code>use std::sync::mpsc;
 use std::thread;
@@ -253,7 +253,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">[1, 2, 3, 11, 12, 13]
 </pre>
-<ul class="read"><li>tx.clone() makes a second sender into the [b:same] channel. Each thread gets its own sender, and rx receives from both.</li><li>Both senders were moved into threads, so main holds none. When both threads end, every sender is gone and the loop stops.</li><li>The two threads send at the same time, so the values can arrive mixed. Main sorts the list, and then the output is the same on every run.</li></ul>
+<ul class="read"><li>tx.clone() makes a second sender into the same channel. Each thread gets its own sender, and rx receives from both.</li><li>Both senders were moved into threads, so main holds none. When both threads end, every sender is gone and the loop stops.</li><li>The two threads send at the same time, so the values can arrive mixed. Main sorts the list, and then the output is the same on every run.</li></ul>
 <h3>Read it this way (3 of 4)</h3>
 <pre><code>senders alive            what for got in rx does
 
@@ -300,7 +300,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">m = 6
 </pre>
-<ul class="read"><li>Mutex::new(5) puts the number behind a lock. m.lock() waits until nobody holds the lock, closes it, and gives a Result with a [b:guard]. unwrap gives the guard.</li><li>The guard works like a &amp;mut: *num = 6 changes the number inside. The guard must be mut to change it.</li><li>The block ends, the guard is dropped (chapter 15), and the lock [b:opens again by itself]. That is why the second lock() works. There is no unlock call.</li></ul>
+<ul class="read"><li>Mutex::new(5) puts the number behind a lock. m.lock() waits until nobody holds the lock, closes it, and gives a Result with a guard. unwrap gives the guard.</li><li>The guard works like a &amp;mut: *num = 6 changes the number inside. The guard must be mut to change it.</li><li>The block ends, the guard is dropped (chapter 15), and the lock opens again by itself. That is why the second lock() works. There is no unlock call.</li></ul>
 <h3>Read it this way (2 of 4)</h3>
 <pre><code>line                                   lock    what happens
 
@@ -369,7 +369,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">[10, 20, 30] count 1
 </pre>
-<ul class="read"><li>Arc::new wraps the Vec like Rc::new. Each round Arc::clone(&amp;data) makes another owner and adds 1 to the count. It does [b:not copy the Vec].</li><li>Each thread gets its own Arc with move, so every thread is an owner and the Vec lives as long as any of them. All three threads read the same Vec.</li><li>When a thread ends, its Arc is dropped and the count goes down. After all join calls only main's own Arc is left, so the count is 1.</li></ul>
+<ul class="read"><li>Arc::new wraps the Vec like Rc::new. Each round Arc::clone(&amp;data) makes another owner and adds 1 to the count. It does not copy the Vec.</li><li>Each thread gets its own Arc with move, so every thread is an owner and the Vec lives as long as any of them. All three threads read the same Vec.</li><li>When a thread ends, its Arc is dropped and the count goes down. After all join calls only main's own Arc is left, so the count is 1.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>step                                   count   who owns the Vec
 

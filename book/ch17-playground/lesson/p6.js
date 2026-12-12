@@ -65,12 +65,12 @@ fn main() {
 }
 `,
       read: [
-        '`trpl::join!(a, b)` takes the futures, runs them together and waits until [b:all of them] are finished. The sender and the receiver are now both under way at the same time.',
+        '`trpl::join!(a, b)` takes the futures, runs them together and waits until [[b:all of them]] are finished. The sender and the receiver are now both under way at the same time.',
         'Each time the sender sleeps, the receiver gets its turn and prints. When the sender ends, `tx` is dropped, `recv` gives `None` and the receiver ends too. Then `join!` is done.',
         'The order is fixed here because `join!` always gives the futures their turn in the order you wrote them: sender first, then receiver.',
       ],
       words: [
-        ['join!', '`trpl::join!(a, b)` runs the futures together and waits for [b:all of them]. The result is a tuple with one result per future, in the order you wrote them.'],
+        ['join!', '`trpl::join!(a, b)` runs the futures together and waits for [[b:all of them]]. The result is a tuple with one result per future, in the order you wrote them.'],
       ] },
     { id: 'w2', expect: { stdout: '[2, 4, 6]\n' },
       code: r`async fn double(n: i32) -> i32 {
@@ -89,7 +89,7 @@ fn main() {
 `,
       read: [
         '`trpl::join_all` takes a `Vec` of futures and waits for all of them. The answer is a `Vec` of their results, in the order of the list.',
-        'All the futures in the list must have the [b:same type]. Three calls of the same `async fn` do: each call makes a future of the same kind. Different async blocks would not.',
+        'All the futures in the list must have the [[b:same type]]. Three calls of the same `async fn` do: each call makes a future of the same kind. Different async blocks would not.',
         'Like `join!`, `join_all` runs the futures together in one place, in turn. It is not three threads, so it is not parallel.',
       ],
       words: [

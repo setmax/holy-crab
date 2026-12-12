@@ -39,12 +39,12 @@ fn main() {
 }
 `,
       read: [
-        '`Arc::new` wraps the `Vec` like `Rc::new`. Each round `Arc::clone(&data)` makes another owner and adds 1 to the count. It does [b:not copy the Vec].',
+        '`Arc::new` wraps the `Vec` like `Rc::new`. Each round `Arc::clone(&data)` makes another owner and adds 1 to the count. It does [[b:not copy the Vec]].',
         'Each thread gets its own `Arc` with `move`, so every thread is an owner and the `Vec` lives as long as any of them. All three threads read the same `Vec`.',
         'When a thread ends, its `Arc` is dropped and the count goes down. After all `join` calls only main\'s own `Arc` is left, so the count is 1.',
       ],
       words: [
-        ['Arc', 'Like `Rc`, but made for threads: its count is changed in a way that stays correct when many threads do it at once. The name means [b:atomic] reference counted: each change of the count is one step that cannot be cut in half.'],
+        ['Arc', 'Like `Rc`, but made for threads: its count is changed in a way that stays correct when many threads do it at once. The name means [[b:atomic]] reference counted: each change of the count is one step that cannot be cut in half.'],
       ] },
     { id: 'w2', text: true,
       code: `step                                   count   who owns the Vec

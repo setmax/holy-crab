@@ -12,7 +12,7 @@
 // (3) no owner paths, owner-system names or secrets in the book; (4) the runner works alone (tools/runner-check.js);
 // (5) the built pages work in headless Chrome (ui-check, p4-check, reading-check); (6) the catalog builds and validates,
 // the tags pass for all four groups, the alias gate catches a removed id, and the P4 rules + adapter match their golden
-// files (catalog-build.js, check-tags.js, catalog-check.js --self-test, engine/rules.test.js, engine/bb-client.test.js).
+// files (catalog-build.js, check-tags.js, check-markup.js, catalog-check.js --self-test, engine/rules.test.js, engine/bb-client.test.js).
 // Exit code 1 if anything fails. Leaves nothing behind.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, spawnSync } = require('child_process');
@@ -175,6 +175,7 @@ function stepCatalog() {
   if (missing.length) { console.log(`skip  [6] catalog check: no built data for ch${missing.join(', ch')} (build the book first)`); return; }
   stepScript(6, 'catalog builds and validates (catalog-build)', 'catalog-build.js');
   stepScript(6, 'tags pass for all four groups (check-tags)', 'check-tags.js');
+  stepScript(6, 'no stray markup in lesson text (check-markup)', 'check-markup.js');
   stepScript(6, 'alias gate catches a removed id (catalog-check --self-test)', 'catalog-check.js', ['--self-test']);
   stepScript(6, 'the learning rules match the golden files (rules.test.js)', '../engine/rules.test.js');
   stepScript(6, 'the API adapter maps local and public calls (bb-client.test.js)', '../engine/bb-client.test.js');

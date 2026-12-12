@@ -44,8 +44,8 @@ fn main() {
         '`async move` works like `move` on a closure: the block takes ownership of `name`. A task may be run by another thread and may outlive the code around it, so it cannot just borrow a local value.',
       ],
       words: [
-        ['task', 'A future that was handed to the runtime with `spawn_task`. The runtime runs it, and a task is [b:not the same as a thread]: a few threads can run many tasks.'],
-        ['async move', 'An async block that [b:takes ownership] of the values it uses, like a `move` closure. A task needs it for every local value it touches.'],
+        ['task', 'A future that was handed to the runtime with `spawn_task`. The runtime runs it, and a task is [[b:not the same as a thread]]: a few threads can run many tasks.'],
+        ['async move', 'An async block that [[b:takes ownership]] of the values it uses, like a `move` closure. A task needs it for every local value it touches.'],
       ] },
     { id: 'w2', text: true,
       code: `step  main (the async block)               the task

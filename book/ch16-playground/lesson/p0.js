@@ -39,9 +39,9 @@ time  helper                       time  helper 1      helper 2
         'A program can be concurrent on one core and parallel on many, with the same code. The program only says what is independent; the computer decides how to run it.',
       ],
       words: [
-        ['concurrent', 'Parts of a program that are [b:independent], so each can make progress without waiting for the other. They may take turns or run together.'],
-        ['parallel', 'Parts that really run at the [b:same moment], on different cores. Parallel work is always concurrent; concurrent work is not always parallel.'],
-        ['data race', 'Two parts touch the same value at the same moment, at least one of them writes, and nothing makes one wait for the other. The result is [b:undefined behavior] (chapter 4).'],
+        ['concurrent', 'Parts of a program that are [[b:independent]], so each can make progress without waiting for the other. They may take turns or run together.'],
+        ['parallel', 'Parts that really run at the [[b:same moment]], on different cores. Parallel work is always concurrent; concurrent work is not always parallel.'],
+        ['data race', 'Two parts touch the same value at the same moment, at least one of them writes, and nothing makes one wait for the other. The result is [[b:undefined behavior]] (chapter 4).'],
       ] },
   ],
   predict: [

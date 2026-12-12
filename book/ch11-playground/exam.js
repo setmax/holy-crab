@@ -88,7 +88,7 @@ mod tests {
 }
 `,
     options: ['`left: 5` and `right: 6`', 'The text of the condition: `assertion failed: add_two(3) == 6`, and no values', 'Only the word FAILED', 'The value 5, in the message'], answer: 1,
-    say: 'A plain `assert!` [b:only knows true or false], so the report prints the condition as text. `assert_eq!` would print both values.' },
+    say: 'A plain `assert!` [[b:only knows true or false]], so the report prints the condition as text. `assert_eq!` would print both values.' },
   { id: 'e5', test: true, expect: { test: { summary: '0 passed; 1 failed', contains: ['left: 10', 'right: 8'] } },
     ask: 'The test fails. Which values does the report show for `left` and `right`?',
     code: r`fn quadruple(a: i32) -> i32 {
@@ -234,7 +234,7 @@ mod tests {
 }
 `,
     options: ['2 passed; 0 failed: each test has its own counter', '1 passed; 1 failed: the counter is shared, so the second test sees 2', '0 passed; 2 failed', 'It does not build: a `static` cannot be used in tests'], answer: 1,
-    say: 'A `static` is [b:one value for the whole program]. The first test makes it 1, and the second gets 2. In the default run, all tests at the same time, the winner is not fixed, so the failure is flaky.' },
+    say: 'A `static` is [[b:one value for the whole program]]. The first test makes it 1, and the second gets 2. In the default run, all tests at the same time, the winner is not fixed, so the failure is flaky.' },
   { id: 'e12', test: true, args: ['--test-threads=1', 'math'], expect: { test: { summary: '2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out' } },
     ask: 'The run is `cargo test math`. What is the summary?',
     code: r`#[cfg(test)]

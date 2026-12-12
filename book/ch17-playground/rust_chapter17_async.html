@@ -136,7 +136,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">right fast
 </pre>
-<ul class="read"><li>An async { ... } block is a future too, so slow and fast are two futures. Nothing has run yet. trpl::race(slow, fast) takes both, runs them together and gives back a future; .await waits for it.</li><li>The answer is an Either. Left holds the result of the first future you passed, Right holds the result of the second. Only the one that finished first is there, so you match on it.</li><li>The 30 ms wait ends first, so the answer is Right(&quot;right fast&quot;). The 300 ms future is [b:dropped]: it is thrown away and its body never gets to the end.</li></ul>
+<ul class="read"><li>An async { ... } block is a future too, so slow and fast are two futures. Nothing has run yet. trpl::race(slow, fast) takes both, runs them together and gives back a future; .await waits for it.</li><li>The answer is an Either. Left holds the result of the first future you passed, Right holds the result of the second. Only the one that finished first is there, so you match on it.</li><li>The 30 ms wait ends first, so the answer is Right(&quot;right fast&quot;). The 300 ms future is dropped: it is thrown away and its body never gets to the end.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>time      slow (left)            fast (right)
 0 ms      starts, waits 300 ms   starts, waits 30 ms
@@ -213,7 +213,7 @@ not fixed:  when the task starts between step 1 and step 2, and which thread run
 got 2
 got 3
 </pre>
-<ul class="read"><li>trpl::channel() gives a sender and a receiver, like mpsc::channel. tx.send(n) is a normal call: it does not wait, it just puts the value in. The receiver must be mut because receiving changes it.</li><li>rx.recv().await is a future. It waits for the next value without blocking the thread, and gives Some(value), or None when nothing more can ever arrive.</li><li>The task owns tx (async move). When the task ends, tx is dropped, recv gives None, and the loop ends. [b:The loop only ends when every sender is gone.]</li></ul>
+<ul class="read"><li>trpl::channel() gives a sender and a receiver, like mpsc::channel. tx.send(n) is a normal call: it does not wait, it just puts the value in. The receiver must be mut because receiving changes it.</li><li>rx.recv().await is a future. It waits for the next value without blocking the thread, and gives Some(value), or None when nothing more can ever arrive.</li><li>The task owns tx (async move). When the task ends, tx is dropped, recv gives None, and the loop ends. The loop only ends when every sender is gone.</li></ul>
 <h3>Read it this way (2 of 3)</h3>
 <pre><code>step  the task (owns tx)       the receiver block (rx)
 1     starts, sends 1, 2, 3    recv().await: waits, nothing there yet
@@ -252,7 +252,7 @@ output:  got 1
          (nothing more: the program was still running after 3 seconds and was stopped)
 (real run on this Mac, 2026-11-18)
 </code></pre>
-<ul class="read"><li>Here tx is not moved into a task. It stays alive in the same block as the receiver, so a sender still exists while the loop waits.</li><li>After the third value recv().await waits for a fourth one. The only sender could send it, so the channel is not finished and None never comes. done is never printed.</li><li>This is the usual async hang: a receive loop only ends when [b:every sender has been dropped], including the one you kept yourself.</li></ul>
+<ul class="read"><li>Here tx is not moved into a task. It stays alive in the same block as the receiver, so a sender still exists while the loop waits.</li><li>After the third value recv().await waits for a fourth one. The only sender could send it, so the channel is not finished and None never comes. done is never printed.</li><li>This is the usual async hang: a receive loop only ends when every sender has been dropped, including the one you kept yourself.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>let (tx, mut rx) = trpl::channel(); gives a sender and a receiver. tx.send(v).unwrap() is a plain call; the receiver must be mut.</li><li>rx.recv().await waits for the next value without blocking the thread. It gives Some(v), or None when no value can ever come.</li><li>Read with loop { match rx.recv().await { Some(v) =&gt; .., None =&gt; break } }.</li><li>The loop ends only when every sender is dropped. A sender you keep in the same block keeps the loop waiting forever.</li><li>E0382 = a value was moved and then used again. send(val) moves val into the channel.</li></ul>
 </article>
 <article class="rpart">
@@ -293,7 +293,7 @@ got 2
 sent 3
 got 3
 </pre>
-<ul class="read"><li>trpl::join!(a, b) takes the futures, runs them together and waits until [b:all of them] are finished. The sender and the receiver are now both under way at the same time.</li><li>Each time the sender sleeps, the receiver gets its turn and prints. When the sender ends, tx is dropped, recv gives None and the receiver ends too. Then join! is done.</li><li>The order is fixed here because join! always gives the futures their turn in the order you wrote them: sender first, then receiver.</li></ul>
+<ul class="read"><li>trpl::join!(a, b) takes the futures, runs them together and waits until all of them are finished. The sender and the receiver are now both under way at the same time.</li><li>Each time the sender sleeps, the receiver gets its turn and prints. When the sender ends, tx is dropped, recv gives None and the receiver ends too. Then join! is done.</li><li>The order is fixed here because join! always gives the futures their turn in the order you wrote them: sender first, then receiver.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>async fn double(n: i32) -&gt; i32 {
     trpl::sleep(std::time::Duration::from_millis(10)).await;
@@ -311,7 +311,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">[2, 4, 6]
 </pre>
-<ul class="read"><li>trpl::join_all takes a Vec of futures and waits for all of them. The answer is a Vec of their results, in the order of the list.</li><li>All the futures in the list must have the [b:same type]. Three calls of the same async fn do: each call makes a future of the same kind. Different async blocks would not.</li><li>Like join!, join_all runs the futures together in one place, in turn. It is not three threads, so it is not parallel.</li></ul>
+<ul class="read"><li>trpl::join_all takes a Vec of futures and waits for all of them. The answer is a Vec of their results, in the order of the list.</li><li>All the futures in the list must have the same type. Three calls of the same async fn do: each call makes a future of the same kind. Different async blocks would not.</li><li>Like join!, join_all runs the futures together in one place, in turn. It is not three threads, so it is not parallel.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>trpl::join!(a, b) runs the futures together and waits for all of them. The answer is a tuple, one result per future.</li><li>trpl::join_all(vec).await does the same for a Vec of futures of one type and gives a Vec of results.</li><li>join! gives the futures their turns in the order you wrote them. A future that never reaches an .await runs to its end before the next one starts.</li><li>join! is not parallel: the waits overlap, but the futures take turns in one place.</li><li>E0308 = a type does not match. join!(a, b) gives a tuple, not a single value.</li></ul>
 </article>
 <article class="rpart">
@@ -534,7 +534,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">[1, 2]
 </pre>
-<ul class="read"><li>Every async { ... } block is its own type, so a and b cannot be in one Vec as they are. Box::pin(a) puts the future in a box. The type Pin&lt;Box&lt;dyn Future&lt;Output = i32&gt;&gt;&gt; means &quot;any future that produces an i32&quot;. dyn Future&lt;Output = i32&gt; means &quot;some future that produces an i32, whatever kind it is&quot;. It is used in chapter 17 only to put different futures in one list. Chapter 18 covers this fully. A Vec of boxed dyn Future values holds futures of different kinds in one list. Chapter 18 covers this fully.</li><li>Pin is a promise that a value will [b:stay at the same place] in memory. A future may keep pointers into itself while it is polled. Moving it would leave those pointers wrong, so the runtime needs the promise before it polls.</li><li>Unpin is the label for types that may be moved even when pinned. Most simple types have it, an async block does not. A Box&lt;F&gt; is a future only when F is Unpin, so a Box&lt;dyn Future&gt; is not one. Pin&lt;Box&lt;..&gt;&gt; is a future, because it is pinned and can be polled in place.</li></ul>
+<ul class="read"><li>Every async { ... } block is its own type, so a and b cannot be in one Vec as they are. Box::pin(a) puts the future in a box. The type Pin&lt;Box&lt;dyn Future&lt;Output = i32&gt;&gt;&gt; means &quot;any future that produces an i32&quot;. dyn Future&lt;Output = i32&gt; means &quot;some future that produces an i32, whatever kind it is&quot;. It is used in chapter 17 only to put different futures in one list. Chapter 18 covers this fully. A Vec of boxed dyn Future values holds futures of different kinds in one list. Chapter 18 covers this fully.</li><li>Pin is a promise that a value will stay at the same place in memory. A future may keep pointers into itself while it is polled. Moving it would leave those pointers wrong, so the runtime needs the promise before it polls.</li><li>Unpin is the label for types that may be moved even when pinned. Most simple types have it, an async block does not. A Box&lt;F&gt; is a future only when F is Unpin, so a Box&lt;dyn Future&gt; is not one. Pin&lt;Box&lt;..&gt;&gt; is a future, because it is pinned and can be polled in place.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>three futures                       what fits where
 

@@ -50,10 +50,10 @@ fn main() {
       read: [
         'An `async { ... }` block is a future too, so `slow` and `fast` are two futures. Nothing has run yet. `trpl::race(slow, fast)` takes both, runs them together and gives back a future; `.await` waits for it.',
         'The answer is an [[Either]]. `Left` holds the result of the first future you passed, `Right` holds the result of the second. Only the one that finished first is there, so you `match` on it.',
-        'The 30 ms wait ends first, so the answer is `Right("right fast")`. The 300 ms future is [b:dropped]: it is thrown away and its body never gets to the end.',
+        'The 30 ms wait ends first, so the answer is `Right("right fast")`. The 300 ms future is [[b:dropped]]: it is thrown away and its body never gets to the end.',
       ],
       words: [
-        ['race', '`trpl::race(a, b)` runs two futures together and gives back the result of [b:whichever finishes first]. The other one is dropped.'],
+        ['race', '`trpl::race(a, b)` runs two futures together and gives back the result of [[b:whichever finishes first]]. The other one is dropped.'],
         ['Either', 'An enum with two cases, `Left(x)` and `Right(x)`. Here it says which of the two futures won, and holds its result.'],
       ] },
     { id: 'w2', text: true,

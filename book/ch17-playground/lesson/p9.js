@@ -39,7 +39,7 @@ fn main() {
         '`next` is not a method of the stream itself. It comes from the trait `StreamExt`, so the line `use trpl::StreamExt;` must be in scope. Without it the method is not found.',
       ],
       words: [
-        ['stream', 'A series of items that arrive [b:over time]. It is like an iterator, but getting the next item is a future: `stream.next().await`.'],
+        ['stream', 'A series of items that arrive [[b:over time]]. It is like an iterator, but getting the next item is a future: `stream.next().await`.'],
         ['StreamExt', 'The trait that gives streams the method `next`. You have to bring it into scope with `use trpl::StreamExt;`.'],
       ] },
     { id: 'w2', text: true,

@@ -445,7 +445,7 @@ mod tests {
     ],
     rules: [
       '`assert!(c)` panics when `c` is false. The report [[only shows the text]] of `c`.',
-      '`assert_eq!(a, b)` prints `left` (first) and `right` (second). `assert_ne!` [b:panics when they are equal].',
+      '`assert_eq!(a, b)` prints `left` (first) and `right` (second). `assert_ne!` [[b:panics when they are equal]].',
       'Your own types need `#[derive(Debug, PartialEq)]` before `assert_eq!` and `assert_ne!` can use them.',
       '`E0369` = you used `==` on a type with no `PartialEq`.',
       '`E0277` = a type cannot be printed because it has no `Debug`.',
@@ -485,7 +485,7 @@ mod tests {
     },
     sum: {
       ask: 'In your own words: when would you pick assert!, assert_eq! or assert_ne!, and what two things must your own type have for assert_eq! to compile?',
-      ref: '`assert!` takes a true/false condition and [b:only shows the condition text] when it fails. `assert_eq!` compares two values and prints `left` and `right`, so it gives a [[better report]]. `assert_ne!` checks that two values are not equal. A type used in `assert_eq!` needs `PartialEq` for `==` and `Debug` to be printed.',
+      ref: '`assert!` takes a true/false condition and [[b:only shows the condition text]] when it fails. `assert_eq!` compares two values and prints `left` and `right`, so it gives a [[better report]]. `assert_ne!` checks that two values are not equal. A type used in `assert_eq!` needs `PartialEq` for `==` and `Debug` to be printed.',
       points: ['`assert!` = a condition; `assert_eq!`/`assert_ne!` = compare two values and show both', 'the report shows `left` and `right`, in the order written', 'the type needs `PartialEq` (compare) and `Debug` (print)'],
     },
   },
@@ -535,7 +535,7 @@ mod tests {
 `,
         read: [
           'Everything after the condition is the message. It works like `println!`: a text in quotes, with `{}` where a value goes, then the values.',
-          'The message is [b:only built when the check fails]. A passing test pays nothing for it.',
+          'The message is [[b:only built when the check fails]]. A passing test pays nothing for it.',
           'Now the report shows the real value, `Hello!`, and the bug is easy to see: the name is missing.',
         ],
         words: [['failure message', 'Text you add after the condition. It is printed in the report when the check fails.']] },
@@ -736,7 +736,7 @@ mod tests {
 `,
         read: [
           '`expected = "text"` checks the panic message. The test passes only if the message contains that text.',
-          'The text is a part of the message, and it can include a value like `got 150`. [b:Capital letters count]: `Percent` is not in the message.',
+          'The text is a part of the message, and it can include a value like `got 150`. [[b:Capital letters count]]: `Percent` is not in the message.',
           'Without `expected`, any panic passes. With it, only the panic you meant to test can pass.',
         ],
         words: [['expected', 'The text the panic message must contain. It is a substring, and capital letters matter.']] },
@@ -896,7 +896,7 @@ mod tests {
         read: [
           'A test can return `Result<(), E>`. Now `?` works inside it, as in any function that returns a Result.',
           'The test passes when it returns `Ok(())` and fails when it returns an `Err`. `parses_word` fails here: the `?` returns the `Err` early.',
-          'The report prints `Error:` and the error value. It does not say `panicked at`, because [b:nothing panicked].',
+          'The report prints `Error:` and the error value. It does not say `panicked at`, because [[b:nothing panicked]].',
         ],
         words: [['Result test', 'A test whose return type is `Result<(), E>`. `Ok(())` means pass and `Err` means fail.']] },
       { id: 'w10', test: true, expect: { test: { summary: '0 passed; 1 failed', contains: ['Error: "add_two(2) did not give 4"'] } },
@@ -978,7 +978,7 @@ mod tests {
       'A test may return `Result<(), E>`: `Ok(())` passes, `Err` fails, and the report prints `Error: ...`.',
       '`E0277` = you used `?` in a function that [[does not return a Result]]. Give the test a return type.',
       'The error type must have `Debug`, because [[the report prints it]].',
-      '`#[should_panic]` [b:does not work] on a test that returns a Result.',
+      '`#[should_panic]` [[b:does not work]] on a test that returns a Result.',
       'To check that a call gives an `Err`, do not use `?`. Use `assert!(f(0).is_err())`.',
     ],
     bug: {
@@ -1017,7 +1017,7 @@ mod tests {
     },
     sum: {
       ask: 'In your own words: when does a test that returns Result fail, what does it let you write, and how do you check that a call returns an Err?',
-      ref: 'A test that returns `Result<(), E>` passes on `Ok(())` and fails on `Err`. The report prints the error with Debug, so `E` needs `Debug`. It lets you use `?` inside the test instead of `unwrap`. It [b:cannot be combined] with `#[should_panic]`. To check that a call gives an `Err`, do not use `?`; use `assert!(f(x).is_err())`.',
+      ref: 'A test that returns `Result<(), E>` passes on `Ok(())` and fails on `Err`. The report prints the error with Debug, so `E` needs `Debug`. It lets you use `?` inside the test instead of `unwrap`. It [[b:cannot be combined]] with `#[should_panic]`. To check that a call gives an `Err`, do not use `?`; use `assert!(f(x).is_err())`.',
       points: ['an `Err` fails the test and is printed with `Debug`', 'it lets you use `?` in the test', 'no `#[should_panic]` on a test that returns a Result', 'check an `Err` with `is_err()`, not with `?`'],
     },
   },
@@ -1080,7 +1080,7 @@ mod tests {
         read: [
           '{{early:static-item}} This is the same file. This time the tests run the way `cargo test` runs them by default: all at the same time.',
           'The counter gives 1 to one test and 2 to the other. Exactly one test fails, but which one can change from run to run.',
-          'The bug is not the order. Both tests use [b:one shared counter]. Running them one by one only hides it.',
+          'The bug is not the order. Both tests use [[b:one shared counter]]. Running them one by one only hides it.',
         ],
         words: [['AtomicU32', 'A whole number that can be changed safely by code that runs at the same time. `fetch_add(1, ...)` adds 1 and gives back the old value.'], ['shared state', 'A value that more than one test reads or changes.']] },
       { id: 'w12', test: true, args: [], expect: { test: { summary: '2 passed' } },
@@ -1235,7 +1235,7 @@ mod tests {
     rules: [
       '[[Tests run at the same time]] by default, in no promised order.',
       'A value that tests share (a `static`, a file) can break them. Each test [[passes alone and they fail together]].',
-      '`cargo test -- --test-threads=1` runs one test at a time, in the order of the names. It [b:hides the problem]. It does not fix it.',
+      '`cargo test -- --test-threads=1` runs one test at a time, in the order of the names. It [[b:hides the problem]]. It does not fix it.',
       'In `cargo test add -- --test-threads=1`, cargo reads `add`. The test program reads what comes after `--`.',
       'The real fix: [[no shared state]]. Give each test its own value.',
     ],
@@ -1353,7 +1353,7 @@ mod tests {
           '3 passed, 6 filtered out',
           '0 passed, 1 failed: the test was not found',
         ], answer: 1,
-        say: 'The full name is `tests::add_two_and_two`. With `--exact` the text `add_two_and_two` must be the whole name, so nothing matches. The run is [b:green and has run 0 tests], and that is easy to miss.',
+        say: 'The full name is `tests::add_two_and_two`. With `--exact` the text `add_two_and_two` must be the whole name, so nothing matches. The run is [[b:green and has run 0 tests]], and that is easy to miss.',
         twin: {
           id: 'q9t', test: true, args: ['--test-threads=1', '--exact', 'checks::double_two'], expect: { test: { summary: '1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out' } },
           code: FL2,
@@ -1528,7 +1528,7 @@ mod tests {
         read: [
           '`#[cfg(test)]` means: this item exists only in a test build. Here it is on the module `tests` and on the helper `sample`.',
           'A plain build, like `cargo run`, does not contain `sample` or `tests` at all. The other direction is `#[cfg(not(test))]`: the next item exists in a plain build and is left out of a test build. That is how you swap a real value for a test value: a `now_secs()` clock can return the real time in a plain build and a fixed `1000` in a test build.',
-          'It is [b:about the build, not about privacy]. The test module sees private functions because it is a child, not because of `cfg(test)`.',
+          'It is [[b:about the build, not about privacy]]. The test module sees private functions because it is a child, not because of `cfg(test)`.',
         ],
         words: [['#[cfg(test)]', 'Compile the next item only in a test build. A plain build skips it.'], ['test build', 'The build that `cargo test` makes: it compiles your code as a test program and then runs the tests. `--test` is a flag that cargo adds for you; you never write it yourself.'], ['#[cfg(not(test))]', 'Compile the next item only when the build is not a test build. It is how a real value is swapped for a test value.']] },
     ],
@@ -1812,7 +1812,7 @@ fn tax_on_hundred() {
     rules: [
       'Each file in the `tests` folder is [[its own crate]]. Name your library with `use libname::...`.',
       'It sees only `pub` items, and [[every module on the path]] must be `pub` too. A private call is E0603.',
-      'The library is built as a normal library for these tests, so its `#[cfg(test)]` items are [b:not there] (E0433).',
+      'The library is built as a normal library for these tests, so its `#[cfg(test)]` items are [[b:not there]] (E0433).',
       'Files in the `tests` folder are built only by `cargo test`: they need no `#[cfg(test)]` and no `mod tests`.',
       '`cargo test --test name` runs one file of the `tests` folder.',
     ],
@@ -1847,7 +1847,7 @@ fn it_adds() {
     },
     sum: {
       ask: 'In your own words: how is an integration test different from a unit test in what it can see and in how it is built?',
-      ref: 'A unit test lives in the same file as the code, in a `tests` module that is a child, so it sees private items. An integration test is a file in the `tests` folder. It is built as a [b:separate crate], so it must name your library with `use`, and it sees only `pub` items on a `pub` path. The library is built normally for it, so its `#[cfg(test)]` items do not exist. The file needs no `#[cfg(test)]` because only `cargo test` builds it.',
+      ref: 'A unit test lives in the same file as the code, in a `tests` module that is a child, so it sees private items. An integration test is a file in the `tests` folder. It is built as a [[b:separate crate]], so it must name your library with `use`, and it sees only `pub` items on a `pub` path. The library is built normally for it, so its `#[cfg(test)]` items do not exist. The file needs no `#[cfg(test)]` because only `cargo test` builds it.',
       points: ['a separate crate per file, so `use libname::...`', 'only `pub` items on a `pub` path', 'the library\'s `#[cfg(test)]` items are not there', 'no `#[cfg(test)]` needed in the `tests` folder'],
     },
   },
@@ -1899,7 +1899,7 @@ fn it_adds_two() {
 `,
         read: [
           'The test names `myproject`, but the compiler says E0432: it cannot find that crate to import from.',
-          'A project with only `src/main.rs` is a binary crate. [b:A binary exports nothing], so a file in `tests` has nothing to `use`, even if the function is `pub`.',
+          'A project with only `src/main.rs` is a binary crate. [[b:A binary exports nothing]], so a file in `tests` has nothing to `use`, even if the function is `pub`.',
           'Real cargo gives the same error for this layout. The fix is to move the logic into `src/lib.rs`.',
         ],
         words: [['binary crate', 'A crate with `fn main` that you run. Other crates cannot import from it.'], ['library crate', 'A crate in `src/lib.rs`. Other crates, and the `tests` folder, can use its `pub` items.']] },

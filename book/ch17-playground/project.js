@@ -134,7 +134,7 @@ mod tests {
     },
     {
       name: 'collect_all', want: '3 passed',
-      goal: 'Step 4 of 4. Write `collect_all`: start one task for every job. Each task runs `fetch` and sends the name through a channel. Read until the channel is finished and give back all names, sorted. No jobs means an empty `Vec`.\n\nReplace the `todo!()` line. The first three functions are given.\n\nWhen it passes, remember the three words of this chapter: a [b:thread] is run by the operating system, a [b:task] is a future the runtime runs on a few threads, and a [b:future] is only a value until something awaits it.',
+      goal: 'Step 4 of 4. Write `collect_all`: start one task for every job. Each task runs `fetch` and sends the name through a channel. Read until the channel is finished and give back all names, sorted. No jobs means an empty `Vec`.\n\nReplace the `todo!()` line. The first three functions are given.\n\nWhen it passes, remember the three words of this chapter: a [[b:thread]] is run by the operating system, a [[b:task]] is a future the runtime runs on a few threads, and a [[b:future]] is only a value until something awaits it.',
       hint: 'What does each task need of its own? What must be true of every sender before `recv` can give `None`? Does the order of arrival stay the same?',
       starter: `${HEAD}
 ${FETCH}

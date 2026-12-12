@@ -53,7 +53,7 @@ fn main() {
           'The rest sits inside a `Box<List>`. A `Box` keeps its value on the heap, and the `Box` itself is one pointer. So the compiler knows the size of `Cons`: one number and one pointer.',
           '`*rest` takes the `List` back out of the box (chapter 4). Chain more `Cons` and the list can be any length.',
         ],
-        words: [['smart pointer', 'A value that points to data and [b:does a little more than a plain reference]. `Box` is the first one you meet; the next parts show more.']] },
+        words: [['smart pointer', 'A value that points to data and [[b:does a little more than a plain reference]]. `Box` is the first one you meet; the next parts show more.']] },
       { id: 'w2', text: true,
         code: `Cons(i32, List)                  no Box
   size of List = size of Cons
@@ -246,7 +246,7 @@ y.deref()                  returns &5, a plain reference to the inner 5
 `,
         read: [
           'Each line is one step Rust takes for `5 == *y`. The `*` you typed becomes a call to `deref` and then a plain `*` on a reference.',
-          'This is why `deref` [b:returns a reference, not the value]: the value stays inside `MyBox`, and `*` follows the reference to it.',
+          'This is why `deref` [[b:returns a reference, not the value]]: the value stays inside `MyBox`, and `*` follows the reference to it.',
           'You never call `deref` yourself here. Rust inserts the call.',
         ],
         words: [] },
@@ -421,7 +421,7 @@ fn main() {
           'Because `MyBox` implements `Deref`, Rust calls `deref` on `&m` and gets a `&String`. `String` also has a `Deref` impl whose `Target` is `str`, so Rust calls `deref` again and gets a `&str`.',
           'This is deref coercion. It happens by itself when you pass a reference to a function. You write `hello(&m)`; Rust adds the `deref` calls.',
         ],
-        words: [['deref coercion', 'Rust turns a reference to one type into a reference to another type by calling `deref` for you, as many times as needed, [b:until the types match the function].']] },
+        words: [['deref coercion', 'Rust turns a reference to one type into a reference to another type by calling `deref` for you, as many times as needed, [[b:until the types match the function]].']] },
       { id: 'w2', text: true,
         code: `let m = MyBox::new(String::from("Rust"))   m owns a MyBox that holds a String
 hello(&m)                                  &m is a &MyBox<String>, hello wants a &str
@@ -647,7 +647,7 @@ fn main() {
           'That is how you clean up early: "bye a" now prints before "after", not at the end of `main`.',
           'After `drop(g)` the name `g` is gone. Using `g` again is a move error, as in chapter 4.',
         ],
-        words: [['drop(x)', 'A plain function that takes a value and [b:ends its life at once]. It runs the value\'s `drop` method now, not at the end of the scope.']] },
+        words: [['drop(x)', 'A plain function that takes a value and [[b:ends its life at once]]. It runs the value\'s `drop` method now, not at the end of the scope.']] },
       { id: 'w4', text: true,
         code: `#[derive(Clone, Copy)]
 struct Tag;
@@ -848,7 +848,7 @@ fn main() {
           '`Rc::clone(&a)` adds one owner. It does not copy the list: `b` and `c` both point to the one list that `a` points to. `Rc::strong_count(&a)` reads the count.',
           'When an owner leaves its scope, the count goes down by one. The list is freed only when the count reaches 0.',
         ],
-        words: [['Rc', 'A pointer with a count of owners. Many variables can own the same value; the value is freed when the last owner leaves.'], ['Rc::clone', 'Adds one owner to an `Rc` and raises the count. It [b:does not copy the data inside].']] },
+        words: [['Rc', 'A pointer with a count of owners. Many variables can own the same value; the value is freed when the last owner leaves.'], ['Rc::clone', 'Adds one owner to an `Rc` and raises the count. It [[b:does not copy the data inside]].']] },
       { id: 'w2', text: true,
         code: `let a = Rc::new(the list 5, 10)           a is the only owner                      count 1
 let b = Cons(3, Rc::clone(&a))            the list b also owns the tail            count 2
@@ -1013,7 +1013,7 @@ fn main() {
           'Look at `let c`: there is no `mut`, and the value still changes. The change goes through `borrow_mut`, not through the name `c`.',
           'The borrow rules still hold: many readers, or one writer. But `RefCell` checks them while the program runs, instead of when it is built.',
         ],
-        words: [['RefCell', 'A box for one value that gives out read access with `borrow()` and write access with `borrow_mut()`, and checks the borrow rules while the program runs.'], ['interior mutability', '[b:Changing a value that sits behind a shared reference], through a type that checks the rules for you. `RefCell` is the main tool for it.']] },
+        words: [['RefCell', 'A box for one value that gives out read access with `borrow()` and write access with `borrow_mut()`, and checks the borrow rules while the program runs.'], ['interior mutability', '[[b:Changing a value that sits behind a shared reference]], through a type that checks the rules for you. `RefCell` is the main tool for it.']] },
       { id: 'w2', text: true,
         code: `let c = RefCell::new(5)                  no borrow alive
 let r = c.borrow()                       one reader alive: allowed
@@ -1231,7 +1231,7 @@ fn main() {
           'The trait says `send(&self, ..)`, so the impl must take `&self` too. A plain `Vec` field could not be pushed to. A `RefCell<Vec<String>>` can: `borrow_mut().push(..)` works through `&self`.',
           'After the calls, the test (here `main`) reads the record with `mock.sent.borrow()`. `check(&mock, 10)` sent nothing, so there are two messages.',
         ],
-        words: [['mock object', 'A stand-in that has the same trait as the real thing but [b:records the calls it gets], so a test can read them afterwards.']] },
+        words: [['mock object', 'A stand-in that has the same trait as the real thing but [[b:records the calls it gets]], so a test can read them afterwards.']] },
       { id: 'w2', text: true,
         code: `let mock = MockMessenger::new()          the record is an empty list inside a RefCell
 check(&mock, 80)                         80 >= 75, so send("over 75%") runs
@@ -1451,7 +1451,7 @@ fn main() {
           '`a`, `b` and `counter` are three owners of the same cell. `a.borrow_mut()` reaches the `RefCell` through the `Rc`, and `+= 1` changes the number there.',
           'There is only one number. `b` adds 10 to the same value that `a` added 1 to, so `counter` reads 11.',
         ],
-        words: [['Rc<RefCell<T>>', '[b:Many owners of one value] that every owner may change. `Rc` counts the owners, `RefCell` checks the borrow rules while the program runs.']] },
+        words: [['Rc<RefCell<T>>', '[[b:Many owners of one value]] that every owner may change. `Rc` counts the owners, `RefCell` checks the borrow rules while the program runs.']] },
       { id: 'w2', text: true,
         code: `let counter = Rc::new(RefCell::new(0))   one cell holds 0, one owner
 let a = Rc::clone(&counter)              the same cell, 2 owners
@@ -1646,7 +1646,7 @@ fn main() {
           'Both counts are 2: each node has its own name and the link from the other node.',
           'Look at the output: no "drop" line prints at all. The program ended, and neither node was freed.',
         ],
-        words: [['reference cycle', 'Values that hold an `Rc` to each other, so [b:each one keeps the other alive] and none of their counts can reach 0.']] },
+        words: [['reference cycle', 'Values that hold an `Rc` to each other, so [[b:each one keeps the other alive]] and none of their counts can reach 0.']] },
       { id: 'w3', text: true,
         code: `let a = Rc::new(a node)          count of a is 1
 let b = Rc::new(b node)          b holds a clone of a: count of a is 2, count of b is 1
@@ -1834,7 +1834,7 @@ fn main() {
           '`w.upgrade()` asks: is the value still alive? It gives `Some(an Rc)` while at least one strong owner is left, and `None` once the value has been freed.',
           'The value is freed when the strong count reaches 0, whatever the weak count is. After `drop(a)` the last owner is gone, so `upgrade` gives `None`.',
         ],
-        words: [['Weak', 'A link made with `Rc::downgrade`. It points at the value but does not own it, so it [b:does not keep the value alive].'], ['upgrade', 'A method of `Weak` that gives `Some(Rc)` if the value is still alive and `None` if it has been freed.']] },
+        words: [['Weak', 'A link made with `Rc::downgrade`. It points at the value but does not own it, so it [[b:does not keep the value alive]].'], ['upgrade', 'A method of `Weak` that gives `Some(Rc)` if the value is still alive and `None` if it has been freed.']] },
       { id: 'w2', expect: { stdout: 'None\nSome(5)\n1 1\n2 0\nNone\n1 0\n' },
         code: r`use std::cell::RefCell;
 use std::rc::{Rc, Weak};
