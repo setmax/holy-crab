@@ -87,11 +87,10 @@ const today = () => new Date().toLocaleDateString('sv-SE');
     check('the plan has a suggested time for every item', ps.items.every((x) => Number.isFinite(x.minutes) && x.minutes >= 1));
     check('a part item links to its part hash', ps.items.some((x) => x.kind === 'part' && x.url.includes('#part/p')));
     check('minutes are kept between 5 and 480', (await post('/api/learn/planner/plan', { minutes: 0 })).minutes === 5 && (await post('/api/learn/planner/plan', { minutes: 999 })).minutes === 480);
-    // defer the open item: it leaves the list and the next one opens; the review schedule is not touched
+    // only a project or an exam can be moved: deferring a review is refused and the review schedule is not touched
     const before = await get('/api/learn/state?topic=' + encodeURIComponent('Rust/' + topic));
-    const openId = ps.items[0].id;
-    ps = await post('/api/learn/planner/item', { id: openId, action: 'defer' });
-    check('defer removes the open item and opens the next one', ps.items.every((x) => x.id !== openId) && ps.items[0] && ps.items[0].state === 'open' && ps.moved === 1);
+    const bad400 = await fetch(B + '/api/learn/planner/item', { method: 'POST', headers: H, body: JSON.stringify({ id: ps.items[0].id, action: 'defer' }) });
+    check('a review cannot be moved to tomorrow', bad400.status === 400);
     const after = await get('/api/learn/state?topic=' + encodeURIComponent('Rust/' + topic));
     check('defer does not change the review due date', before.review.p1.due === after.review.p1.due);
     ps = await post('/api/learn/planner/continue', {});

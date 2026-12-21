@@ -1192,7 +1192,7 @@
   },
   {
    "id": "list-04",
-   "from": "11.5 (exam day: the exam first, reviews only stages 0 and 1)",
+   "from": "11.5 (exam day: the exam first, then young reviews, then the other due reviews in the time left)",
    "today": "2026-11-10",
    "minutes": 120,
    "reviews": [
@@ -1233,7 +1233,9 @@
    "expect": {
     "ids": [
      "exam",
-     "r0"
+     "r0",
+     "r4",
+     "r2"
     ],
     "R": 80,
     "N": 40,
@@ -1479,7 +1481,7 @@
   },
   {
    "id": "list-09",
-   "from": "11.5 step 5d (a part bigger than the new share, not a forward day: no new work)",
+   "from": "11.5 step 5e (a part bigger than the new share goes in when it fits the time left)",
    "today": "2026-11-10",
    "minutes": 60,
    "reviews": [
@@ -1507,7 +1509,8 @@
    "events": [],
    "expect": {
     "ids": [
-     "r1"
+     "r1",
+     "n1"
     ],
     "R": 40,
     "N": 20,

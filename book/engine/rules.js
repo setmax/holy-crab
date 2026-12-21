@@ -355,7 +355,19 @@
         const r = ordered.find((x) => Number(x.stage) <= 1 && !own.includes(x));
         if (r) { items.push(r); used += r.minutes; }
       }
+      fillLeft();
       return finish();
+    }
+    // time left (owner, 2026-12-22): first every other due review that fits, then new parts. Not on a brake day; an exam/project is never
+    // pulled in here, it is skipped so it does not block the parts behind it
+    function fillLeft() {
+      if (brake) return;
+      for (const r of ordered) if (!items.includes(r) && used + r.minutes <= M) { items.push(r); used += r.minutes; }
+      for (const nx of newItems) {
+        if (nx.kind === 'exam' || nx.kind === 'project' || items.some((it) => it.id === nx.id)) continue;
+        if (used + nx.minutes > M + P.SLACK) break;
+        items.push(nx); used += nx.minutes;
+      }
     }
     function finish() {
       stats.new_min_planned = items.reduce((n, it) => n + (it.kind && it.kind !== 'review' ? it.minutes : 0), 0);
@@ -387,17 +399,13 @@
       }
     }
     addReviews(M); // step 5c: no new item today, so its minutes go back to reviews
-    // step 5d: the due reviews ran out and time is left, so more new parts fill it (only if a new item is already in today's list,
-    // so the forward-gap pacing still holds; not on a brake day; an exam/project is never pulled in here)
+    // step 5d: time is left. A next item that was too big for the new-work share still goes in when it fits in what is left
+    // (and every due review is already in the list); then more new parts fill the rest (only if a new item is in today's list,
+    // so the forward-gap pacing still holds).
     const isNew = (it) => it.kind && it.kind !== 'review';
-    if (used < M && !brake && items.some(isNew)) {
-      for (const nx of newItems) {
-        if (items.includes(nx) || items.some((it) => it.id === nx.id)) continue;
-        if (nx.kind === 'exam' || nx.kind === 'project') break;
-        if (used + nx.minutes > M + P.SLACK) break;
-        items.push(nx); used += nx.minutes;
-      }
-    }
+    const n0 = newItems[0];
+    if (n0 && !brake && !items.some(isNew) && ordered.every((r) => items.includes(r)) && used + n0.minutes <= M + P.SLACK) { items.push(n0); used += n0.minutes; }
+    if (items.some(isNew)) fillLeft();
     return finish();
   }
 

@@ -226,7 +226,7 @@ ul.plan .tick { width: 25px; height: 25px; flex: none; border-radius: 50%; borde
 ul.plan .tick.now { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 ul.plan a { text-decoration: none; font-weight: 500; }
 ul.plan a:hover { text-decoration: underline; text-underline-offset: 3px; }
-ul.plan li > a { min-width: 0; overflow-wrap: anywhere; }
+ul.plan li > a, ul.plan li > span.muted { min-width: 0; overflow-wrap: anywhere; }
 ul.plan .mins { margin-left: auto; color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
 .today-list .panel-head { margin-bottom: 6px; }
 

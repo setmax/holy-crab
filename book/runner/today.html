@@ -71,9 +71,26 @@
     const li = document.createElement('li');
     const tick = document.createElement('span'); tick.className = 'tick' + (it.state === 'open' ? ' now' : '');
     tick.textContent = it.state === 'done' ? '✔' : it.state === 'open' ? '▶' : '·';
-    const label = document.createElement('a'); label.href = fromPlanner(it.url || '/learn'); label.textContent = it.label;
+    // tasks are done in order: a locked one is plain text, not a link
+    const locked = it.state === 'locked';
+    const label = document.createElement(locked ? 'span' : 'a'); label.textContent = it.label;
+    if (locked) label.className = 'muted'; else label.href = fromPlanner(it.url || '/learn');
     const min = document.createElement('span'); min.className = 'mins'; min.textContent = it.minutes + ' min';
-    li.append(tick, label, min); return li;
+    li.append(tick, label, min);
+    // only a project or an exam can be moved, also while it is still locked
+    if (day.allowDefer && it.state !== 'done' && (it.kind === 'project' || it.kind === 'exam')) {
+      const move = document.createElement('button'); move.type = 'button'; move.className = 'btn ghost small-btn defer';
+      move.textContent = it.kind === 'exam' ? 'Not today' : 'Move to tomorrow';
+      move.addEventListener('click', () => deferItem(it, move));
+      li.append(move);
+    }
+    return li;
+  }
+  async function deferItem(it, button) {
+    if (it.kind === 'exam' && (it.snoozed || 0) >= 1 && !window.confirm('You already moved this exam ' + (it.snoozed === 1 ? 'once' : it.snoozed + ' times') + '. After 3 times it comes first in your plan. Move it again?')) return;
+    button.disabled = true;
+    try { day = await api('/api/learn/planner/item', { method: 'POST', body: { id: it.id, action: 'defer' } }); paint(); }
+    catch (e) { button.disabled = false; const msg = $('minutes-msg'); msg.className = 'small err'; msg.textContent = 'Could not move it.'; }
   }
   function paint() {
     const items = (day && day.items) || [];

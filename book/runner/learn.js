@@ -1406,7 +1406,9 @@ function postPlannerPlan(ctx, b) {
   const kept = new Set(doneItems.map((it) => it.id));
   const { reviews, newItems } = planCandidates(chapters, today);
   for (const c of [...reviews, ...newItems]) c.minutes = c.status === "skim" ? Math.min(10, candidateMinutesOf(c, groups, own)) : candidateMinutesOf(c, groups, own);
-  const list = RULES.plannerList({ minutes, reviews, newItems, runs, events, today });
+  // a postponed project or exam takes no minutes today; a postponed project also holds its chapter's exam
+  const open = newItems.filter((c) => !deferred.has(c.id) && !(c.kind === "exam" && deferred.has(`project|${c.topic}`)));
+  const list = RULES.plannerList({ minutes, reviews, newItems: open, runs, events, today });
   const byId = new Map([...reviews, ...newItems].map((c) => [c.id, c]));
   const fresh = list.items.map((it) => byId.get(it.id)).filter(Boolean).filter((c) => !deferred.has(c.id) && !kept.has(c.id)).map((c) => planItem(c, groups, own));
   // an exam moved to tomorrow 3 times comes first (it never counts as done without a try)
@@ -1444,7 +1446,11 @@ function postPlannerItem(ctx, b) {
   if (at === -1) throw fail(400, "unknown item");
   if (action === "done") day.items[at].done = true;
   else if (action === "defer") {
+    // only a project or an exam can wait; reviews and lesson parts are done in order (owner, 2026-12-22)
+    const { kind, topic } = day.items[at];
+    if (kind !== "project" && kind !== "exam") throw fail(400, "only a project or an exam can be moved");
     day.items.splice(at, 1);
+    if (kind === "project") day.items = day.items.filter((it) => !(it.kind === "exam" && it.topic === topic && !it.done));
     if (!Array.isArray(day.deferred)) day.deferred = [];
     if (!day.deferred.includes(id)) day.deferred.push(id);
   } else throw fail(400, "bad action");

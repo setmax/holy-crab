@@ -3,7 +3,7 @@
 // A "run" is one real visit to a part or a review: active_seconds = busy seconds (idle and hidden time removed), completed = 1.
 // All exported numbers are minutes unless the name says seconds.
 
-// Owner decision (section 2 rule 13): the open planner item offers "Move to tomorrow". One place, easy to remove.
+// Owner decision (section 2 rule 13): an unfinished project or exam offers "Move to tomorrow" / "Not today" (2026-12-22). One place, easy to remove.
 export const ALLOW_DEFER = true;
 
 // The first-guess table (section 6.3 step 1).
