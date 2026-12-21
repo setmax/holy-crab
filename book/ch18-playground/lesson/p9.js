@@ -221,7 +221,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: why is the state an Option, and what does take() do?',
+    ask: 'In your own words: The blog `Post` keeps its state in an `Option` field named `state`, so the field can be empty. What does `take()` do to that field, and why must the post put the next state back as `Some(next)`?',
     ref: 'The state sits in an Option field so that it can be moved out of the post even behind &mut self. take() moves the value out of the Option and leaves None in its place, so the field is None until the next state is put back. The post then calls the state method on the box that came out, which returns the next state, and writes it back as Some(next).',
     points: ['the field is an Option so a value can be moved out', 'take() moves the value out and leaves None', 'the next state is put back as Some(next)'],
   },

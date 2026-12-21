@@ -1158,7 +1158,7 @@ mod tests {
       patch: [[r`    fn rest(&self) -> &str {`, r`    fn rest(&self) -> &'a str {`]],
     },
     sum: {
-      ask: "In your own words: why does a method on `Excerpt<'a>` need `impl<'a>`, what is the difference between returning `&str` and `&'a str` from a method that takes `&self`, and what does `T: 'static` mean?",
+      ask: "In your own words: a struct `Excerpt<'a>` holds a `&'a str`. Why does a method on it need `impl<'a>`? What is the difference between returning `&str` and `&'a str` from a method that takes `&self`? And what does `T: 'static` mean?",
       ref: "The impl block [[must declare the struct's lifetime parameter]] (impl<'a> Excerpt<'a>) so the methods can use it. With &self, an elided output follows the borrow of self (rule 3), so the result cannot outlive the struct value; returning &'a str ties the result to the data the struct points to, so it can outlive the struct value. &'static T is valid for the whole run (string literals are the example). As a bound, T: 'static means T holds no short-lived borrows, not that it lives forever; owned types such as String satisfy it, a reference to a local does not.",
       points: ["impl<'a> declares the struct's lifetime", "an elided output follows &self; &'a str ties the result to the underlying data so it can outlive self", "T: 'static means T holds no short-lived borrows, not that it lives forever; owned types satisfy it"],
     },

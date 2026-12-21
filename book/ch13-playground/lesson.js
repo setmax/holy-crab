@@ -139,7 +139,7 @@ module.exports = [
       ],
     },
     sum: {
-      ask: 'In your own words: a nested fn could not use a variable of main. What is a closure, how is it different from a fn, and when does unwrap_or_else run the closure you give it?',
+      ask: 'In your own words: a nested `fn` inside `main` cannot use the variable `limit` of `main`. What is a closure, how is it different from a fn, and when does `unwrap_or_else`, an Option method that takes a closure, run that closure?',
       ref: 'A closure is a small function with no name, written `|input| body`. Unlike a `fn`, it can use the variables of the code around it. It is built where it is written and runs when you call it. `unwrap_or_else` runs its closure only when the value is `None`. For `Some` the closure is never called.',
       points: ['a closure is a function without a name: |input| body', 'a closure can use variables around it, a fn cannot', 'unwrap_or_else runs the closure only for None'],
     },
@@ -1262,7 +1262,7 @@ rule: max and min need numbers that can always be ordered; f32 has NaN, so it ca
       ],
     },
     sum: {
-      ask: 'In your own words: what does filter do with its closure, how can that closure use a variable like a limit from main, and what does fold do?',
+      ask: 'In your own words: what does `filter` do with its closure, how can that closure use a variable like `limit` from `main`, and what does `fold` do? `fold` carries one running answer through all the items.',
       ref: '`filter` runs its closure on each item and keeps the items for which it gives `true`. The closure can use variables around it, like a limit, because it is a closure. Without `move` it only takes what it needs, here a borrow, so the variable is still usable afterwards. `fold` takes a start value and a closure with two inputs, the answer so far and the next item, and returns the final answer.',
       points: ['filter keeps the items for which the closure gives true', 'the closure can see and borrow variables around it; move would take them', 'fold carries a running answer: start value plus a closure of (answer so far, next item)'],
     },
@@ -1445,7 +1445,7 @@ fn main() {
       ],
     },
     sum: {
-      ask: 'In your own words: why can the iterator version of build skip clone, how does it get the query and the file name, and how does search say "keep the lines that contain the query" with an iterator?',
+      ask: 'In your own words: the iterator version of `build` takes `args`, an iterator that hands out `String`s. Why can it skip `clone`, and how does it get the query and file name? How does `search`, which keeps the lines that contain the query, use an iterator?',
       ref: 'The ch12 build took the words out of a vec by index, so it had to `clone` them. With an iterator, each `next` hands out the `String` itself, so `build` keeps it and nothing is copied. It calls `next` once to skip the program name, then once for the query and once for the file name, and `None` means a word is missing. `search` becomes `contents.lines().filter(|line| line.contains(query)).collect()`: `filter` keeps the matching lines and `collect` gathers them.',
       points: ['next hands out the String itself, so no clone is needed', 'first next skips the program name, then the query, then the file; None means missing', 'search = lines + filter with a closure that uses query + collect'],
     },

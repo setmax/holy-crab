@@ -220,7 +220,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what does self: Box<Self> do, and why use it for a state that hands back the next state?',
+    ask: 'In your own words: A state method written with `self: Box<Self>` takes the box of the state by value. What does that say about who owns the state, and why does it suit a method that returns the next state?',
     ref: 'self: Box<Self> means the method takes the box that holds the state by value, so the method owns it. It can return a new box for the next state, or return self when the state stays the same. After the call the old box is moved, so nobody can use a stale state. The state itself decides what comes next.',
     points: ['the method takes the box by value (it owns the state)', 'it returns the next state as a box, or self if it stays', 'the old state is moved and cannot be used again'],
   },

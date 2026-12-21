@@ -165,7 +165,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what do `spawn` and `join` do, and which part of the output is in a fixed order?',
+    ask: 'In your own words: what do `thread::spawn`, which runs a closure on a new thread, and `join`, which waits for that thread, do? Which part of the output is in a fixed order?',
     ref: '`thread::spawn` starts a closure on a new thread and returns a JoinHandle at once, so main keeps going. `join` makes main wait until the thread has finished and gives back a Result with what the closure returned. Only what is printed or computed after `join` has a fixed order; before it, the lines of main and of the thread can come in any order, and if main ends first the thread may not finish at all.',
     points: ['spawn starts a thread and returns a JoinHandle at once, main keeps going', 'join waits for the thread and returns its result (a Result, so unwrap)', 'only what happens after join is in a fixed order'],
   },

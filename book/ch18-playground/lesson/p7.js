@@ -223,7 +223,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what is the state pattern, and what does the post hold?',
+    ask: 'In your own words: A blog `Post` can be a draft, in review, or published. In the state pattern, what does the `Post` hold in place of a text flag like "draft", and what does a new post start with?',
     ref: 'In the state pattern the post holds a state object instead of a text flag. Each state is its own type that implements a trait, and the post keeps it in a Box<dyn State> field and asks the state what to do. A new post starts in one state, the draft, and a wrong state cannot be mistyped because there is no text to get wrong.',
     points: ['the post holds a state object, not text', 'each state is its own type implementing a trait, held as Box<dyn State>', 'the post asks the state what to do'],
   },

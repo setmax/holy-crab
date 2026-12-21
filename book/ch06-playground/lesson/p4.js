@@ -105,9 +105,9 @@ fn main() {
     }
 }
 `,
-      ask: 'This is the worked example with one change: the `other` arm is gone from `describe`. What happens?',
+      ask: 'The `match` in `describe` has arms for 1 and 2 only. What happens?',
       options: ['It does not compile: the arms do not cover every `u8` value', 'It prints `two` and then stops, because `9` has no arm', 'It prints `two` and then `9 is another number`', 'It does not compile: `other` is no longer a name the match can use'], answer: 0,
-      say: '`describe` now has arms for 1 and 2 only. A `u8` has 256 values, so the match misses most of them. The build stops with `E0004`. The program never runs, so nothing is printed.',
+      say: '`describe` has arms for 1 and 2 only. A `u8` has 256 values, so the match misses most of them. The build stops with `E0004`. The program never runs, so nothing is printed.',
       twin: {
         id: 'q1t', expect: 'E0004',
         code: r`enum Light {
@@ -127,7 +127,7 @@ fn main() {
     println!("{}", go(Light::Green));
 }
 `,
-        ask: 'Different enum, same rule. What happens?',
+        ask: 'What happens?',
         options: ['It prints `25`', 'It prints `30` and then `25`', 'It compiles, and `Yellow` gives `0`', 'It does not compile: the match does not cover `Light::Yellow`'], answer: 3,
         say: '`Light` has three variants, and the match names only two. `Yellow` has no arm, so the build stops with `E0004`, even though `main` never builds a `Yellow`.' } },
     { id: 'q2', text: true,

@@ -90,7 +90,7 @@ fn main() {
     println!("{}", n.shout());
 }
 `,
-      ask: 'This is the worked example with one change: the `impl Display for Name` block is gone. Does it compile?',
+      ask: 'The trait `Shout` has `Display` as a supertrait, but `Name` has no `Display` impl in this program. Does it compile?',
       options: ['It prints ADA', 'It does not compile: Name has no Display impl, so it cannot implement Shout (E0277)', 'It compiles, because Shout does not need Display', 'It does not compile: `shout` needs `&mut self`'], answer: 1,
       say: 'The supertrait says `Shout` needs `Display`. `Name` has no `Display`, so `impl Shout for Name` fails with E0277.',
       twin: {
@@ -111,7 +111,7 @@ fn main() {
     println!("{}", Count(3).loud());
 }
 `,
-        ask: 'Different program, same question. Does it compile?',
+        ask: 'Does it compile?',
         options: ['It prints 3!', 'It does not compile: Count is not Display, so it cannot be Loud (E0277)', 'It prints 0!', 'It does not compile: `format!` cannot join `!` to text'], answer: 1,
         say: '`Loud` asks for `Display` first. `Count` does not have it, so the impl is refused (E0277).' } },
     { id: 'q2', text: true,

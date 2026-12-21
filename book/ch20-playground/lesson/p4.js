@@ -141,7 +141,7 @@ fn main() {
     println!("{}", p.size());
 }
 `,
-        ask: 'Different program, same question: `Plank` gets two impls of `Measure`, one with `u32` and one with `f64`. Does it compile?',
+        ask: '`Plank` gets two impls of `Measure`, one with `u32` and one with `f64`. Does it compile?',
         options: ['It does not compile: one type, one impl of the trait, so one `Unit`', 'It prints 250 and 2.5', 'It prints 2.5', 'It does not compile: `as f64` needs `unsafe`'], answer: 0,
         say: 'The two impls conflict (E0119). If you need one type to offer several answer types, the trait should take a generic parameter instead.' } },
     { id: 'q2', text: true,

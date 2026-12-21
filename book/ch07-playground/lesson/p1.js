@@ -81,7 +81,7 @@ fn main() {
     kitchen::cook();
 }
 `,
-      ask: 'This is the worked example with one change: `pub` is gone from `fn cook`. Does it compile?',
+      ask: '`fn cook` has no `pub`. Does it compile? If it does, what does it print?',
       options: ['It prints cook', 'It does not compile: `cook` is private to the `kitchen` module', 'It does not compile: a module cannot hold a function', 'It prints nothing, because private functions are skipped'], answer: 1,
       say: 'Everything in a module is private until you add `pub`. `main` is outside `kitchen`, so it cannot call `cook`, and the build stops with E0603.',
       twin: {
@@ -101,7 +101,7 @@ fn main() {
     bar::wash();
 }
 `,
-        ask: 'Different program, same rule. `main` calls both functions of `bar`. Does it compile?',
+        ask: '`main` calls both functions of `bar`. Does it compile?',
         options: ['It prints pour and wash', 'It prints pour, then stops with an error at run time', 'It does not compile: only `wash` is private, and `main` calls it', 'It does not compile: a module can hold only one function'], answer: 2,
         say: '`pour` has `pub`, so the first call is fine. `wash` has no `pub`, so the second call stops the build with E0603.' } },
     { id: 'q2', text: true,

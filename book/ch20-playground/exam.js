@@ -6,7 +6,7 @@ module.exports = [
   { id: 'e1', text: true, code: '',
     ask: 'Which of these is NOT one of the extra powers an `unsafe` block gives?',
     options: ['Following a raw pointer', 'Reading or writing a `static mut`', 'Turning off the borrow checker for the whole block', 'Calling an `unsafe fn`'], answer: 2,
-    say: 'The powers this part uses: follow a raw pointer, call an `unsafe fn` or a C function, use a `static mut`. The book lists two more doors; you do not need them here. The borrow checker and the type checker stay on inside the block.' },
+    say: 'The powers that `unsafe` gives: follow a raw pointer, call an `unsafe fn` or a C function, use a `static mut`. The book lists two more doors; you do not need them here. The borrow checker and the type checker stay on inside the block.' },
   { id: 'e2', expect: 'E0499',
     code: r`fn main() {
     let mut x = 5;

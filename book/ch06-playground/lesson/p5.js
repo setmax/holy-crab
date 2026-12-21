@@ -64,7 +64,7 @@ match &opt {        looks at opt; nothing is taken
     println!("{:?}", opt);
 }
 `,
-      ask: 'This is the worked example with one change: the `match` is now `match opt`, with no `&`. What happens when the program is compiled?',
+      ask: '`match opt` has no `&`, and `opt` is used again on the last line. What happens when the program is compiled?',
       options: ['It prints `got hi` and then `Some("hi")`', 'It does not compile: `s` is a `&String`, and `println!` cannot print a reference', 'It prints `got hi` and then `nothing`', 'It does not compile: `opt` was moved by the `match` and is used again on the last line'], answer: 3,
       say: 'Without `&`, `match opt` takes the `String` out of `opt`, and `s` now owns it. The last line uses `opt`, which is partly moved, so the build stops with `E0382`.',
       twin: {
@@ -129,7 +129,7 @@ match &opt {        looks at opt; nothing is taken
     ],
   },
   sum: {
-    ask: 'In your own words: when does `match opt` take a value out of `opt`, and how do you stop it?',
+    ask: 'In your own words: `opt` is an `Option` that holds a `String`, such as `Some(String::from("hi"))`. When does `match opt` take the `String` out of `opt`? How do you stop it?',
     ref: 'When a pattern like `Some(s)` binds a `String`, the `match` moves it out, and `opt` cannot be used as a whole after that. Writing `match &opt` looks at the value through a reference instead, so nothing is taken.',
     points: ['a non-Copy value bound by the pattern is moved out', 'after the move, opt cannot be used (E0382)', 'match &opt looks through a reference and keeps opt whole'],
   },

@@ -57,7 +57,7 @@ println! line            pair.0 = 11, pair.1 = 22                      pair: R W
     println!("{} {}", a[0], a[1]);
 }
 `,
-      ask: 'This is the worked example with one change: the tuple is now an array, and the numbers are now `a[0]` and `a[1]`. What happens?',
+      ask: 'What happens? Look at whether `x` is still used after `y` is made.',
       options: ['`11 22`, because `a[0]` and `a[1]` are different places, as the numbers were', 'It prints `11 2`, because `y` cannot change `a[1]`', 'It does not compile: the second `&mut` borrows the whole array while `x` is still alive', 'It does not compile: an array cannot be changed through a `&mut`'], answer: 2,
       say: 'Rust does not compare the index numbers. `a[0]` and `a[1]` both go through the whole array, so `x` and `y` overlap and the build stops. Tuple numbers are separate places; array slots are not.',
       twin: {
@@ -71,7 +71,7 @@ println! line            pair.0 = 11, pair.1 = 22                      pair: R W
     println!("{} {}", v[0], v[1]);
 }
 `,
-        ask: 'Different program, same idea: a `Vec` instead of an array. What happens?',
+        ask: 'What happens? Look at which lines use `x` and `y`, and in what order.',
         options: ['It prints `11 22`, because a `Vec` is split into two halves', 'It does not compile: `x` and `y` both need `v` mutably at the same time', 'It prints `11 2`, because the second change is lost', 'It prints `11 22` only when `v` is made into an array'], answer: 1,
         say: 'Indexing a `Vec` goes through the whole `Vec` too. Two `&mut` into it at once overlap, so the build stops.' } },
     { id: 'q2', text: true,
@@ -114,7 +114,7 @@ println! line            pair.0 = 11, pair.1 = 22                      pair: R W
     ],
   },
   sum: {
-    ask: 'In your own words: why do two `&mut` to tuple numbers pass, but two `&mut` to array slots do not? And is a refusal the same as dangerous code?',
+    ask: 'In your own words: `&mut` is a changeable reference. Why do `&mut pair.0` and `&mut pair.1` work together for the tuple `pair`, but `&mut a[0]` and `&mut a[1]` do not for the array `a`? Is a refusal the same as dangerous code?',
     ref: 'Tuple numbers are separate places, so the borrow checker sees that the two `&mut` never overlap. Array slots are all part of one array, so two `&mut` into it overlap as far as the check can tell. A refusal only means the check could not prove the program safe. It does not prove the program dangerous.',
     points: ['tuple numbers are separate places; array slots are one array', 'a refusal means not proven safe, not proven dangerous'],
   },

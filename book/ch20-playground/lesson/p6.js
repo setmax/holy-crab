@@ -119,7 +119,7 @@ fn main() {
     println!("{}", h.fly());
 }
 `,
-      ask: 'This is the worked example with one change: the second line now calls `h.fly()`, with no trait name. Does it compile?',
+      ask: 'Both traits give `Human` a method called `fly`. Does the `h.fly()` call in `main` compile?',
       options: ['It prints captain and then up', 'It does not compile: `h.fly()` could mean either trait, so the call is ambiguous', 'It prints up and then captain', 'It does not compile: `Human` needs a `fly` written in its own impl block, and this one has none'], answer: 1,
       say: 'Two traits give `Human` a method called `fly`, and the call does not say which one. That is E0034. Naming the trait in front fixes it.',
       twin: {
@@ -140,7 +140,7 @@ fn main() {
     println!("{}", Animal::baby_name());
 }
 `,
-        ask: 'Different program, same question. Does it compile?',
+        ask: 'Does it compile?',
         options: ['It prints puppy', 'It does not compile: `Animal::baby_name()` gives no type, so the compiler cannot pick the impl (E0790)', 'It prints an empty line', 'It does not compile: `baby_name` needs a `self` argument'], answer: 1,
         say: '`baby_name` has no `self`, so the call must name the type: `<Dog as Animal>::baby_name()`. Without it the compiler has no impl to pick (E0790). The `self` argument is not the problem.' } },
     { id: 'q2', text: true,
@@ -202,7 +202,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: how do you call one of two `fly` methods when a type has both, and why does `h.fly()` fail?',
+    ask: 'In your own words: A type `Human` has two traits, `Pilot` and `Wizard`, and both have a method named `fly`. How do you call the `Pilot` one by naming the trait, and why does plain `h.fly()` fail?',
     ref: 'Put the trait name in front and pass the value: `Pilot::fly(&h)`. The plain `h.fly()` fails because both traits give `Human` a `fly`, and the call does not say which one, so the compiler stops (E0034).',
     points: ['put the trait name in front of the call', 'pass the value as the first argument, `&h`', 'both traits match, so the plain call is ambiguous'],
   },

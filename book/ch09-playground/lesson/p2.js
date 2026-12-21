@@ -82,7 +82,7 @@ fn main() {
     println!("{}", describe("99999999999"));
 }
 `,
-      ask: 'This is the worked example with one change: the third text is now `" 7"`, a space and then a seven. What does the program print?',
+      ask: 'What does the program print? Look at the third text, which has a space before the 7, and at what `parse` does with that space.',
       options: ['ok, empty, ok, other, because the space is ignored', 'ok, empty, bad digit, other', 'ok, empty, empty, other, because a space counts as no text', 'It panics on the third call'], answer: 1,
       say: '`parse` does not skip spaces. The space is not a digit, so the kind is `InvalidDigit` and the arm prints `bad digit`. Nothing panics: the `Err` is handled by the `match`.',
       twin: {
@@ -103,7 +103,7 @@ fn main() {
     println!("{}", double("-5"));
 }
 `,
-        ask: 'Different program, same idea. Follow each call. What does it print?',
+        ask: 'What does the program print? Follow each call through the `match`.',
         options: ['42, -1 and 10', '42, -1 and -10', '42, then a panic on `abc`', '21, -1 and -5'], answer: 1,
         say: '"21" parses, so the `Ok` arm gives 42. "abc" fails, so the `Err` arm gives -1. "-5" is a valid number, so it is doubled to -10.' } },
     { id: 'q2', text: true,

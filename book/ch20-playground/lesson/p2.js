@@ -69,7 +69,7 @@ fn main() {
     println!("{:?}", v);
 }
 `,
-      ask: 'This is the worked example with one change: the `unsafe` block around the `read_first` call is gone. Does it compile?',
+      ask: 'The function `read_first` is an `unsafe fn`, and the call to it in `main` has no `unsafe` block. Does it compile?',
       options: ['It prints 4 and then [9, 2, 3]', 'It does not compile: calling an unsafe fn needs an unsafe block', 'It does not compile: `&n as *const i32` needs an unsafe block', 'It compiles and prints 0'], answer: 1,
       say: 'The function is marked `unsafe fn`, so every call to it needs an `unsafe` block. That is E0133. The raw pointer cast itself is safe.',
       twin: {
@@ -84,7 +84,7 @@ fn main() {
     println!("{}", score);
 }
 `,
-        ask: 'Different program, same question. Does it compile?',
+        ask: 'Does it compile?',
         options: ['It prints 42', 'It does not compile: calling an unsafe fn needs an unsafe block', 'It prints 21', 'It does not compile: `*p *= 2` needs a `mut` binding'], answer: 1,
         say: 'The body of `double` is allowed to follow the pointer. The call from `main` is not, because `main` did not write `unsafe`. That is E0133.' } },
     { id: 'q2', text: true,
@@ -127,7 +127,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: why is it safe for `split_halves` to give out two `&mut` halves, even though it uses raw pointers?',
+    ask: 'In your own words: `split_halves` splits a slice into two `&mut` halves using raw pointers, and callers need no `unsafe`. Why is it safe to give out two `&mut` halves that the borrow rules would normally stop?',
     ref: 'The function first checks with `assert!` that the split point is inside the slice. The two halves cover different items and never overlap, so no item has two writers. The unsafe code is only the step that turns the raw pointers into slices. Callers need no `unsafe`.',
     points: ['the assert checks that the split point is in range', 'the two halves never overlap', 'the unsafe block covers only the raw pointer step'],
   },

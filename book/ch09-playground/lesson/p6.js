@@ -83,7 +83,7 @@ fn main() {
     println!("guess: {}", good.value);
 }
 `,
-      ask: 'This is the worked example with one change: `main` reads the field `good.value` instead of calling `good.value()`. What happens?',
+      ask: 'What happens when this program is built and run? Check who is allowed to read the field `value`.',
       options: ['It prints `guess: 42`, because a struct field can always be read', 'It does not compile: the field `value` is private to `mod game`', 'It compiles, then panics, because the field is not checked', 'It does not compile: a struct cannot have a field called `value`'], answer: 1,
       say: 'The field has no `pub`, so only code inside `mod game` can read it. `main` is outside the `mod`, so the compiler stops the build with E0616.',
       twin: {
@@ -96,7 +96,7 @@ fn main() {
     println!("bad: {}", bad.value());
 }
 `,
-        ask: 'Different numbers, same rule. What happens at `game::Guess::new(0)`?',
+        ask: 'What happens at `game::Guess::new(0)`?',
         options: ['The value 0 is accepted, and the program ends with status 0', 'It panics with the message "guess must be 1 to 100, got 0" and exits with status 101', 'It does not compile: 0 is not allowed in a Guess', 'It returns a Guess that holds 0, and the next line uses it without a problem'], answer: 1,
         say: 'The check runs once, inside `new`. 0 is outside 1 to 100, so `panic!` runs with the message and the program stops with status 101. The rule is checked when the value is made, not at each use.' } },
     { id: 'q2', text: true,
@@ -156,7 +156,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: why check a value once in `new`, and why does a bad value passed to `new` panic?',
+    ask: 'In your own words: a struct `Guess` has a `new` function that checks its number is from 1 to 100. Why check the value once in `new`, and why does a bad value passed to `new` panic?',
     ref: '`new` checks the number once, when the value is made, so the rest of the code can trust it. A bad value passed in is a bug in the caller, so `panic!` stops the program at the place where the value was made.',
     points: ['check once in new, so every later use can trust the value', 'a bad value passed to new is a caller bug, so it panics'],
   },

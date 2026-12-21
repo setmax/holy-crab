@@ -111,7 +111,7 @@ fn main() {
     println!("{}", sums::total());
 }
 `,
-      ask: 'This is the worked example with one change: the call `add(1, 3)` moved into a new child module `sums`, and `main` calls `sums::total()`. Does it compile?',
+      ask: '`sums` calls `add(1, 3)`, and `main` calls `sums::total()`. Does it compile? If it does, what does it print?',
       options: ['It prints 4, because a `use` line is copied into every module', 'It prints 4, because the child module sees every name of the root', 'It does not compile: `add` is not found inside `sums`, because the `use` line belongs to the root', 'It does not compile: `sums` must be written before the `use` line'], answer: 2,
       say: 'The `use` line sits at the root, so it gives the short name `add` only there. Inside `sums` the bare name `add` is not found, and the build stops with E0425.',
       twin: {
@@ -130,7 +130,7 @@ mod report {
     }
 }
 `,
-        ask: 'Different program, same rule. `report` calls `double(4)`, but it has no `use` line of its own. What must be added so that `report` can call `double`?',
+        ask: '`report` calls `double(4)`, but it has no `use` line of its own. What must be added so that `report` can call `double`?',
         options: ['Nothing: a child module gets the `use` lines of its parent', 'A `use` line for `double` written inside `report`', 'The word `pub` in front of the root `use` line', 'Moving `mod report` above `mod tools`'], answer: 1,
         say: 'A `use` line works only in the module where it is written, so `report` needs its own. The order of the modules does not matter.' } },
     { id: 'q2', text: true,

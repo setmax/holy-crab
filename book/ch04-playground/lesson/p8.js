@@ -62,7 +62,7 @@ println!("{}", f);                2 items, R O           f (last use)     -
   predict: [
     { id: 'q1', expect: 'E0106',
       code: W1.replace('fn first_of(list: &Vec<String>) -> &String {', 'fn first_of(list: &Vec<String>, other: &Vec<String>) -> &String {').replace('let f = first_of(&names);', 'let f = first_of(&names, &names);'),
-      ask: 'This is the worked example with one change: `first_of` now takes a second reference, `other`, and `main` passes `names` twice. Does it compile?',
+      ask: 'Does this program compile? If it does, what does it print? Look at the return type `&String` and the two reference inputs.',
       options: ['It prints `ann`', 'It does not compile: `first_of` has two reference inputs, so Rust cannot tell which one the result points to', 'It does not compile: `names` is lent twice at the same time', 'It does not compile: `other` is never used'], answer: 1,
       say: 'With two reference inputs, Rust cannot tell which one the returned reference points into, so it stops the build. Two shared lends of `names` at once are fine; the problem is the return type.',
       twin: {
@@ -79,7 +79,7 @@ fn main() {
     println!("{}", total(&x, &y));
 }
 `,
-        ask: 'Different program, same idea. Two references go in, but this time the result is a number, not a reference. Does it compile, and what does it print? {{early:vec-api}}',
+        ask: 'Does this program compile? If it does, what does it print? Look at what `total` returns. {{early:vec-api}}',
         options: ['1', '3', '2', 'It does not compile: a function cannot take two references'], answer: 2,
         say: 'A number holds no pointer, so there is nothing to tie to an input. The function builds, and the two lengths add up to 2.' } },
     { id: 'q2', expect: 'E0515',

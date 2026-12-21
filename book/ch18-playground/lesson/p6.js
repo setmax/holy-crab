@@ -160,7 +160,7 @@ fn main() {
 `,
         ask: 'Does this program compile?',
         options: ['No: `fresh` returns `Self`, so `Make` is not dyn compatible', 'Yes: it prints 1', 'No: `Tag` does not implement `Make`', 'Yes: `fresh` is never called, so it does not matter'], answer: 0,
-        say: 'The same rule as before in new code: one method returning `Self` is enough to make the whole trait unusable as `dyn Make`.' } },
+        say: 'One method returning `Self` is enough to make the whole trait unusable as `dyn Make`.' } },
     { id: 'q2', text: true,
       code: `fn show<T>(&self, x: T) -> String`,
       ask: 'Why can a trait with a method like this one, with its own type parameter `T`, not be used as `dyn Trait`?',

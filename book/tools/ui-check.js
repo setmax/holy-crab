@@ -100,8 +100,8 @@ async function main() {
         const shot = await page.send('Page.captureScreenshot', { format: 'png' });
         fs.writeFileSync(process.env.UI_SHOT + '.png', Buffer.from(shot.result.data, 'base64'));
       }
-      const sl = await page.evaluate(`(() => { const b = document.querySelector('.steps-left'); if (!b) return null; const had = b.textContent; const rd = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'I read them'); const before = !b.hidden && /Read/.test(had) && /left/.test(had); if (rd) rd.click(); return { before, afterHasRead: /Read/.test(b.textContent) && !b.hidden, hasGo: [...b.querySelectorAll('button')].some((x) => /^Go to /.test(x.textContent)) }; })()`);
-      check('"steps left" box lists the open steps and drops Read after "I read them"', !!sl && sl.before && sl.hasGo && !sl.afterHasRead, JSON.stringify(sl));
+      const sl = await page.evaluate(`(() => { const b = document.querySelector('.steps-left'); if (!b) return (window.DATA && window.DATA.parts && window.DATA.parts.length === 0) ? { noWorkedStep: true } : null; const had = b.textContent; const rd = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'I read them'); const before = !b.hidden && /Read/.test(had) && /left/.test(had); if (!rd) return { noWorkedStep: true }; rd.click(); return { before, afterHasRead: /Read/.test(b.textContent) && !b.hidden, hasGo: [...b.querySelectorAll('button')].some((x) => /^Go to /.test(x.textContent)) }; })()`);
+      check('"steps left" box lists the open steps and drops Read after "I read them"', !!sl && (sl.noWorkedStep || (sl.before && sl.hasGo && !sl.afterHasRead)), JSON.stringify(sl)); // ch10 has no worked-example cards, so its first part has no "I read them" step
 
       const groups = await page.evaluate('[...document.querySelectorAll(".opts")].map(g => [...g.querySelectorAll(".opt")].map(b => +b.dataset.i))');
       const shuffled = groups.filter((g) => g.some((v, i) => v !== i)).length;

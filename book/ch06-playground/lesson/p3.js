@@ -92,7 +92,7 @@ every arm gives the same type (here u8)
     println!("{}", value_in_cents(Coin::Quarter(UsState::Alaska)));
 }
 `,
-      ask: 'This is the worked example with one change: the first call now uses `Coin::Dime` instead of `Coin::Penny`. What does the first line print?',
+      ask: 'The first call passes `Coin::Dime`. What does the first line print?',
       options: ['`1`', '`State quarter from Alaska!`', '`10`', '`25`'], answer: 2,
       say: '`Coin::Dime` fits the `Dime` arm, which gives 10. That line is printed first. The `Quarter` call comes second, so its text is the second line.',
       twin: {
@@ -109,7 +109,7 @@ fn main() {
     println!("{:?}", double_some(None));
 }
 `,
-        ask: 'Different names, same rule: the arm binds a value and gives a result. What does the first line print?',
+        ask: 'The arm binds a value and gives a result. What does the first line print?',
         options: ['`Some(6)`', '`Some(3)`', '`6`', 'It does not compile: `n * 2` gives a number, not an `Option`'], answer: 0,
         say: 'The `Some(n)` arm binds `n` to 3, and the arm gives `Some(n * 2)`, which is `Some(6)`. `None` fits the other arm and gives `None`.' } },
     { id: 'q2', text: true,
@@ -165,7 +165,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: how does a `match` pick an arm, and what does a pattern like `Coin::Quarter(state)` do?',
+    ask: 'In your own words: a `match` checks an `enum` value, such as a `Coin` (Penny, Nickel, Dime or Quarter), against each arm. How does it pick an arm? The `Quarter` variant holds a value (a US state). What does the pattern `Coin::Quarter(state)` do with it?',
     ref: 'A `match` checks the arms from top to bottom and runs the first arm whose pattern fits the value. A pattern like `Coin::Quarter(state)` takes the data inside the variant and gives it the name `state` in that arm. All arms must give the same type.',
     points: ['the arms are checked top to bottom; the first one that fits runs', 'a pattern can bind the data inside a variant to a new name', 'all arms of one match give the same type (E0308 if not)'],
   },

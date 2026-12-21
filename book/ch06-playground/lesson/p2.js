@@ -75,7 +75,7 @@ fn main() {
     println!("{}", 100 + first_big(3, 20));
 }
 `,
-      ask: 'This is the worked example with one change: the program now adds 100 to the result of `first_big(3, 20)`. What happens?',
+      ask: 'The program adds 100 to the result of `first_big(3, 20)`. What happens?',
       options: ['It prints `120`', 'It prints `Some(120)`', 'It does not compile: a number and an `Option<i32>` cannot be added', 'It prints `100`, because `Some(20)` counts as nothing'], answer: 2,
       say: '`first_big(3, 20)` gives `Some(20)`, which is an `Option<i32>`, not a number. `+` is defined for two numbers, not for a number and an `Option`, so the build stops with `E0277`.',
       twin: {
@@ -87,7 +87,7 @@ fn main() {
     println!("{}", total);
 }
 `,
-        ask: 'Different types, same rule. What happens?',
+        ask: 'What happens?',
         options: ['It prints `10`', 'It prints `Some(10)`', 'It prints `7`', 'It does not compile: `u8` and `Option<u8>` are different types, so `+` does not work'], answer: 3,
         say: '`b` is `Some(3)`, an `Option<u8>`. Adding it to a `u8` is the same mistake as in the first card, so the build stops with `E0277`.' } },
     { id: 'q2', text: true,

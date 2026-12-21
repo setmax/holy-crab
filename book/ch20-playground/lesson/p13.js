@@ -42,7 +42,7 @@ let q = sql!(SELECT * FROM posts);   // kind 3: function-like, looks like a call
       code: '',
       ask: 'Which list names the three kinds of procedural macro?',
       options: ['derive, attribute-like, function-like', 'derive, attribute-like, macro_rules', 'attribute-like, function-like, inline', 'derive, function-like, generic'], answer: 0,
-      say: 'The three kinds are derive (`#[derive(...)]`), attribute-like (`#[name(...)]` on an item) and function-like (`name!(...)`). `macro_rules` from the previous part is not a procedural macro.',
+      say: 'The three kinds are derive (`#[derive(...)]`), attribute-like (`#[name(...)]` on an item) and function-like (`name!(...)`). `macro_rules` is not a procedural macro.',
       twin: {
         id: 'q1t', text: true,
         code: `#[derive(Clone)]

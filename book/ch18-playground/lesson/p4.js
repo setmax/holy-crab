@@ -202,7 +202,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what does Vec<Box<dyn Draw>> let you do that Vec<T> could not, and why is the Box there?',
+    ask: 'In your own words: A `Vec<T>` holds one type only. A `Vec<Box<dyn Draw>>` holds many types, as long as each one implements the trait `Draw`. What does this list allow that `Vec<T>` could not, and why is each item wrapped in a `Box`?',
     ref: 'Vec<Box<dyn Draw>> can hold values of different types in one list, as long as each type implements Draw, because every item has the same type: a box holding some Draw value. The Box is there because items in a Vec need one fixed size, and a Box<dyn Draw> (a pointer) has the same size whatever type is inside.',
     points: ['one Vec can hold different types that all implement the trait', 'every item has the same type: a box holding a trait object', 'the Box gives every item the same size'],
   },

@@ -80,7 +80,7 @@ fn main() {
     println!("{:?}", add_strs("8", ""));
 }
 `,
-      ask: 'This is the worked example with one change: the second call is now `add_strs("8", "")`, with an empty text. What does the program print?',
+      ask: 'What does the program print? Look at what the second call does with its empty second text.',
       options: ['It does not compile: `?` cannot be used in `add_strs`', 'Ok(7), then Ok(8), because an empty text counts as 0', 'Ok(7), then Err(ParseIntError { kind: Empty })', 'Ok(7), then a panic, because the text is empty'], answer: 2,
       say: 'An empty text has no digits, so the kind is `Empty`. `add_strs` returns that `Err` at the `?`, and the program prints it. Nothing panics.',
       twin: {
@@ -95,7 +95,7 @@ fn main() {
     println!("{:?}", double_if_some(None));
 }
 `,
-        ask: 'Different program, same idea. The `?` is on an `Option` this time. What does the program print?',
+        ask: 'What does the program print? Check what `?` does when the value is `None`.',
         options: ['Some(42), then a panic on `None`', 'It does not compile: `?` only works with a `Result`', 'Some(42), then Some(0)', 'Some(42), then None, because `?` returns `None` at once'], answer: 3,
         say: '`?` works on an `Option` too. On `None` it returns `None` from the function at once, so the `Some(n * 2)` line does not run for it.' } },
     { id: 'q2', text: true,

@@ -84,7 +84,7 @@ fn main() {
     println!("{} {} {}", u.active, u.logins, u.name);
 }
 `,
-      ask: 'This is the worked example with one change: the program now changes the name, not the number of logins. What does it print?',
+      ask: 'The program changes `u.name` between the two `println!` lines. What does it print?',
       options: ['`ana <ana@mail.com>` and then `true 2 ana`', '`ana <ana@mail.com>` and then `true 1 bo`', 'It does not compile: a `String` field cannot be changed', '`bo <ana@mail.com>` and then `true 1 bo`'], answer: 1,
       say: 'The first `println!` runs before the change, so it shows `ana`. Then `u.name` gets a new `String`. The second line shows `active` and `logins` as they were, and the new name `bo`. A `String` field can change because `u` is `mut`.',
       twin: {
@@ -101,7 +101,7 @@ fn main() {
     println!("{} has {} pages", b.title, b.pages);
 }
 `,
-        ask: 'Different struct, same idea. Follow the program line by line. What does it print?',
+        ask: 'Follow the program line by line. What does it print?',
         options: ['`Rust has 300 pages`', 'It does not compile: `title` was moved into the book, so `b.title` cannot be read', '`Rust has 320 pages`', 'It does not compile: `pages` needs `mut` in the struct'], answer: 2,
         say: '`Book { title, pages: 300 }` moves the `String` into the field. Reading `b.title` is fine: the field now owns the `String`. `b` is `mut`, so `b.pages` can be set to 320. There is no `mut` on a single field.' } },
     { id: 'q2', text: true,
@@ -109,7 +109,7 @@ fn main() {
 let email = String::from("ana@mail.com");
 // User has the fields: name, email, active, logins
 `,
-      ask: 'You want a `User` that uses the variables above, with the shorthand, and sets `active` to `true` and `logins` to 1. Which line does it?',
+      ask: 'The code makes two variables, `name` and `email`. Which line makes a `User` from them with the shorthand, and sets `active` to `true` and `logins` to 1?',
       options: ['`User(name, email, true, 1)`', '`User { name, email }`', '`User { name: String, email: String, active: true, logins: 1 }`', '`User { name, email, active: true, logins: 1 }`'], answer: 3,
       say: 'A struct is built with braces and field names. The shorthand writes `name` once because the variable and the field have the same name. The other fields still need a value each: a struct needs every field.' },
   ],

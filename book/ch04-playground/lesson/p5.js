@@ -60,7 +60,7 @@ shout returns                 w -> pointer, length 3; s too   frame removed     
   predict: [
     { id: 'q1', expect: { stdout: 'hey? hey 6\n' },
       code: W1.replace('format!("{}!!", word)', 'format!("{}?", word)'),
-      ask: 'This is the worked example with one change: `shout` now adds `?` instead of `!!`. What does the program print?',
+      ask: 'What does the program print? Check what `shout` returns, and whether `w` can still be printed after `shout(&w)`.',
       options: ['`hey!! hey 6`', '`hey? hey`', '`hey? hey 6`', 'It does not compile: `w` was borrowed, so it cannot be printed after the call'], answer: 2,
       say: 'Only the text inside `format!` changed. `&w` lends `w` to `shout` without taking it, so `w` still prints, and `*r + 1` is still 6.',
       twin: {
@@ -75,7 +75,7 @@ fn main() {
     println!("{} {}", t, a);
 }
 `,
-        ask: 'Different program, same idea. What does it print?',
+        ask: 'What does it print? Look at what `label` returns, and what `a` still holds after the call.',
         options: ['`pen [pen]`, because `format!` puts the text second', '`[pen] pen`', '`[pen]` only, because `label` took `a` away', 'It does not compile: `label` cannot read `a` after the call'], answer: 1,
         say: 'Passing `&a` lends the text to `label`. `a` is still owned by `main`, so the last `println!` can use it.' } },
     { id: 'q2', expect: 'E0308',
@@ -133,7 +133,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what does `&` do, and who still owns the text after `shout(&w)`?',
+    ask: 'In your own words: a function `shout` takes a `&String` and returns the text with `!!` added. `w` is a `String` holding "hey". After `shout(&w)`, what does the `&` do, and who still owns the text in `w`?',
     ref: 'A `&` makes a reference: a value that points to a variable without taking it. The function borrows the text, and the caller still owns it, so the caller can use it after the call. A `*` follows a reference to the value it points to.',
     points: ['a `&` makes a reference that does not take the value', 'the caller still owns the text after the call', 'a `*` follows a reference to the value'],
   },

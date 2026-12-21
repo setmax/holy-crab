@@ -96,7 +96,7 @@ fn main() {
     println!("{}", triple!(2) * 3);
 }
 `,
-        ask: 'Different macro, same idea. What does this program print?',
+        ask: 'What does this program print?',
         options: ['12', '8', '18', '7'], answer: 2,
         say: '`triple!(2)` is one expression, 2 + 2 + 2 = 6. Then 6 * 3 = 18. A copy-and-paste of the text would give 2 + 2 + 2 * 3 = 10.' } },
     { id: 'q2', text: true,

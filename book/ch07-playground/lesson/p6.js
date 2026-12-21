@@ -51,7 +51,7 @@ rand = "0.8"
 └── garden/
     └── mod.rs           // mod vegetables;
 `,
-      ask: 'This is the worked example with one change: `garden.rs` is now `garden/mod.rs`. Which file does `mod garden;` in `main.rs` load?',
+      ask: 'The tree shows `garden/mod.rs`. Which file does `mod garden;` in `main.rs` load?',
       options: ['`src/garden.rs`', '`src/main/garden.rs`', '`src/garden/mod.rs`', '`garden.rs` next to `Cargo.toml`'], answer: 2,
       say: 'The folder form `src/garden/mod.rs` is the older way to name the same module file. Rust loads it for `mod garden;`, and it works the same as `src/garden.rs`.',
       twin: {
@@ -62,7 +62,7 @@ rand = "0.8"
     ├── mod.rs           // mod stock;
     └── stock.rs
 `,
-        ask: 'Different project, same rule. Which file does `mod stock;` inside `shop/mod.rs` load?',
+        ask: 'Which file does `mod stock;` inside `shop/mod.rs` load?',
         options: ['`src/stock.rs`', '`src/shop/stock.rs`', '`src/shop/mod/stock.rs`', '`stock.rs` next to `main.rs`'], answer: 1,
         say: 'A `mod` line inside a module file looks in that module folder. Here the folder is `src/shop/`, so `mod stock;` loads `src/shop/stock.rs`.' } },
     { id: 'q2', text: true,

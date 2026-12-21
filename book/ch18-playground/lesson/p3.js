@@ -172,7 +172,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: why can a generic Screen<T> not hold two different kinds of item, and what does the compiler do with generic code?',
+    ask: 'In your own words: A generic `Screen<T>` holds a `Vec<T>`, and `T` is one type you pick, such as `Button`. Why can one `Screen` not hold a `Button` and a `SelectBox` together? What does the compiler do with generic code?',
     ref: 'In Screen<T> the type T is fixed to one type when the code is compiled, so the Vec<T> holds only that type, even if other types also implement the trait. The compiler makes one copy of the generic code for each type it is used with, so it knows which method to call at compile time: this is static dispatch.',
     points: ['T is one type, so the Vec holds only that type', 'the compiler makes a copy of the generic code per type', 'the method is chosen at compile time (static dispatch)'],
   },

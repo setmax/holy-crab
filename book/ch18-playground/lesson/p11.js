@@ -195,7 +195,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what changes when each state is its own type, and what does the compiler now rule out?',
+    ask: 'In your own words: In the version where a blog `Post` becomes a `DraftPost` or a `PendingReviewPost` type, each state is its own struct with its own methods. What changes compared with one `Post` holding a state object, and what does the compiler now refuse?',
     ref: 'When every state is its own type, each type has only the methods that make sense in that state, and a method takes self by value and returns the next type. So a call in the wrong state, like asking a draft for its content or approving it before review, is a compile error instead of a quiet wrong result. The cost is that the caller must use the new value after each step.',
     points: ['each state is a type with only its own methods', 'methods take self by value and return the next type', 'a wrong call for the state does not compile'],
   },

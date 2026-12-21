@@ -93,7 +93,7 @@ fn main() {
     println!("{} {}", r.width, r.area());
 }
 `,
-      ask: 'This is the worked example with one change: `let mut r` is now `let r`. What happens?',
+      ask: '`r` is declared without `mut`. What happens?',
       options: ['`12` and then `5 20`', 'It does not compile: `r` is not `mut`, so `widen` cannot change it', '`12` and then `3 20`', 'It does not compile: `area` needs `mut self`'], answer: 1,
       say: '`widen` takes `&mut self`, so the call needs a variable that is `mut`. The `let r` has no `mut`, so the build stops with `E0596`. `area` takes `&self`, so it needs no `mut` at all.',
       twin: {
@@ -119,7 +119,7 @@ fn main() {
     println!("{}", c.show());
 }
 `,
-        ask: 'Different struct, same rule. `show` only reads and `bump` changes the count. What happens?',
+        ask: '`show` only reads and `bump` changes the count. What happens?',
         options: ['`0` and then `0`', 'It does not compile: `show` needs a `mut` variable', '`0` and then `1`', 'It does not compile: `bump` needs a `mut` variable'], answer: 3,
         say: '`bump` takes `&mut self`, so the variable that calls it must be `mut`. `let c` is not, so the build stops with `E0596`. `show` takes `&self` and would be fine on its own.' } },
     { id: 'q2', text: true,

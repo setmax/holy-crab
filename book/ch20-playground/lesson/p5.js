@@ -87,7 +87,7 @@ fn main() {
     println!("{} {}", p.x, p.y);
 }
 `,
-      ask: 'This is the worked example with one change: the right side of `+` is `5`, not a `Point`. Does it compile?',
+      ask: 'This program uses `+` to add the number `5` to a `Point`. Does it compile?',
       options: ['It prints 6 2, because 5 is added to x only', 'It does not compile: the right side must be a Point', 'It does not compile: `Point` has no `Add` impl', 'It compiles and prints 1 2'], answer: 1,
       say: 'The impl uses the default `Rhs = Self`, so the right side must be a `Point`. A plain `5` is the wrong type, and the compiler stops with E0308. The `impl` itself is fine.',
       twin: {
@@ -112,7 +112,7 @@ fn main() {
     println!("{} {}", p.x, p.y);
 }
 `,
-        ask: 'Different program, same rule: both sides of `+` are a `Point`. Does it compile, and what does it print?',
+        ask: 'Both sides of `+` are a `Point`. Does it compile, and what does it print?',
         options: ['It does not compile: a chain of + needs parentheses', 'It prints 9 12', 'It prints 1 2', 'It does not compile: `Point` can only be added once'], answer: 1,
         say: 'Each `+` takes a `Point` on the right and gives a `Point` back. So the chain adds up to 9 12.' } },
     { id: 'q2', text: true,

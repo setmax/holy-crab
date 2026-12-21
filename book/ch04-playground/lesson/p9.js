@@ -49,7 +49,7 @@ println! line                 all four variables still usable              uncha
   predict: [
     { id: 'q1', expect: 'E0507',
       code: W1.replace('let first = &names[0];', 'let first = names[0];'),
-      ask: 'This is the worked example with one change: `first` is now `names[0]`, with no `&`. What happens?',
+      ask: 'What happens? Look at the type of the items in `names`, and at the line `let first = names[0];`.',
       options: ['`10 10 ann bo`, because `names[0]` is a copy, just like `nums[0]`', 'It does not compile: a `String` cannot be taken out of a `Vec` by indexing', 'It prints `10 10 ann bo` only after `names` is made `mut`', 'It prints `10 10 ` and then stops with an error while the program runs'], answer: 1,
       say: 'A number is copied, but a `String` is not. Taking it out would leave the `Vec` without an item it owns, so the build stops. Adding `mut` does not change that.',
       twin: {
@@ -60,7 +60,7 @@ println! line                 all four variables still usable              uncha
     println!("{} {}", p.0, pts[0].1);
 }
 `,
-        ask: 'Different program, same idea. A tuple of two numbers is Copy. What does the program print?',
+        ask: 'What does the program print? Check the type of each item in `pts`, and what `p` gets from `pts[1]`.',
         options: ['`3 4`, because `p` is the whole second item', 'It does not compile: a tuple cannot be taken out of a `Vec`', '`1 2`, because `pts[1]` is still the first item', '`3 2`, because the tuple is copied and `pts[0].1` is 2'], answer: 3,
         say: 'A tuple of two numbers is Copy, like one number. `p` gets its own copy, and `pts[0].1` is still 2.' } },
     { id: 'q2', expect: 'E0502',
@@ -114,7 +114,7 @@ let s = v[0];
     ],
   },
   sum: {
-    ask: 'In your own words: why can `nums[0]` be used twice, but `names[0]` cannot be taken out of the `Vec`?',
+    ask: 'In your own words: `nums` is a list of numbers, and `names` is a list of `String`s (both are `Vec`s). Why can `nums[0]` be used twice, but `names[0]` cannot be taken out of `names`?',
     ref: 'An `i32` is Copy, so indexing gives a copy and the `Vec` keeps its number. A `String` is not Copy, and the `Vec` owns it, so indexing cannot take it out. A `&` in front of `names[0]` looks at the item instead.',
     points: ['i32 is Copy, so indexing copies it', 'a String is not Copy, so it cannot be taken out of the Vec', 'write & to look at it instead'],
   },

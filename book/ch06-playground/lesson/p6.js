@@ -81,9 +81,9 @@ matches!(o, Some(_))                     true or false
     }
 }
 `,
-      ask: 'This is the worked example with one change: `b` is now `Some(9)`. What does the program print?',
+      ask: 'Follow `a` and then `b` through the two `if let` blocks. What does the program print?',
       options: ['`a has 4` and then `b is empty`', '`a has 4` and then `b has 9`', '`a has 9` and then `b has 4`', 'It does not compile: an `if let` cannot have an `else`'], answer: 1,
-      say: 'The pattern `Some(n)` matches `Some(9)`, so the first block runs and prints `b has 9`. The first line does not change, because `a` is still `Some(4)`.',
+      say: 'The pattern `Some(n)` matches `Some(9)`, so the first block runs and prints `b has 9`.',
       twin: {
         id: 'q1t', expect: { stdout: 'no first\nsecond 4\n' },
         code: r`fn main() {
@@ -99,7 +99,7 @@ matches!(o, Some(_))                     true or false
     }
 }
 `,
-        ask: 'Different values, same rule. The second `if let` has no `else`. What does the program print?',
+        ask: 'The second `if let` has no `else`. What does the program print?',
         options: ['`first 0` and then `second 4`', 'It does not compile: an `if let` without an `else` is not allowed', '`no first` and then `second 3`', '`no first` and then `second 4`'], answer: 3,
         say: '`first` is `None`, so its pattern does not fit and the `else` block prints `no first`. `second` is `Some(3)`, so `n` is 3 and the block prints `second 4`. An `if let` may leave the `else` out: then nothing happens when the pattern does not fit.' } },
     { id: 'q2', text: true,

@@ -73,7 +73,7 @@ println!("{}", v[1]);       v -> pointer, length 2       -           v: R W O   
     println!("{} {}", r, t);
 }
 `,
-        ask: 'Different program, same idea. Does this compile?',
+        ask: 'Does this program compile? If it does, what does it print? Check whether `r` is used after `let t = s;`.',
         options: ['It prints `hi hi`, because `t` gets a copy of the text', 'It prints `hi hi`, because `r` moves with `s`', 'It prints `hi`, because `t` is empty', 'It does not compile: `s` cannot move into `t` while `r` still uses it'], answer: 3,
         say: 'A move needs O, and no reference may still be used later. `r` still uses `s` on the last line, so rustc stops with E0505: cannot move out of `s` because it is borrowed.' } },
     { id: 'q2', expect: { stdout: '4\n8\n' },
@@ -131,7 +131,7 @@ let r = &v;
     ],
   },
   sum: {
-    ask: 'In your own words: why is a write to `v` an error while a reference to `v` is still used later, and when do the permissions come back?',
+    ask: 'In your own words: `v` is a list of numbers, and `r` is a reference `&v` that points to it. Why is a `push` (adding an item at the end) to `v` an error while `r` is still used later? When do the permissions come back?',
     ref: 'A reference takes away the write permission from its owner while the reference is still used later. A push writes to `v`, so it is an error (E0502) if the reference is used after it. The permissions come back at the last use of the reference, and then the write is allowed.',
     points: ['a reference takes away write from the owner while it is used later', 'the permissions come back at the last use', 'a write while a reference is still used later is an error'],
   },

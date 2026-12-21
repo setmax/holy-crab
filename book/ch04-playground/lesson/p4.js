@@ -50,8 +50,8 @@ end of main                        s and t go out of scope            both place
   predict: [
     { id: 'q1', expect: { stdout: 'abc abcd\n' },
       code: W1.replace('println!("{} {}", s, t);', 'println!("{} {}", t, s);'),
-      ask: 'This is the worked example with one change: the `println!` now prints `t` first, then `s`. What does the program print? {{early:string-api}}',
-      options: ['`abcd abc`, the same as before', '`abc abcd`', '`abcd abcd`, because `clone` links the two names', 'It does not compile: `t` cannot be printed after `s` changed'], answer: 1,
+      ask: 'What does the program print? Look at which text `t` holds after `s.clone()`, and what `s` holds at the end. {{early:string-api}}',
+      options: ['`abcd abc`', '`abc abcd`', '`abcd abcd`, because `clone` links the two names', 'It does not compile: `t` cannot be printed after `s` changed'], answer: 1,
       say: '`t` still holds the first text, `abc`. `s` got the `d` after the clone, so it prints `abcd`. The two names do not share one area.',
       twin: {
         id: 'q1t', expect: { stdout: 'xy xy\n' },
@@ -62,7 +62,7 @@ end of main                        s and t go out of scope            both place
     println!("{} {}", s, u);
 }
 `,
-        ask: 'Different program, same idea. `s` is cloned into `t`, then `t` moves to `u`. What does the program print?',
+        ask: 'Does this program compile? If it does, what does it print? Check which names are used after each move.',
         options: ['`xy xy`', 'It does not compile: `s` cannot be used after `clone`', '`xy` only, because `u` is the only owner left', 'It prints `xy` and then nothing, because `t` was moved'], answer: 0,
         say: 'The clone gave `t` its own area, and `s` never moved. `t` then moved to `u`, which does not touch `s`, so both names print `xy`.' } },
     { id: 'q2', expect: 'E0382',

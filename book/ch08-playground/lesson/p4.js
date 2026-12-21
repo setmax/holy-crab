@@ -58,7 +58,7 @@ the é takes two bytes, so 4 chars make 5 bytes
   predict: [
     { id: 'q1', expect: { stdout: 'bytes: 12\nchars: 6\n' },
       code: W1.replace('"Здравствуйте"', '"Привет"'),
-      ask: 'This is the worked example with one change: the word is now `"Привет"`. What does the program print?',
+      ask: 'What does the program print? Count the bytes with `len()`, then count the chars in the loop.',
       options: ['`bytes: 6` and `chars: 6`', '`bytes: 12` and `chars: 6`', '`bytes: 6` and `chars: 12`', '`bytes: 12` and `chars: 12`'], answer: 1,
       say: 'Six letters, two bytes each: `len()` gives 12. The loop counts six chars.',
       twin: {
@@ -73,7 +73,7 @@ the é takes two bytes, so 4 chars make 5 bytes
     println!("chars: {}", count);
 }
 `,
-        ask: 'Different word, same idea. What does it print?',
+        ask: 'What does it print?',
         options: ['`bytes: 4` and `chars: 4`', '`bytes: 5` and `chars: 5`', '`bytes: 4` and `chars: 5`', '`bytes: 5` and `chars: 4`'], answer: 3,
         say: 'The `é` takes two bytes, so the word has five bytes. It has only four chars.' } },
     { id: 'q2', text: true,

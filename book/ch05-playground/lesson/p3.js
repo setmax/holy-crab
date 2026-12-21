@@ -72,7 +72,7 @@ fn main() {
     println!("{:?}", r);
 }
 `,
-      ask: 'This is the worked example with one change: the second line uses `{:?}` now, not `{:#?}`. What does it print?',
+      ask: 'Both `println!` lines use `{:?}`. What does the program print?',
       options: ['`Rectangle { width: 30, height: 50 }` and then `30 50`', 'The same line twice: `Rectangle { width: 30, height: 50 }`', 'It does not compile: `{:?}` cannot be used twice', 'The first line on one line, then `width: 30,` and `height: 50,` on their own lines'], answer: 1,
       say: 'Both lines use `{:?}`, so both print the struct on one line. The struct has `derive(Debug)`, so the code compiles. Only `{:#?}` puts each field on its own line.',
       twin: {
@@ -89,7 +89,7 @@ fn main() {
     println!("{:#?}", b);
 }
 `,
-        ask: 'Different struct, one field more, and the other way to print. How does the output look?',
+        ask: 'How does the output look?',
         options: ['Five lines: `Box3 {`, one indented line for each field with a comma at the end, and `}`', 'One line: `Box3 { w: 1, h: 2, d: 3 }`', 'Three lines, one for each field, with no `Box3 {` line', 'It does not compile: `{:#?}` only works for a struct with two fields'], answer: 0,
         say: '`{:#?}` prints the same text as `{:?}`, but with one field on each line, 4 spaces in, and a comma after each. The `Box3 {` line and the closing `}` are there too.' } },
     { id: 'q2', text: true,
@@ -139,7 +139,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what does `#[derive(Debug)]` give a struct, and why does `println!("{}", r)` fail on a struct that has only the derive?',
+    ask: 'In your own words: a struct `Rectangle` has `width` and `height`. What does `#[derive(Debug)]` above it give the struct? Why does `println!("{}", r)` fail for a `Rectangle` `r` when the struct has only that derive?',
     ref: '`#[derive(Debug)]` writes the code that lets `{:?}` and `{:#?}` print the struct. `{}` needs a different way to show the type, and `derive` does not write that one, so `{}` on the struct stops the build.',
     points: ['derive(Debug) lets {:?} and {:#?} print the whole struct', 'with the derive, {:?} prints on one line and {:#?} one field per line', '{} needs its own way to show the type, and derive does not write it'],
   },

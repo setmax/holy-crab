@@ -55,7 +55,7 @@ main returns                      the frame is removed           the heap data i
   predict: [
     { id: 'q1', expect: { stdout: '15 abcd 30\n' },
       code: W1.replace('*b + 1', '*b * 3'),
-      ask: 'This is the worked example with one change: `n` is now `*b * 3`. What does the program print?',
+      ask: 'What does the program print? Follow `b` to the number in the box, then multiply it by 3.',
       options: ['`16 abcd 30`', '`15 abcd 30`', '`5 abcd 30`', 'It does not compile: a `Box` cannot be multiplied'], answer: 1,
       say: '`*b` follows the pointer to the 5, so `*b * 3` is 15. The rest of the program is the same: `abcd`, and the two numbers in the `Vec` add up to 30.',
       twin: {
@@ -67,7 +67,7 @@ main returns                      the frame is removed           the heap data i
     println!("{} {}", s, *b);
 }
 `,
-        ask: 'Different program, same idea. What does it print? {{early:string-api}} {{early:vec-api}}',
+        ask: 'What does it print? Look at what `s` holds when `s.len()` runs. {{early:string-api}} {{early:vec-api}}',
         options: ['`abcde 2`, because the box was made from the first length', '`ab 5`', '`abcde 5`', 'It does not compile: a `Box` cannot hold a length'], answer: 2,
         say: 'By the time `s.len()` runs, `s` already holds `abcde`, so the length is 5 and the box holds 5. `*b` follows the pointer to it.' } },
     { id: 'q2', text: true,

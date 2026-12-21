@@ -87,9 +87,9 @@ fn main() {
     println!("{}", front::total());
 }
 `,
-      ask: 'This is the worked example with one change: `super::top()` became `crate::top()`. What does it print?',
-      options: ['It does not compile: `crate::` works only in `main`', '5, 5, then 105 (the same as before)', '5, 5, then 5, because `crate::top()` is skipped inside a module', 'It does not compile: `top` is private'], answer: 1,
-      say: '`super::top()` and `crate::top()` point at the same function: the parent of `front` is the root. A child may call the private items of its parents, so both compile and the last line is 105.',
+      ask: '`total` calls `crate::top()`. What does the program print?',
+      options: ['It does not compile: `crate::` works only in `main`', '5, 5, then 105', '5, 5, then 5, because `crate::top()` is skipped inside a module', 'It does not compile: `top` is private'], answer: 1,
+      say: '`crate::top()` starts at the root, and `top` is in the root. A child may call the private items of its parents, so both compile and the last line is 105.',
       twin: {
         id: 'q1t', expect: { stdout: '12\n3\n15\n' },
         code: r`fn fee() -> u32 {
@@ -112,7 +112,7 @@ fn main() {
     println!("{}", crate::desk::bill());
 }
 `,
-        ask: 'Different program, same idea. Follow each path and tell what it prints.',
+        ask: 'Follow each path and tell what the program prints.',
         options: ['12, 3 and 15', '12, 3 and 12', '12, 3 and 3', 'It does not compile: `fee` is private'], answer: 0,
         say: '`desk::price()` is 12 and `crate::fee()` is 3. `bill` adds `self::price()` (12) and `super::fee()` (3, from the root), so the last line is 15.' } },
     { id: 'q2', text: true,

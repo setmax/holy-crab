@@ -12,7 +12,7 @@ const PO = require('../engine/page-output.js');
 const BOOK = path.join(__dirname, '..');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const FLAGS = process.env.CHROME_NO_SANDBOX === '1' ? ['--no-sandbox', '--disable-setuid-sandbox'] : [];
-const PORT = 3100, DEBUG = 9335;
+const PORT = 3109, DEBUG = 9335; // not 3100: the live Holy Crab server may be running there
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ms, step = 200) { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(step); } }
 function cdp(wsUrl) {

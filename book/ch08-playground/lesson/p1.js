@@ -64,7 +64,7 @@ places are numbered 0, 1, 2: the last place is len - 1
   predict: [
     { id: 'q1', expect: { panic: 'index out of bounds' },
       code: W1.replace('v[1]', 'v[100]'),
-      ask: 'This is the worked example with one change: the second line now reads `v[100]`. What happens?',
+      ask: 'What does the program print? Count the items in `v` after the `push`, then think about the place `v[100]`.',
       options: ['It prints `[10, 20, 30, 40]`, then panics with an "index out of bounds" message', 'It prints `[10, 20, 30, 40]` and then `second: 0`', 'It does not compile: the compiler sees that 100 is too big', 'It prints `[10, 20, 30, 40]` and then `second: 40`, the last item'], answer: 0,
       say: 'The first line prints. Then `v[100]` asks for a place that does not exist, and the program stops with a panic (exit status 101). The compiler does not look at the length of a `Vec`, so it cannot catch this before the program runs.',
       twin: {
@@ -78,7 +78,7 @@ places are numbered 0, 1, 2: the last place is len - 1
     }
 }
 `,
-        ask: 'Different program, same idea. The loop runs four times, and the list has three items. What happens?',
+        ask: 'What happens when this program runs? Count the items in `prices`, then count the turns of the loop.',
         options: ['It prints `sum so far: 5`, `13` and `26`, then panics on the fourth turn', 'It prints three lines and ends normally, because the last turn is skipped', 'It does not compile: the compiler sees that the loop is too long', 'It prints four lines, and the fourth one shows 26 again'], answer: 0,
         say: 'The turns for `i` = 0, 1 and 2 are fine and print 5, 13 and 26. On the turn `i` = 3 the place does not exist, so `prices[3]` panics. The message says the len is 3 but the index is 3.' } },
     { id: 'q2', text: true,

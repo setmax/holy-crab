@@ -73,7 +73,7 @@ at step 6 the variable c does not exist any more
   predict: [
     { id: 'q1', expect: 'E0425',
       code: W1.replace('println!("main: answer = {}", answer);', 'println!("main: c = {}", c);'),
-      ask: 'This is the worked example with one change: the last line of `main` now prints `c`. What happens?',
+      ask: 'Does this program compile? If it does, what does it print? Look at which function makes `c`, and whether `main` can see it.',
       options: ['It prints `main: c = 3`, because `g` ran earlier', 'It does not compile: `c` lives only in the frame of `g`, which is gone', 'It prints `main: c = 0`, the value of a variable that was never set', 'It does not compile: `g` is called before it is defined'], answer: 1,
       say: 'The name `c` is made inside `g`. `main` has its own frame and never made a `c`, so the compiler cannot find it. The order of the functions in the file does not matter.',
       twin: {
@@ -89,7 +89,7 @@ fn main() {
     println!("outside: {}", s);
 }
 `,
-        ask: 'Different program, same idea. The variable `result` is made in `square`, and its frame is gone when `square` returns. What does the program print?',
+        ask: 'What does the program print? Look at which function makes `result`, and which one makes `s`.',
         options: ['It does not compile: `result` is gone, so `square` cannot give it back', '`inside: 16` and then `outside: 0`', '`inside: 16` and then `outside: 16`', 'Only `inside: 16`, because `s` is never filled'], answer: 2,
         say: 'The variable `result` is gone, but its value was returned to `main`, which keeps it in its own variable `s`. A returned value is handed to the caller before the frame is removed.' } },
     { id: 'q2', text: true,

@@ -66,7 +66,7 @@ prints:  number 3.5
   predict: [
     { id: 'q1', expect: { stdout: '100\n32\n57\n200\n64\n114\n' },
       code: W1.replace('*x += 50;', '*x *= 2;'),
-      ask: 'This is the worked example with one change: the second loop now does `*x *= 2`. What does the program print?',
+      ask: 'What does the program print? Look at what the middle loop does to each item.',
       options: ['`100`, `32`, `57`, then `100`, `32`, `57` again', '`100`, `32`, `57`, then `200`, `64`, `114`', 'Only `200`, `64` and `114`', 'It does not compile: `*x *= 2` is not allowed'], answer: 1,
       say: 'The first loop only reads, so it prints 100, 32 and 57. The second loop doubles each item in place. The last loop reads the doubled items: 200, 64 and 114.',
       twin: {
@@ -83,7 +83,7 @@ prints:  number 3.5
     println!("{}", sum);
 }
 `,
-        ask: 'Different program, same idea. What does it print?',
+        ask: 'What does the program print? Follow the items through both loops.',
         options: ['`6`, because the first loop does not change the `Vec`', '`60`', 'It does not compile: `s` is a reference, so `*s * 10` is not allowed', '`30`'], answer: 1,
         say: 'The first loop turns 1, 2, 3 into 10, 20, 30 in place. The second loop adds the changed items: 10 + 20 + 30 = 60.' } },
     { id: 'q2', text: true,
@@ -128,7 +128,7 @@ for x in &mut v {
     ],
   },
   sum: {
-    ask: 'In your own words: how do you change every item of a `Vec` in a loop, and why can you not `push` while you hold a reference to an item?',
+    ask: 'In your own words: how do you change every item of a `Vec` in a loop, using `for x in &mut v` and `*x`? Why can you not call `push`, which adds an item at the end, while you still hold a reference to one of the items?',
     ref: 'You loop with `for x in &mut v` and write `*x` to change each item in place. A reference into a `Vec` must not live while you `push`, because a `push` may move the whole list to new memory when it grows, and the reference would point at nothing. The compiler stops this with `E0502`.',
     points: ['for x in &mut v gives references; *x changes the item', 'a reference into a Vec must not live across a push (the list may move)', 'the compiler reports E0502'],
   },

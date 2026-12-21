@@ -59,9 +59,9 @@ println!("{}", x);      15, R W O          (not used again)   the loan ends here
   predict: [
     { id: 'q1', expect: { stdout: '10\n' },
       code: W1.replace('*n = *n + 10;', '*n = *n * 2;'),
-      ask: 'This is the worked example with one change: `add_ten` now doubles the number instead of adding 10. What does the program print?',
+      ask: 'What does the program print? Follow `n` back to `x` in `main`.',
       options: ['`5`, because the number is never changed', '`10`', '`15`, because the function still adds 10', 'It does not compile: `add_ten` cannot change a number that `main` owns'], answer: 1,
-      say: 'The `&mut` still reaches the number in `x`. Doubling 5 gives 10. The function changes `x` in `main`, just as before.',
+      say: 'The `&mut` still reaches the number in `x`. Doubling 5 gives 10. The function changes `x` in `main`.',
       twin: {
         id: 'q1t', expect: { stdout: '12\n' },
         code: r`fn double_it(v: &mut i32) {
@@ -75,7 +75,7 @@ fn main() {
     println!("{}", a);
 }
 `,
-        ask: 'Different program, same idea. `double_it` gets a mutable reference to `a` on each call. What does the program print?',
+        ask: 'What does the program print? Look at how many times `double_it` runs, and what `a` holds after each call.',
         options: ['`6`, because the function runs only once', '`3`, because `a` is never changed', '`12`, because each call doubles the number', 'It does not compile: `a` is lent twice'], answer: 2,
         say: 'Each call gets a new mutable reference to `a` and doubles the number. 3 becomes 6, then 12. Lending `a` twice in a row is fine, because the first lend has ended.' } },
     { id: 'q2', expect: 'E0499',

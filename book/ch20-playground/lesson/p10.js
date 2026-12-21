@@ -65,7 +65,7 @@ fn main() {
     show("hi");
 }
 `,
-      ask: 'This is the worked example with one change: `?Sized` is gone. Does it compile?',
+      ask: 'The generic `show` has `T: Display` and no `?Sized`. Does the call `show("hi")` compile?',
       options: ['It prints value: hi', 'It does not compile: the size of `str` is not known at compile time', 'It does not compile: `"hi"` is not a Display', 'It prints value: "hi"'], answer: 1,
       say: 'With `T: Display` alone, `T` must have a known size. `str` has none, so `show("hi")` is E0277. Adding `?Sized` lifts that rule.',
       twin: {
@@ -81,12 +81,12 @@ fn main() {
     println!("{}", label(&7));
 }
 `,
-        ask: 'Different function, same rule, and this time `?Sized` is there. What does the program print?',
+        ask: 'What does the program print?',
         options: ['It does not compile: E0277 for "ok"', 'It prints [ok] and [7]', 'It prints [7] only', 'It does not compile: E0308 for "ok"'], answer: 1,
         say: 'With `T: Display + ?Sized`, `T` can be `str`, so `label("ok")` works. `label(&7)` works too, because `i32` is sized.' } },
     { id: 'q2', text: true,
       code: '',
-      ask: 'Why does `show("hi")` compile in the worked example, with `t: &T` and `T: ?Sized`?',
+      ask: 'A function `fn show<T: Display + ?Sized>(t: &T)` is called as `show("hi")`. Why does this call compile?',
       options: ['Because `&str` is a pointer plus a length, so its size is known, even though `str` has no size', 'Because `str` is turned into a `String` before the call', 'Because `?Sized` turns off the Display check', 'Because `T` is always `&str` in every generic call'], answer: 0,
       say: 'The reference `&str` always has a known size. `?Sized` lets `T` be the unsized `str`, and the call only ever holds `&T`.' },
   ],
@@ -125,7 +125,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: why does `describe("apple")` fail, and what does `?Sized` change?',
+    ask: 'In your own words: A generic function `describe<T: Display>(x: &T)` is called with the string slice "apple". Why does that fail, and what does adding `?Sized` to `T` change?',
     ref: 'A generic `T` must have a size the compiler knows. The text "apple" makes `T` the type `str`, which has no fixed size, so the call is E0277. `T: Display + ?Sized` removes that assumption, and the argument stays `&T`, which always has a known size.',
     points: ['T is assumed to have a known size', 'str has no known size, so the call fails with E0277', '?Sized removes the size assumption and the argument stays &T'],
   },

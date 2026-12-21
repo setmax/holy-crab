@@ -55,7 +55,7 @@ println!("{}", num);            // 6
     println!("{}", num);
 }
 `,
-      ask: 'This is the worked example with the `unsafe` block removed. Does it compile?',
+      ask: 'This program follows the raw pointer `p` with `*p`, and there is no `unsafe` block. Does it compile?',
       options: ['It prints 6', 'It does not compile: following a raw pointer needs an unsafe block', 'It does not compile: you cannot make a raw pointer from `&mut`', 'It compiles and panics at run time'], answer: 1,
       say: 'Making `p` is safe, so that line is fine. The `*p` line follows a raw pointer, which is one of the five powers, so the compiler stops with E0133.',
       twin: {
@@ -67,7 +67,7 @@ println!("{}", num);            // 6
     println!("{}", copy);
 }
 `,
-        ask: 'Different program, same question. Does it compile?',
+        ask: 'Does it compile?',
         options: ['It does not compile: reading through a raw pointer needs an unsafe block', 'It prints 40', 'It does not compile: a `*const` pointer cannot be made from `&score`', 'It prints the address of `score`'], answer: 0,
         say: 'Even a read-only `*const` pointer needs `unsafe` to follow. The `as *const i32` line is safe; `*p` is not.' } },
     { id: 'q2', text: true,

@@ -133,7 +133,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: how does a struct pattern like `Point { x, y }` work, and what happens when a name in it is not a field of the struct?',
+    ask: 'In your own words: A struct pattern `Point { x, y }` takes a struct apart, and each name gets a new variable with that field value. What happens if a name is not a field of the struct, and what does a test such as `y: 0` do?',
     ref: 'A struct pattern takes a struct apart. Each field name in the pattern gets a new variable with that field value. The names must be fields the struct really has, or the compiler stops with E0026. A pattern can also test a field with a value, such as y: 0.',
     points: ['a struct pattern gives each named field a new variable', 'each name must be a real field of the struct, or it is E0026', 'a value after a field name, such as y: 0, is a test'],
   },

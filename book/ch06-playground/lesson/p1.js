@@ -90,7 +90,7 @@ fn main() {
     println!("{:?}", c);
 }
 `,
-      ask: 'This is the worked example with one change: `a` is now a `Write` variant with the text `bye`. What does the first line print?',
+      ask: '`a` is a `Write` variant with the text `bye`. What does the first line print?',
       options: ['`Message::Write("bye")`', '`bye`', '`Write("bye")`', '`Write(bye)`'], answer: 2,
       say: '`{:?}` prints the variant name, then its data the way `{:?}` prints that data. A `String` is printed with quotes, so the line is `Write("bye")`. The enum name is not printed.',
       twin: {
@@ -109,7 +109,7 @@ fn main() {
     println!("{:?}", b);
 }
 `,
-        ask: 'Different enum, same idea. What does the program print?',
+        ask: 'What does the program print?',
         options: ['`Circle(1.5)` and then `Rect { w: 2.0, h: 3.0 }`', '`Circle { 1.5 }` and then `Rect(2.0, 3.0)`', '`Shape::Circle(1.5)` and then `Shape::Rect { w: 2.0, h: 3.0 }`', 'It does not compile: a variant cannot hold an `f64`'], answer: 0,
         say: 'A tuple variant prints with round brackets, and a variant with named fields prints with braces and the field names. A `f64` such as `2.0` keeps its `.0` in `{:?}`. `Dot` is never built, and that is fine.' } },
     { id: 'q2', text: true,

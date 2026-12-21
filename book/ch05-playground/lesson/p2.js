@@ -93,7 +93,7 @@ fn main() {
     println!("{} {}", user1.name, user1.logins);
 }
 `,
-      ask: 'This is the worked example with one change: `user2` now writes the `name`, not the `email`. Follow each field. What happens?',
+      ask: '`user2` sets its own `name`, and `..user1` fills in the other fields. Follow each field. What happens?',
       options: ['It prints `bo bo@mail.com` and then `ana 1`', 'It does not compile: `..user1` moved `user1`, so reading `user1.name` fails', 'It prints `bo ana@mail.com` and then `ana 1`', 'It prints `bo ana@mail.com` and then `bo 1`'], answer: 2,
       say: '`user2` writes its own `name`, so `..user1` takes only `email`, `active` and `logins`. The `email` `String` is moved, but the program never reads `user1.email` again. `user1.name` was not moved, so it still prints `ana`.',
       twin: {
@@ -110,7 +110,7 @@ fn main() {
     println!("{} {}", b.label, b.count);
 }
 `,
-        ask: 'Different struct, same rule. `b` writes its own `label`. What does the program print?',
+        ask: '`b` writes its own `label`. What does the program print?',
         options: ['`pen 5` and then `ink 5`', 'It does not compile: `a` was moved by `..a`', '`ink 5` and then `ink 5`', '`pen 0` and then `ink 5`'], answer: 0,
         say: '`b` writes its own `label`, so `..a` takes only `count`, and a `u32` is copied. Nothing was moved out of `a`, so `a.label` still works and prints `pen`.' } },
     { id: 'q2', text: true,
@@ -163,7 +163,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what does `..user1` do at the end of a struct, and why can `user1.name` stop working after it?',
+    ask: 'In your own words: a struct `User` has the fields `name` and `email` (both `String`s), plus `active` and `logins`. What does `..user1` do at the end of a new `User`? Why can `user1.name` stop working after it?',
     ref: '`..user1` fills every field you did not write from `user1`. It moves like `=`: a `String` field is moved out of `user1`, a number or a `bool` is copied. So `user1.name` is gone after it if `name` came from `user1`. You can fix that by writing the field yourself, with a `clone`.',
     points: ['..other takes the fields you did not write', 'a String field is moved, a number or bool is copied', 'write the field yourself with a clone, or read only the fields not moved'],
   },

@@ -72,7 +72,7 @@ fn main() {
     println!("{}", total);
 }
 `,
-      ask: 'The hook program with one change: `i32` became the alias `Score`, which is `u32`. What does this program do?',
+      ask: 'The input `oops` cannot be parsed as a number, so the loop takes the `continue` arm. What does this program print?',
       options: ['It prints 13', 'It does not compile: `continue` has no type', 'It prints 5', 'It prints 0'], answer: 0,
       say: 'The alias `Score` is the same type as `u32`. The word "oops" hits `continue`, which fits any type, so the loop skips it. 5 + 8 = 13.',
       twin: {
@@ -92,7 +92,7 @@ fn main() {
     println!("{}", total);
 }
 `,
-        ask: 'Different program, same rule: the alias is `i64` now, and the bad word is `x`. What does this program print?',
+        ask: 'The alias is `i64` now, and the bad word is `x`. What does this program print?',
         options: ['It prints 13', 'It prints 3', 'It prints 9', 'It does not compile: `continue` cannot be used with i64'], answer: 2,
         say: 'The alias `Level` is `i64`. `x` hits `continue`, which fits any type, so the loop skips it. 6 - 2 + 5 = 9.' } },
   ],

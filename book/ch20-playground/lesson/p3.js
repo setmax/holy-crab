@@ -102,7 +102,7 @@ fn main() {
     println!("{} {}", n, v);
 }
 `,
-      ask: 'This is the worked example with one change: the `unsafe` block around `abs(-7)` is gone. Does it compile?',
+      ask: 'The `abs` here is declared in an `extern "C"` block, and this call has no `unsafe` block. Does it compile?',
       options: ['It prints 7 1', 'It does not compile: calling an extern "C" function needs an unsafe block', 'It does not compile: `abs` takes an i32, so -7 is not allowed', 'It compiles and prints 7 0, because the static starts at zero'], answer: 1,
       say: 'The call to `abs` goes through an extern block, so it is one of the doors. Without `unsafe` the build stops with E0133. The `static mut` part is fine, because it still has its block.',
       twin: {
@@ -115,7 +115,7 @@ fn main() {
     println!("{}", v);
 }
 `,
-        ask: 'Different program, same rule. The static is written with no `unsafe` block. Does it compile?',
+        ask: 'The static is written with no `unsafe` block. Does it compile?',
         options: ['It prints 5', 'It does not compile: writing a static mut needs an unsafe block', 'It prints 0, because the write is ignored', 'It does not compile: a static mut must be a constant'], answer: 1,
         say: 'Writing `COUNTER = 5` is one of the doors. The read on the next line is inside `unsafe`, but the write above it is not. That is E0133.' } },
   ],
@@ -156,7 +156,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: name one call or one access in this part that needs `unsafe`, and say what you promise by writing it.',
+    ask: 'In your own words: name one call or one access that needs `unsafe`, such as calling a C function from an `extern "C"` block or reading a `static mut`. What do you promise by writing `unsafe`?',
     ref: 'A call to a C function declared in an extern "C" block needs an unsafe block. So does any read or write of a static mut. By writing unsafe, the programmer promises that the C code or the static is used correctly, because the compiler cannot check that part.',
     points: ['an extern "C" call needs an unsafe block', 'a static mut read or write needs an unsafe block', 'the programmer promises what the compiler cannot check'],
   },

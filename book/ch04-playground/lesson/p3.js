@@ -55,7 +55,7 @@ end of main                     b and d go out of scope                [a b c] a
   predict: [
     { id: 'q1', expect: 'E0382',
       code: W1.replace('println!("{} {}", b, d[0]);', 'println!("{} {}", a, d[0]);'),
-      ask: 'This is the worked example with one change: the `println!` now prints `a` instead of `b`. What happens?',
+      ask: 'What happens when it runs? Look at which name owns the text after `let b = a;`.',
       options: ['It prints `abc 1`, because `let b = a;` only copied the pointer', 'It prints `abc 1`, because `a` and `b` share the text', 'It does not compile: `a` was moved into `b`, so `a` cannot be used', 'It does not compile: `d[0]` cannot read a number from a `Vec`'], answer: 2,
       say: 'At `let b = a;` the text moved to `b`. Using `a` after that is an error, `E0382`: a moved value cannot be used.',
       twin: {
@@ -67,7 +67,7 @@ end of main                     b and d go out of scope                [a b c] a
     println!("{}", kept[0]);
 }
 `,
-        ask: 'Different program, same idea. `nums` hands its heap data to `kept`, and the program never uses `nums` again. What does it print?',
+        ask: 'What does the program print? Check which name is used after the line `let kept = nums;`.',
         options: ['It does not compile: `nums` cannot be pushed to', '`4`', 'It does not compile: `nums` is used after the move', 'It prints nothing, because the `Vec` is empty after the move'], answer: 1,
         say: 'The move gives the `Vec` to `kept`. `kept[0]` is the 4 that was pushed. Nothing uses `nums` after the move, so there is no error.' } },
     { id: 'q2', expect: { stdout: 'hi\nhi\n' },

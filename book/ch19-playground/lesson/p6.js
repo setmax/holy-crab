@@ -49,9 +49,9 @@ module.exports = {
     println!("done");
 }
 `,
-      ask: 'This version drops the `&` from the worked example, and the last line prints `done`. What does it print?',
+      ask: 'What does the program print? Look at what the `match` does to `name`, and what the last line prints.',
       options: ['hello Ana, then done', 'It does not compile: the match took the name, so nothing can follow it', 'hello Ana, then Some("Ana"), then done', 'done only: the match prints nothing when there is a name'], answer: 0,
-      say: 'Without the `&`, the arm takes the String out of `name` and gives it to `s`. The last line does not use `name`, so nothing is wrong. It prints "hello Ana", then "done". The `Some("Ana")` line is gone, because the last line no longer prints `name`.',
+      say: 'Without the `&`, the arm takes the String out of `name` and gives it to `s`. The last line does not use `name`, so nothing is wrong. It prints "hello Ana", then "done". The last line does not print `name`, so there is no `Some("Ana")` line.',
       twin: {
         id: 'q6t', text: true,
         code: r`// Version A
@@ -107,7 +107,7 @@ println!("{:?}", opt);`,
     ],
   },
   sum: {
-    ask: 'In your own words: when does `match opt` take the String out of `opt`, and when does `match &opt` leave it alone?',
+    ask: 'In your own words: An `Option<String>` named `opt` holds `Some(String)`. When does `match opt` move the String out of `opt`, and when does `match &opt` only borrow it, so `opt` stays whole?',
     ref: 'When the pattern names a String inside opt, like Some(s), and you match opt itself, the String moves into s, so opt is partly moved and cannot be used whole. When you match &opt, the match only borrows, s is a reference, and opt stays whole. A Copy payload like i32 is copied, so it does not move.',
     points: ['match opt moves the String out into s, so opt cannot be used whole after it', 'match &opt only borrows: s is a reference and opt stays usable', 'a Copy payload like i32 is copied, so there is no move'],
   },

@@ -54,9 +54,9 @@ let u = format!("{}{}", t, 1); t is only borrowed: u is "abc!1"
   predict: [
     { id: 'q1', expect: { stdout: 'tea time!!\none-two\none two\n' },
       code: W1.replace("s.push('!');", 's.push_str("!!");'),
-      ask: 'This is the worked example with one change: `s.push(\'!\')` is now `s.push_str("!!")`. What does the program print?',
+      ask: 'What does the program print? Check what `push_str` adds to the end of `s`.',
       options: ['`tea time!!`, then `one-two`, then `one two`', '`tea time!`, then `one-two`, then `one two`', 'It does not compile: `push_str` needs a `char`, not text', '`tea time!!`, then `one-two`, then a panic'], answer: 0,
-      say: '`push_str` adds the two `!` marks at the end, so the first line is `tea time!!`. The `format!` line and the last line are the same as before, because `format!` only borrows `a` and `b`.',
+      say: '`push_str` adds the two `!` marks at the end, so the first line is `tea time!!`. The `format!` line and the last line print the same text as without `push_str`, because `format!` only borrows `a` and `b`.',
       twin: {
         id: 'q1t', expect: { stdout: '[Examples]\nExamples\n' },
         code: r`fn main() {
@@ -68,7 +68,7 @@ let u = format!("{}{}", t, 1); t is only borrowed: u is "abc!1"
     println!("{}", title);
 }
 `,
-        ask: 'Different program, same idea. What does it print?',
+        ask: 'What does the program print? Think about whether `format!` takes `title` away or only reads it.',
         options: ['`[Ex]`, then `Examples`', '`Examples`, then `[Examples]`', '`[Examples]`, then `Examples`', 'It does not compile: `format!` moves `title`'], answer: 2,
         say: '`title` becomes `Examples`. `format!` builds `[Examples]` and only borrows `title`, so `title` is still there for the last line.' } },
     { id: 'q2', text: true,

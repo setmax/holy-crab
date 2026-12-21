@@ -98,7 +98,7 @@ fn main() {
     println!("{}", r.area());
 }
 `,
-      ask: 'This is the worked example with one change: the first `println!` builds a new square of side 4 and calls `area` on it. Follow each call. What does the program print?',
+      ask: 'The first `println!` builds a square of side 4 and calls `area` on it. Follow each call. What does the program print?',
       options: ['`9` and then `16`', '`16` and then `9`', '`16` and then `16`', 'It does not compile: `Rectangle::square(4)` needs a value before `.area()`'], answer: 1,
       say: '`Rectangle::square(4)` builds a square of side 4, and its `area` is 16. The second line uses `r`, the square of side 3, so it prints 9.',
       twin: {
@@ -123,7 +123,7 @@ fn main() {
     println!("{}", Counter::start(4).double());
 }
 `,
-        ask: 'Different struct, same rule. `Counter::start(4)` builds a value, and `.double()` runs on it. What does the program print?',
+        ask: '`Counter::start(4)` builds a value, and `.double()` runs on it. What does the program print?',
         options: ['It does not compile: `Counter::start(4).double()` is not allowed', '`10` and then `5`', '`10` and then `8`', '`8` and then `10`'], answer: 2,
         say: '`c` holds 5, so `c.double()` prints 10. `Counter::start(4)` builds a counter with 4, so `.double()` on it prints 8.' } },
     { id: 'q2', text: true,

@@ -84,7 +84,7 @@ fn main() {
     println!("{}", u.email);
 }
 `,
-      ask: 'This is the worked example with one change: `main` reads `u.email` after the call. Follow `u` through the line `u.into_name()`. What happens?',
+      ask: '`main` reads `u.email` after the call. Follow `u` through the line `u.into_name()`. What happens?',
       options: ['It prints `ana` and then `ana@mail.com`', 'It prints `ana` and then nothing, because `email` was cleared', 'It does not compile: `u` was moved into `into_name`, so `u.email` cannot be read', 'It prints `ana` twice'], answer: 2,
       say: '`u.into_name()` moves the whole `u` into the method. Reading `u.email` after that line uses a value that was moved, so the build stops.',
       twin: {
@@ -106,7 +106,7 @@ fn main() {
     println!("{} {}", b, c.year);
 }
 `,
-        ask: 'Different struct, same rule. `c.into_brand()` takes the whole `c`. What happens with the last line?',
+        ask: '`c.into_brand()` takes the whole `c`. What happens with the last line?',
         options: ['It does not compile: `c` was moved into `into_brand`, so `c.year` cannot be read', 'It prints `Ford 2015`', 'It prints `Ford 0`', 'It prints `Ford` and then `2015`'], answer: 0,
         say: '`c.into_brand()` moves the whole `c`. The `year` is a number that would be copied, but the value it belongs to was already moved, so `c.year` on the last line fails to compile.' } },
     { id: 'q2', text: true,
@@ -157,7 +157,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what happens to `u` after `u.into_name()`, and why can a `&self` method not return `self.name`?',
+    ask: 'In your own words: a struct `User` has a `String` field `name`. The method `into_name(self)` takes the whole `User` and returns `self.name`. What happens to `u` after `u.into_name()`? Why can a method with `&self` not return `self.name`?',
     ref: '`u.into_name()` moves the whole `u` into the method, so `u` cannot be used after that line. A `&self` method only borrows the value, so it cannot move a `String` field out; it can return a `clone` of the field instead.',
     points: ['the whole value moves into a method that takes self', 'after that call the variable cannot be used (E0382)', 'a &self method only borrows, so a String field cannot leave (E0507); clone it instead'],
   },

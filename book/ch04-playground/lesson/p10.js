@@ -59,7 +59,7 @@ println!("{}", &text[6..11]);            unchanged                  prints world
   predict: [
     { id: 'q1', expect: { stdout: 'hello\nlo wo\n' },
       code: W1.replace('&text[6..11]', '&text[3..8]'),
-      ask: 'This is the worked example with one change: the last slice is now `&text[3..8]`. What does the program print? {{early:vec-api}}',
+      ask: 'What does the program print? Positions start at 0, and a slice stops before its end number. {{early:vec-api}}',
       options: ['`hello` and then `world`', '`hello` and then `lo wo`', '`hello` and then `ello w`', 'It does not compile: a slice cannot start in the middle of a String'], answer: 1,
       say: 'Position 3 is the second `l`, and position 8 is the `r`, so the slice stops before it. That gives `lo wo`.',
       twin: {
@@ -71,7 +71,7 @@ println!("{}", &text[6..11]);            unchanged                  prints world
     println!("{} {}", a, b);
 }
 `,
-        ask: 'Different program, same idea. Two slices look into one String. What does the program print?',
+        ask: 'What does the program print? Count the positions in `s` from 0, and check where each slice stops.',
         options: ['`rust fun`', '`rust is`', '`rust f`', 'It does not compile: two slices of one String are not allowed'], answer: 0,
         say: 'Both slices only look at `s`. Positions 0 to 4 give `rust`, and positions 8 to 11 give `fun`. Two looks at the same data are fine.' } },
     { id: 'q2', expect: 'E0502',

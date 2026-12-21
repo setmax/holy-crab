@@ -70,7 +70,7 @@ fn main() {
     println!("done");
 }
 `,
-      ask: 'This is the worked example with one change: the second call uses 150 instead of 200. What happens?',
+      ask: 'What happens when this program runs? Check whether `age > 150` is true when age is 150.',
       options: ['It panics on the second call and exits with status 101', 'It prints `age ok: 30`, `age ok: 150` and `done`, and exits with status 0', 'It prints `age ok: 30`, then panics, and `done` never prints', 'It does not compile: 150 is too big for a `u32`'], answer: 1,
       say: 'The test is `age > 150`. 150 is not more than 150, so the `panic!` is skipped. Both calls print, `done` prints, and the program ends normally.',
       twin: {
@@ -82,7 +82,7 @@ fn main() {
     println!("last: {}", scores[last]);
 }
 `,
-        ask: 'Different program, same idea. `last` is the length, not the last place. What happens?',
+        ask: 'What happens when this program runs? Look at what `len()` returns, and which places `scores` really has.',
         options: ['It prints both lines, and the second one shows 90', 'It prints `first: 70`, then panics with an "index out of bounds" message', 'It does not compile: the compiler sees that the index is too big', 'It prints `first: 70`, then prints 0 for the missing score'], answer: 1,
         say: 'The first line is fine. `last` is 3, but the places are 0, 1 and 2, so `scores[last]` panics. The number comes from `len()` at run time, so the compiler cannot see the mistake before the program runs.' } },
     { id: 'q2', text: true,

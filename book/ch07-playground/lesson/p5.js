@@ -72,7 +72,7 @@ fn main() {
     println!("{}", shop::cost());
 }
 `,
-      ask: 'This is the worked example with one change: the re-export now uses `as cost`, and `main` calls `shop::cost()`. What does it print?',
+      ask: '`shop` re-exports `price` with `as cost`, and `main` calls `shop::cost()`. What does it print?',
       options: ['It does not compile: `cost` is not a function', 'It does not compile: `price` is still needed as the name', 'It prints nothing, because `as` only renames the code', 'It prints 20'], answer: 3,
       say: '`as cost` gives the re-export a new name, and `shop::cost()` reaches the same function. The name `price` is no longer in `shop`, and the function still returns 20.',
       twin: {
@@ -97,7 +97,7 @@ fn main() {
     println!("{}", bank::tax() + bank::fee());
 }
 `,
-        ask: 'Different program, same rule. `main` calls two re-exported functions. What does it print?',
+        ask: '`main` calls two re-exported functions. What does it print?',
         options: ['3, then 5', '3, then 2', '3, then 3', 'It does not compile: `ledger` is private, so `bank` cannot reach `fee`'], answer: 0,
         say: '`fee` is 3. `tax` is 2, and `tax() + fee()` is 2 + 3 = 5. Both re-exports are public, so the calls compile even though `ledger` has no `pub`.' } },
     { id: 'q2', text: true,

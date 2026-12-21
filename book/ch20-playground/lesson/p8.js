@@ -79,13 +79,13 @@ fn main() {
     println!("{}", weigh(k));
 }
 `,
-        ask: 'Different newtypes, same question. Does it compile?',
+        ask: 'Does it compile?',
         options: ['It prints 2', 'It prints 2000', 'It does not compile: expected Grams, found Kilograms', 'It does not compile: Kilograms has no field 0'], answer: 2,
         say: 'Kilograms and Grams are two types, even though each holds one u32. The compiler does not turn one into the other, so the call is E0308.' } },
     { id: 'q2', text: true,
       code: '',
-      ask: 'Which two uses of a newtype does this part show?',
-      options: ['It gives a type you did not write a trait of your own, and it keeps two values with the same inner type apart', 'It makes the inner Vec read-only, so the wrapper cannot change it', 'It turns the Vec into a reference, so no copy of the list is ever made', 'It lets you skip the orphan rule by writing a second Display impl for Vec'], answer: 0,
+      ask: 'What are the two main uses of a newtype?',
+      options: ['It lets you write a trait for a type you did not write, and it keeps two values with the same inner type apart', 'It makes the inner Vec read-only, so the wrapper cannot change it', 'It turns the Vec into a reference, so no copy of the list is ever made', 'It lets you skip the orphan rule by writing a second Display impl for Vec'], answer: 0,
       say: 'A newtype lets you write a trait for a type you did not write, by wrapping it. It also keeps two types apart, so a Meters cannot pass as Millimeters.' },
   ],
   rules: [

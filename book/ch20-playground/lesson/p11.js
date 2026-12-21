@@ -84,7 +84,7 @@ fn main() {
     println!("{}", apply(|n| n * k, 5));
 }
 `,
-      ask: 'This is the worked example with one change: the closure now uses `k`, a variable from outside it. Does it compile?',
+      ask: 'The function `apply` takes a plain `fn(i32) -> i32`. The closure `|n| n * k` uses `k`, a variable from outside it. Does it compile?',
       options: ['It prints 15', 'It does not compile: a closure that uses an outside variable cannot be passed as a fn pointer', 'It does not compile: `k` must be declared `mut`', 'It compiles, and `k` is copied into the fn pointer'], answer: 1,
       say: 'A fn pointer has nowhere to keep `k`, so only a closure that uses nothing from outside can become one. The compiler stops with E0308, a type mismatch.',
       twin: {
@@ -98,7 +98,7 @@ fn main() {
     println!("{}", run(|b| b + offset, 4));
 }
 `,
-        ask: 'Different program, same rule. Does it compile?',
+        ask: 'Does it compile?',
         options: ['It prints 5', 'It does not compile: the closure uses `offset` from outside, so it cannot be a fn pointer', 'It prints 4', 'It does not compile: `b + offset` needs a `&` before `offset`'], answer: 1,
         say: 'The closure reads `offset` from outside, so it does not fit `fn(u8) -> u8`. That is E0308 again. Give `offset` a value inside the closure, or pass a plain function, and it fits.' } },
     { id: 'q2', text: true,
@@ -145,7 +145,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: why can `apply(|n| n * 10, 5)` work, but not `apply(|n| n * k, 5)` when `k` is a variable outside the closure?',
+    ask: 'In your own words: A function `apply` takes a plain function pointer `fn(i32) -> i32` and a number. `apply(|n| n * 10, 5)` works, but `apply(|n| n * k, 5)` fails when `k` is a variable outside the closure. Why?',
     ref: 'A fn pointer holds only a function address, so a closure can fit only if it keeps nothing from outside. `|n| n * 10` uses no outside variable, so the compiler turns it into a plain function. `|n| n * k` needs `k`, and a fn pointer has nowhere to keep it, so the compiler stops with E0308.',
     points: ['a fn pointer holds only a function address', 'a closure fits only if it uses nothing from outside', 'the closure that uses k has nowhere to keep k, so it fails with E0308'],
   },

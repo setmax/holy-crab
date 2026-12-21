@@ -68,7 +68,7 @@ ages.get("Cy")      None
   predict: [
     { id: 'q1', expect: { stdout: 'no Blue score\nno Green score\ntotal: 80\nplayers: 2\n' },
       code: W1.replace('scores.get("Blue")', 'scores.get("blue")'),
-      ask: 'This is the worked example with one change: the first `get` now asks for `"blue"` in lower case. What does the program print?',
+      ask: 'What does the program print? Compare the key in the first `get` with the keys that were inserted.',
       options: ['It prints `Blue: 50`, then `no Green score`, `total: 80` and `players: 2`', 'It does not compile: `get` needs a `String` key, not a `&str`', 'It prints `no Blue score`, then `no Green score`, `total: 80` and `players: 2`', 'It panics, because `blue` is not a key in the map'], answer: 2,
       say: 'Keys are compared exactly, so `"blue"` is not `"Blue"`. The first `match` takes its `None` arm. The total is still 80, and there are still 2 players.',
       twin: {
@@ -91,7 +91,7 @@ fn main() {
     println!("sum: {}", sum);
 }
 `,
-        ask: 'Different map, same idea: one lookup and a sum over the values. What does the program print?',
+        ask: 'One lookup and a sum over the values. What does the program print?',
         options: ['`cup: 4`, then `sum: 15`', '`cup: 9`, then `sum: 9`', 'It does not compile: `ink` and `pen` need `&str` keys', '`cup: 9`, then `sum: 15`'], answer: 3,
         say: 'The lookup for `"cup"` finds 9. The loop adds all three values, 4 + 9 + 2 = 15, and the order of the loop does not change the sum.' } },
     { id: 'q2', text: true,

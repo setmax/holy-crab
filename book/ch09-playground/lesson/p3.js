@@ -61,7 +61,7 @@ fn main() {
     println!("done");
 }
 `,
-      ask: 'This is the worked example with one change: `bad.expect("the age must be a number")` is now `bad.unwrap()`. What does the error output say, and what is the exit status?',
+      ask: 'What does the error output say, and what is the exit status? Look at the call on `bad`.',
       options: ['It does not compile: `unwrap` cannot be used on a `Result`', 'The error output is empty, and the exit status is 0', 'The error output says "called `Result::unwrap()` on an `Err` value", and the exit status is 101', 'The error output says "the age must be a number", and the exit status is 101'], answer: 2,
       say: '`unwrap` has no text of its own, so Rust writes its own message. Only `expect` adds your text. Both stop the program with status 101.',
       twin: {
@@ -73,7 +73,7 @@ fn main() {
     println!("end");
 }
 `,
-        ask: 'Different program, same idea. Both values are `Some`, so `unwrap` takes each value out. What does the program print?',
+        ask: 'What does the program print, and does it panic? Look at what `unwrap` does with each `Some`.',
         options: ['It prints `10` and then `end`', 'It panics at once, because `unwrap` always panics', 'It does not compile: `unwrap` needs a `Result`', 'It prints `7`, then panics on `b`'], answer: 0,
         say: 'On a `Some` the value is taken out and nothing panics. `a` is 7 and `b` is 3, so the sum is 10. Then `end` prints.' } },
     { id: 'q2', text: true,

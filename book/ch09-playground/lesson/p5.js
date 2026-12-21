@@ -105,7 +105,7 @@ fn main() {
     }
 }
 `,
-      ask: 'This is the worked example with one change: the third call is now `add_positive("-4", "x")`. What does the third line print?',
+      ask: 'What does the third line print? Look at the order of the two parses and the check in `add_positive`.',
       options: ['error: negative number, because the check runs first', 'error: invalid digit found in string, because `b` is parsed before the check runs', 'It does not compile: a String error cannot go into a Box<dyn Error>', 'It panics on the parse of "-4"'], answer: 1,
       say: 'The two parses come first. "x" fails on the second parse, so the function returns at once. The check on the sum never runs, and the message is the parse error.',
       twin: {
@@ -120,7 +120,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 `,
-        ask: 'Different program, same idea. `main` itself returns `Result<(), Box<dyn Error>>`, so it can use `?`. What does the program print to the normal output, and does the second `println!` run?',
+        ask: 'What does the program print to the normal output, and does the second `println!` run? Look at the `?` on each parse.',
         options: ['n is 12, then m is 12 too, and the exit status is 0', 'n is 12, then it stops: the error goes to the error output and the exit status is 1', 'It does not compile: main cannot use `?`', 'It prints nothing, because the error is found before the first line'], answer: 1,
         say: 'The first parse works and prints `n is 12`. The second parse fails, so `?` returns the error from `main`. The second `println!` does not run. Rust prints the error to the error output and ends with status 1.' } },
     { id: 'q2', text: true,

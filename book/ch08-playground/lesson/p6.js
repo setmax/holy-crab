@@ -66,7 +66,7 @@ counts.get("blue")      None
   predict: [
     { id: 'q1', expect: { stdout: 'a: 12\nb: 11\n' },
       code: W1.replace('or_insert(0)', 'or_insert(10)'),
-      ask: 'This is the worked example with one change: `or_insert` now starts a new key at 10. What does the program print?',
+      ask: 'What does the program print? Look at the start value that `or_insert` uses for a new key, then count each word.',
       options: ['It prints `a: 2` and `b: 1`, because the start value is not used', 'It prints `a: 12` and `b: 11`', 'It does not compile: `or_insert` needs 0, not 10', 'It prints `a: 11` and `b: 11`, because only the first insert uses the start value'], answer: 1,
       say: 'The first `a` starts at 10 and becomes 11. The second `a` finds the key, keeps 11, and adds one more, so it is 12. The first `b` starts at 10 and becomes 11.',
       twin: {
@@ -90,7 +90,7 @@ fn main() {
     }
 }
 `,
-        ask: 'Different text, same counter. What does the program print?',
+        ask: 'What does the program print?',
         options: ['`fig: 2` and `kiwi: 1`, because the last `fig` is not counted', '`fig: 3` and `kiwi: 0`, because `kiwi` is never added', '`fig: 3` and `kiwi: 1`', 'It does not compile: `seen.entry` cannot take a `String`'], answer: 2,
         say: 'Each `fig` finds or makes the key and adds one, so `fig` gets 3. `kiwi` is added once, so it gets 1.' } },
     { id: 'q2', text: true,
@@ -140,7 +140,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: what does `entry(key).or_insert(0)` give back, and why do you write `*count += 1` and not `count += 1`?',
+    ask: 'In your own words: `counts` is a `HashMap` that maps each word to its count. What does `counts.entry(word).or_insert(0)` give back, and why do you write `*count += 1` and not `count += 1`?',
     ref: '`entry(key).or_insert(0)` puts 0 in when the key is missing, and it keeps the old value when the key is there. It gives back a `&mut` reference to the value. You write `*count += 1` because `count` is that reference, and the star reaches the number inside the map.',
     points: ['or_insert puts the value in only when the key is missing', 'or_insert gives back a &mut reference to the value', '*count reaches the number, so += works'],
   },

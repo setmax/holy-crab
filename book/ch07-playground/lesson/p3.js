@@ -102,7 +102,7 @@ fn main() {
     println!("{}", meal.seasonal_fruit);
 }
 `,
-      ask: 'This is the worked example with one change: `meal.fruit()` became `meal.seasonal_fruit`. Does it compile?',
+      ask: 'The last line of `main` reads `meal.seasonal_fruit`. Does it compile?',
       options: ['It prints rye, then stops at run time because the fruit is missing', 'It does not compile: `seasonal_fruit` is private, so `main` cannot read it', 'It prints rye and peach, because a struct field is always readable from `main`', 'It does not compile: `toast` is public, so the whole struct is private'], answer: 1,
       say: 'The field `seasonal_fruit` has no `pub`, and `main` is outside `front`. The build stops with E0616. The `pub` on `toast` does not change that.',
       twin: {
@@ -126,7 +126,7 @@ fn main() {
     println!("{}", t.cost);
 }
 `,
-        ask: 'Different program, same rule. `main` reads two fields of a `Ticket`. Does it compile?',
+        ask: '`main` reads two fields of a `Ticket`. Does it compile?',
         options: ['It prints 7 and then 12', 'It prints 7, then stops at run time because `cost` is private', 'It does not compile: `cost` is private, so `main` cannot read it', 'It does not compile: `new` has no `self`, so `main` cannot call it'], answer: 2,
         say: '`number` has `pub`, but `cost` does not. `main` reads `cost` on the last line, so the build stops with E0616. `new` is a `pub fn`, so calling it is fine.' } },
     { id: 'q2', text: true,
@@ -183,7 +183,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: why can `main` read `meal.toast` but not `meal.seasonal_fruit`, and what is one way to let `main` read the fruit?',
+    ask: 'In your own words: in module `front`, the struct `Breakfast` has `pub toast` and a private `seasonal_fruit`. Why can `main`, outside `front`, read `meal.toast` but not `meal.seasonal_fruit`? Name one way to let `main` read the fruit.',
     ref: 'A `pub struct` opens only the name of the struct. Each field has its own privacy: `toast` has `pub`, so `main` can read it, and `seasonal_fruit` has none, so it is private. To let `main` read the fruit, add a `pub fn` inside the module that returns the field, or put `pub` on the field.',
     points: ['pub on the struct does not open its fields', 'each field is private unless it has its own pub', 'a pub fn inside the module can hand out a private field'],
   },

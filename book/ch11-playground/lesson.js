@@ -305,7 +305,7 @@ mod tests {
       ],
     },
     sum: {
-      ask: 'In your own words: the compiler accepted a wrong function. What does a test add, how does a test fail, and what happens to the other tests when one fails?',
+      ask: 'In your own words: the compiler accepted a function `add_two` that gives a wrong answer. What does a test add, how does a test fail, and what happens to the other tests when one fails?',
       ref: 'The compiler checks types and borrows, [[not what the code means]], so a wrong answer can compile. A test is a function marked `#[test]` that checks a result. It fails when it panics, for example through `assert_eq!`. The other tests still run, and the report counts passed and failed.',
       points: ['the compiler checks types, a test checks the answer', 'a test fails by panicking (`#[test]` marks it)', 'one failure does not stop the other tests'],
     },
@@ -1186,7 +1186,7 @@ mod tests {
     }
 }
 `,
-          ask: '{{early:static-item}} Now there are four tests and one shared counter. The run is the default one, all tests at the same time. How many tests fail?',
+          ask: '{{early:static-item}} The file has one shared counter, `NEXT`, and four tests. Each test checks that `ticket()` returns 1. The run is the default one, all tests at the same time. How many tests fail?',
           options: [
             'None: each test passes when it runs alone',
             'One: only the last test in the file fails',
@@ -1589,7 +1589,7 @@ mod outside_tests {
     }
 }
 `,
-          ask: 'Now the test module sits inside `math` and starts with `use super::*;`. The file is built with `cargo test`. What is the summary?',
+          ask: 'The test module sits inside `math` and starts with `use super::*;`. The file is built with `cargo test`. What is the summary?',
           options: [
             '0 passed; 2 failed',
             'It does not build: `double` is private (E0603)',
@@ -1773,7 +1773,7 @@ fn square_is_nine() {
     assert_eq!(shapes::helpers::nine(), square(3));
 }
 `,
-          ask: 'Now the `pub` module `helpers` has no `#[cfg(test)]`. The test file in `tests` uses it. What is the summary?',
+          ask: 'The `pub` module `helpers` has no `#[cfg(test)]`. The test file in `tests` uses it. What is the summary?',
           options: [
             '0 passed; 1 failed',
             '1 passed; 0 failed',

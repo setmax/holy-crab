@@ -224,7 +224,7 @@ fn main() {
     ],
   },
   sum: {
-    ask: 'In your own words: how does the post decide what content to show, and what does as_ref do?',
+    ask: 'In your own words: A blog `Post` asks its state for `content()`. The trait has a default `content` that returns an empty string, and only the `Published` state overrides it. What does `as_ref()` do to the `Option` field, without moving it?',
     ref: 'The post does not check its own state. It asks the state object: the trait has a default content method that gives an empty string, and only the Published state overrides it to give the text. So a draft and a post in review show nothing, and a published post shows its text. as_ref turns the Option field into an Option holding a reference, so the state can be read without moving it out.',
     points: ['the post asks the state; the state decides what to show', 'a default method gives the empty string, only Published overrides it', 'as_ref borrows the inside of the Option, so nothing is moved'],
   },
