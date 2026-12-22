@@ -90,14 +90,17 @@ async function stepBuilds(list) {
     if (r.code !== 0) continue;
     const page = pageOf(r.dir);
     if (!fs.existsSync(r.out) || !page) { console.log(`     skip  ${r.dir}: no page to compare`); continue; }
-    const bare = (b) => b.toString('utf8').replace(/"(out|err|stdout|stderr)":"(?:[^"\\]|\\.)*"/g, '"$1":""');
+    // build noise, never an error: random temp folder in a rustc message (ch11 page), order of "test ... ok" lines, program count of a cold rustc cache (ch11, ch12, ch14)
+    const bare = (b) => b.toString('utf8').replace(/"(out|err|stdout|stderr)":"(?:[^"\\]|\\.)*"/g, '"$1":""')
+      .replace(/\/ch\d\d-\w{6}\/p-\w{6}\//g, '/chNN/p/')
+      .replace(/"programs":\d+/, '"programs":0')
+      .replace(/(?:^test .+ \.\.\. \w+\n)+/gm, (m) => m.split('\n').sort().join('\n'));
     const compare = (label, freshFile, oldFile, rebuild) => {
       if (!fs.existsSync(freshFile) || !oldFile) { record(2, `${r.dir.replace('-playground', '')} ${label}`, false, `no file to compare (run: ${rebuild})`); return; }
       const fresh = fs.readFileSync(freshFile), old = fs.readFileSync(oldFile);
       let same = fresh.equals(old), note = '';
       if (!same) {
-        // test programs run in parallel, so the ORDER of lines in some compiler/test output changes from build to build: compare again without those texts
-        if (bare(fresh) === bare(old)) { same = true; note = '(only the order of lines in test output differs: tests run in parallel)'; }
+        if (bare(fresh) === bare(old)) { same = true; note = '(only build noise differs: test order, temp folder name or program count)'; }
       }
       record(2, `${r.dir.replace('-playground', '')} ${label}`, same, same ? note : `the file differs from a fresh build: ${path.relative(BOOK, oldFile)} (rebuild with: ${rebuild})`);
     };
