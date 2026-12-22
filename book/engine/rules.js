@@ -218,7 +218,7 @@
 
   // input: {part, stage 0..4, practical, openGotchas [keys 'pid:qid'], failedNow ['bug','ex:0'], seen [refs], exam [questions]}.
   // Returns [{type: look|question|bug|exercise|words, ref, minutes, gk?, level?}]. Pure and deterministic.
-  // Refs: 'look', 'predict:<id>', 'twin:<id>' (the twin of predict <id>), 'bug', 'ex:<i>', 'words', 'exam:<id>'.
+  // Refs: 'look', 'predict:<id>', 'twin:<id>' (the twin of predict <id>), 'bug', 'ex:<slot>' (the exercise's permanent number, engine/progress-keys.js), 'words', 'exam:<id>'.
   // `gk` = the Gotchas key a wrong answer is saved under (a twin shares the key of its predict card).
   function pickColdCards(input) {
     const inp = input || {};
@@ -227,6 +227,7 @@
     const pid = String(part.id || '');
     const predict = Array.isArray(part.predict) ? part.predict : [];
     const exs = Array.isArray(part.ex) ? part.ex : [];
+    const exRef = (i) => 'ex:' + (exs[i].slot != null ? exs[i].slot : i);
     const exam = (Array.isArray(inp.exam) ? inp.exam : []).filter((q) => q && q.id && Array.isArray(q.options));
     const open = new Set(inp.openGotchas || []);
     const failed = new Set(inp.failedNow || []);
@@ -239,13 +240,13 @@
     const bugCard = () => (part.bug ? { type: 'bug', ref: 'bug', gk: pid + ':' + part.bug.id, minutes: M.bug } : null);
     const wordsCard = () => (part.sum ? { type: 'words', ref: 'words', minutes: M.words } : null);
     const examCard = (q) => ({ type: 'question', ref: 'exam:' + q.id, gk: 'exam:' + q.id, minutes: M.question });
-    const exCard = (i) => { const level = exs[i].level || 'medium'; return { type: 'exercise', ref: 'ex:' + i, level, minutes: M[level] || M.medium }; };
+    const exCard = (i) => { const level = exs[i].level || 'medium'; return { type: 'exercise', ref: exRef(i), level, minutes: M[level] || M.medium }; };
     // The next exercise at the wanted level (an unseen one first); a later level only when the wanted one is missing.
     const pickEx = (order) => {
       for (const lv of order) {
         const at = [];
-        exs.forEach((x, i) => { if ((x.level || 'medium') === lv && !have.has('ex:' + i)) at.push(i); });
-        if (at.length) return at.find((i) => !seen.has('ex:' + i)) ?? at[0];
+        exs.forEach((x, i) => { if ((x.level || 'medium') === lv && !have.has(exRef(i))) at.push(i); });
+        if (at.length) return at.find((i) => !seen.has(exRef(i))) ?? at[0];
       }
       return -1;
     };
@@ -266,7 +267,7 @@
     for (const q of predict) if (open.has(pid + ':' + q.id)) mistakes.push(qCard(q, pickVariant(q, qHist[pid + ':' + q.id]).ref === 'twin'));
     if (part.bug && open.has(pid + ':' + part.bug.id)) mistakes.push(bugCard());
     if (failed.has('bug') && part.bug) mistakes.push(bugCard());
-    exs.forEach((x, i) => { if (failed.has('ex:' + i)) mistakes.push(exCard(i)); });
+    exs.forEach((x, i) => { if (failed.has(exRef(i))) mistakes.push(exCard(i)); });
     for (const q of exam) if (open.has('exam:' + q.id)) mistakes.push(examCard(q)); // a missed chapter-exam question comes back in this chapter's reviews
     for (const m of mistakes.slice(0, COLD.MISTAKE_CAP)) push(m);
 

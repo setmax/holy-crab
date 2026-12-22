@@ -3,6 +3,7 @@
 //   BOOK_STATE  optional: folder for learn-dev.json / learn-planner.json (default book/runner/state)
 //   PORT        default 3000; always bound to 127.0.0.1
 //   BOOK_BACKUPS folder for the automatic daily backup (default <state>/backups; "off" disables it)
+//   BOOK_UPDATE_CHECK "off" = never ask GitHub if a new version is out (also a switch in Settings)
 //   TOPIC_ROOTS comma list of folders inside BOOK_DATA that hold topics (default: the folders of BOOK_DATA itself)
 // "Why was I wrong?" needs a model: add one on http://127.0.0.1:<PORT>/learn/settings (keys stay in <BOOK_STATE>/ai-settings.json).
 import http from "node:http";
@@ -25,6 +26,7 @@ const ctx = {
   STATE_DIR: process.env.BOOK_STATE ? path.resolve(process.env.BOOK_STATE) : undefined,
   // automatic backup: one file a day, newest 14 kept. BOOK_BACKUPS=off turns it off; default is a folder next to the runner state.
   BACKUP_DIR: process.env.BOOK_BACKUPS === "off" ? "" : path.resolve(process.env.BOOK_BACKUPS || path.join(process.env.BOOK_STATE || path.join(path.dirname(fileURLToPath(import.meta.url)), "state"), "backups")),
+  UPDATE_CHECK: process.env.BOOK_UPDATE_CHECK !== "off",
   envGet: (k, d) => process.env[k] ?? d,
 };
 

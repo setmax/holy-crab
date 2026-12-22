@@ -162,6 +162,14 @@ test('difficulty ramp: easy exercise early, hard exercise late; medium wanted fi
   assert.ok(!R.pickColdCards({ part: p, stage: 3, exam }).some((c) => c.type === 'words'));
 });
 
+test('an exercise is named by its permanent slot, not by its place in the list', () => {
+  const p = mk({ ex: [{ level: 'easy', slot: 2 }, { level: 'easy', slot: 0 }, { level: 'hard', slot: 1 }] }); // slot 2 was added in front later
+  const ex = (o) => R.pickColdCards({ part: p, stage: 1, exam, ...o }).filter((c) => c.type === 'exercise').map((c) => c.ref);
+  assert.deepStrictEqual(ex({}), ['ex:2']);
+  assert.deepStrictEqual(ex({ seen: ['ex:2'] }), ['ex:0']);
+  assert.ok(ex({ failedNow: ['ex:1'] }).includes('ex:1'));
+});
+
 test('a practical chapter adds one more medium/hard exercise from Day 3 (and one fewer question), never on Day 1', () => {
   const p = mk({ ex: [{ level: 'easy' }, { level: 'medium' }, { level: 'hard' }] });
   const count = (stage, practical) => R.pickColdCards({ part: p, stage, practical, exam }).filter((c) => c.type === 'exercise').length;

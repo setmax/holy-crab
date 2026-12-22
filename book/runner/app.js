@@ -1,6 +1,7 @@
 // Holy Crab app shell (local book, one person, no login): the top bar (crab + wordmark, search, theme) and the left rail.
 // Same look as the chapter pages. The pages that use it: Today (/), Learn (/learn), Practice (/practice), Settings (/learn/settings), Donate (/donate).
-// Search reads /api/learn/overview (the chapters the runner already lists). No external request.
+// Search reads /api/learn/overview (the chapters the runner already lists). No external request: the "new version" bar asks the runner,
+// and the runner (version.js) asks GitHub once a day.
 (function () {
   const THEMES = ['system', 'light', 'dark'];
   const ICONS = {
@@ -231,10 +232,29 @@
     try { const mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', paintThemeButton); } catch { /* ignore */ }
   }
 
+  // A new version of the book is out: one bar at the top of the app pages (never inside a chapter). "Not now" hides it until the next version.
+  function paintUpdate(v) {
+    const old = document.getElementById('update-bar');
+    if (old) old.remove();
+    const wrap = document.querySelector('main.wrap');
+    if (!wrap || !v || !v.newer || v.hidden || active(location.pathname) === 'settings') return; // Settings has its own section
+    const bar = document.createElement('section');
+    bar.id = 'update-bar'; bar.className = 'update-bar'; bar.setAttribute('aria-label', 'New version');
+    bar.innerHTML = `<div><b>Holy Crab ${esc(v.latest.version)} is out.</b> <span>You have ${esc(v.version)}. Your progress stays.</span></div>
+      <div class="hrow"><a class="btn small-btn" href="/learn/settings#updates">What is new and how to update</a><button class="btn ghost small-btn" type="button">Not now</button></div>`;
+    bar.querySelector('button').addEventListener('click', () => { bar.remove(); api('/api/learn/version', { method: 'POST', body: { hide: v.latest.version } }).catch(() => { /* it comes back on the next page */ }); });
+    wrap.prepend(bar);
+  }
+  function askVersion() {
+    const get = () => api('/api/learn/version').then((v) => { paintUpdate(v); return v; });
+    get().then((v) => { if (v.checking) setTimeout(() => { get().catch(() => {}); }, 4000); }).catch(() => { /* an older runner, or none: no bar */ });
+  }
+
   applyTheme();
   setTabIcon();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', shell);
-  else shell();
+  const boot = () => { shell(); askVersion(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 
 
   // ---- numbers about the learner (GET /api/learn/stats), shared by Today and the Stats page. Pure string builders; every label goes through esc().

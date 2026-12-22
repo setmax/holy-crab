@@ -4,6 +4,7 @@
 //   node start.js --notes <dir>   use another folder      (or BOOK_NOTES=<dir>)
 //   node start.js --port 3000     (or PORT=3000)          always bound to 127.0.0.1
 //   node start.js --backups <dir>  where the automatic daily backup goes (or BOOK_BACKUPS=<dir>; default ./my-backups; BOOK_BACKUPS=off)
+//   node start.js --update        get the newest version (it makes a backup first); --undo-update goes back
 // First run: it creates the notes folders and copies the built chapter pages in. Needs Node 22+ and Rust (rustup.rs).
 'use strict';
 const fs = require('fs');
@@ -19,6 +20,15 @@ if (Number(process.versions.node.split('.')[0]) < 22) {
   console.error(`Node 22 or newer is needed (you have ${process.versions.node}). Get it from https://nodejs.org`);
   process.exit(1);
 }
+const update = require('./book/tools/update.js');
+if (argv.includes('--update') || argv.includes('--undo-update')) {
+  update.run(ROOT, argv).then((code) => { process.exitCode = code; });
+  return;
+}
+try {
+  const left = update.recover(ROOT); // an update that was interrupted: the old files are put back first
+  if (left) console.warn(left);
+} catch (e) { console.error(e.message); process.exit(1); }
 if (!fs.existsSync(path.join(BOOK, 'dist', 'data'))) {
   console.error('The built chapters are missing (book/dist). Build them first: node book/tools/check-all.js --fast --no-ui');
   console.error('(or use a release that already contains book/dist)');
@@ -63,6 +73,7 @@ const env = {
   PORT,
   BOOK_BACKUPS: BACKUPS,
 };
+update.rememberRun(ROOT, { notes: NOTES, backups: BACKUPS, port: PORT, pid: process.pid });
 const child = spawn(process.execPath, [path.join(BOOK, 'runner', 'serve.js')], { env, stdio: 'inherit' });
 child.on('exit', (code) => process.exit(code == null ? 1 : code));
 // stopping start.js (Ctrl+C, a closed terminal, a test harness) must stop the server too, or it keeps the port

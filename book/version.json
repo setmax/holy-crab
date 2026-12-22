@@ -1,0 +1,11 @@
+{
+ "version": "1.0.0",
+ "date": "2026-12-22",
+ "node": 22,
+ "notes": [
+  "The book now has a version number and a list of changes.",
+  "It tells you when a new version is out. You can turn that off in Settings.",
+  "One command updates it, after making a backup: node start.js --update",
+  "Your ticks and code stay with their exercise when a later version adds or moves exercises."
+ ]
+}

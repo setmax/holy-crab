@@ -9,10 +9,10 @@
 //   --no-cache         ignore the rustc result cache (the cold run: nightly and before a release)
 // Steps: (1) every .js file parses; (2) each chapter's own build passes AND the fresh data file and shell equal the ones
 // in the book (dist/data/chNN.data.js and the chapter page; engine.js/engine.css equal their sources in page/);
-// (3) no owner paths, owner-system names or secrets in the book; (4) the runner works alone (tools/runner-check.js);
+// (3) no owner paths, owner-system names or secrets in the book; (4) the runner works alone (tools/runner-check.js) and an update keeps everything (tools/update-check.js);
 // (5) the built pages work in headless Chrome (ui-check, p4-check, reading-check); (6) the catalog builds and validates,
 // the tags pass for all four groups, the alias gate catches a removed id, and the P4 rules + adapter match their golden
-// files (catalog-build.js, check-tags.js, check-markup.js, check-review-context.js, catalog-check.js --self-test, engine/rules.test.js, engine/bb-client.test.js).
+// files (catalog-build.js, check-tags.js, check-markup.js, check-review-context.js, catalog-check.js --self-test, version-check.js --self-test, engine/rules.test.js, engine/bb-client.test.js).
 // Exit code 1 if anything fails. Leaves nothing behind.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, spawnSync } = require('child_process');
@@ -181,6 +181,7 @@ function stepCatalog() {
   stepScript(6, 'no stray markup in lesson text (check-markup)', 'check-markup.js');
   stepScript(6, 'review questions stand alone, no lesson-only names (check-review-context)', 'check-review-context.js');
   stepScript(6, 'alias gate catches a removed id (catalog-check --self-test)', 'catalog-check.js', ['--self-test']);
+  stepScript(6, 'saved progress still fits, version and changelog agree (version-check --self-test)', 'version-check.js', ['--self-test']);
   stepScript(6, 'the learning rules match the golden files (rules.test.js)', '../engine/rules.test.js');
   stepScript(6, 'the API adapter maps local and public calls (bb-client.test.js)', '../engine/bb-client.test.js');
   stepScript(6, 'the reading HTML is in every shell (reading-check --static)', 'reading-check.js', ['--static']);
@@ -229,6 +230,7 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
   stepCatalog();
   if (info && info.mapChanged) stepTaughtOnly();
   if (!info || info.engineChanged) stepScript(4, 'the runner works alone (runner-check)', 'runner-check.js');
+  if (!info || info.engineChanged) stepScript(4, 'the update keeps progress: git, ZIP, interrupted, offline, undo (update-check)', 'update-check.js');
   if (!info || info.engineChanged) stepScript(4, 'the Stats numbers are right (stats-check)', 'stats-check.js');
   else console.log('skip  [4] runner check: the runner and the engine did not change');
   const uiList = info ? (info.engineChanged ? all : buildList) : all;

@@ -76,7 +76,7 @@ function chapterCatalog(chapter, data, tags, placement) {
         questions: [
           ...S.arr(p.predict).filter(Boolean).map((q) => ({ id: `${pid}:${q.id}`, kind: 'quiz', tier: cardTier(key, q.id, 'standard') })),
           ...(p.bug ? [{ id: `${pid}:${p.bug.id}`, kind: 'quiz', tier: cardTier(key, p.bug.id, 'standard') }] : []),
-          ...S.arr(p.ex).filter(Boolean).map((x, k) => ({ id: `${pid}:ex${k + 1}`, kind: 'exercise', tier: cardTier(key, 'ex' + (k + 1), x.level === 'hard' ? 'stretch' : x.level === 'medium' ? 'standard' : 'basic') })),
+          ...S.arr(p.ex).filter(Boolean).map((x, k) => ({ id: `${pid}:${S.exId(x, k)}`, kind: 'exercise', tier: cardTier(key, S.exId(x, k), x.level === 'hard' ? 'stretch' : x.level === 'medium' ? 'standard' : 'basic') })),
           ...(p.sum ? [{ id: `${pid}:words`, kind: 'words', tier: null, model_answer: p.sum.ref }] : []),
         ],
       };
@@ -109,7 +109,7 @@ function chapterCatalog(chapter, data, tags, placement) {
     parts.push({
       id: pid, number: parts.length + 1, title: data.project.title || 'Project', kind: 'project', role: 'core',
       cards: S.arr(data.project.steps).length, skim_check: null,
-      steps: S.arr(data.project.steps).map((s, i) => ({ id: `${pid}:s${i + 1}`, kind: s.kind === 'crate' ? 'crate' : 'step' })),
+      steps: S.arr(data.project.steps).map((s, i) => ({ id: `${pid}:s${S.slotOf(s, i) + 1}`, kind: s.kind === 'crate' ? 'crate' : 'step' })),
       questions: [],
     });
   }

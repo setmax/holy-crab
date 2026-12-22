@@ -8,6 +8,7 @@
 // No npm packages, no model. Used by chapter-build.js and by the ch10/ch12/ch21 builds.
 const fs = require('fs');
 const path = require('path');
+const { assignSlots } = require('./progress-keys');
 
 const BOOK = path.join(__dirname, '..');
 const PAGE = path.join(BOOK, 'page');
@@ -124,7 +125,7 @@ function shellHtml(cfg, DATA) {
 function writeData(cfg, DATA, file) {
   const f = file || path.join(DIST, 'data', `ch${chapterNN(cfg.chapter)}.data.js`);
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, dataFile(DATA));
+  fs.writeFileSync(f, dataFile(assignSlots(DATA)));
   return f;
 }
 

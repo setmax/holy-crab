@@ -219,7 +219,7 @@ window.BB_BACKEND = "local";
 
   // input: {part, stage 0..4, practical, openGotchas [keys 'pid:qid'], failedNow ['bug','ex:0'], seen [refs], exam [questions]}.
   // Returns [{type: look|question|bug|exercise|words, ref, minutes, gk?, level?}]. Pure and deterministic.
-  // Refs: 'look', 'predict:<id>', 'twin:<id>' (the twin of predict <id>), 'bug', 'ex:<i>', 'words', 'exam:<id>'.
+  // Refs: 'look', 'predict:<id>', 'twin:<id>' (the twin of predict <id>), 'bug', 'ex:<slot>' (the exercise's permanent number, engine/progress-keys.js), 'words', 'exam:<id>'.
   // `gk` = the Gotchas key a wrong answer is saved under (a twin shares the key of its predict card).
   function pickColdCards(input) {
     const inp = input || {};
@@ -228,6 +228,7 @@ window.BB_BACKEND = "local";
     const pid = String(part.id || '');
     const predict = Array.isArray(part.predict) ? part.predict : [];
     const exs = Array.isArray(part.ex) ? part.ex : [];
+    const exRef = (i) => 'ex:' + (exs[i].slot != null ? exs[i].slot : i);
     const exam = (Array.isArray(inp.exam) ? inp.exam : []).filter((q) => q && q.id && Array.isArray(q.options));
     const open = new Set(inp.openGotchas || []);
     const failed = new Set(inp.failedNow || []);
@@ -240,13 +241,13 @@ window.BB_BACKEND = "local";
     const bugCard = () => (part.bug ? { type: 'bug', ref: 'bug', gk: pid + ':' + part.bug.id, minutes: M.bug } : null);
     const wordsCard = () => (part.sum ? { type: 'words', ref: 'words', minutes: M.words } : null);
     const examCard = (q) => ({ type: 'question', ref: 'exam:' + q.id, gk: 'exam:' + q.id, minutes: M.question });
-    const exCard = (i) => { const level = exs[i].level || 'medium'; return { type: 'exercise', ref: 'ex:' + i, level, minutes: M[level] || M.medium }; };
+    const exCard = (i) => { const level = exs[i].level || 'medium'; return { type: 'exercise', ref: exRef(i), level, minutes: M[level] || M.medium }; };
     // The next exercise at the wanted level (an unseen one first); a later level only when the wanted one is missing.
     const pickEx = (order) => {
       for (const lv of order) {
         const at = [];
-        exs.forEach((x, i) => { if ((x.level || 'medium') === lv && !have.has('ex:' + i)) at.push(i); });
-        if (at.length) return at.find((i) => !seen.has('ex:' + i)) ?? at[0];
+        exs.forEach((x, i) => { if ((x.level || 'medium') === lv && !have.has(exRef(i))) at.push(i); });
+        if (at.length) return at.find((i) => !seen.has(exRef(i))) ?? at[0];
       }
       return -1;
     };
@@ -267,7 +268,7 @@ window.BB_BACKEND = "local";
     for (const q of predict) if (open.has(pid + ':' + q.id)) mistakes.push(qCard(q, pickVariant(q, qHist[pid + ':' + q.id]).ref === 'twin'));
     if (part.bug && open.has(pid + ':' + part.bug.id)) mistakes.push(bugCard());
     if (failed.has('bug') && part.bug) mistakes.push(bugCard());
-    exs.forEach((x, i) => { if (failed.has('ex:' + i)) mistakes.push(exCard(i)); });
+    exs.forEach((x, i) => { if (failed.has(exRef(i))) mistakes.push(exCard(i)); });
     for (const q of exam) if (open.has('exam:' + q.id)) mistakes.push(examCard(q)); // a missed chapter-exam question comes back in this chapter's reviews
     for (const m of mistakes.slice(0, COLD.MISTAKE_CAP)) push(m);
 
@@ -722,6 +723,8 @@ function el(tag, props, ...kids) {
 const KEY = 'course-ch' + DATA.chapter + '-v1';
 let S = { picks: {}, code: {}, tries: {}, done: {}, words: {}, guess: {}, view: 'p1' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* storage may be blocked */ }
+// The number of an exercise or project step in its saved keys (p1:ex:<n>): its permanent slot, not its place in the list (engine/progress-keys.js).
+const slotOf = (x, i) => (x && x.slot != null ? x.slot : i);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } pushState(); };
 // Local build only: copy the saved page state to the runner (a few seconds after the last change), so the automatic backup has it.
 let pushTimer = 0;
@@ -759,8 +762,8 @@ function ch10MapDone(d) {
     if (all((h) => has(h + '-pre') && has(h + '-learn'))) S.done[id + ':predict'] = 1;
     if (all((h) => has(h + '-learn'))) S.done[id + ':rules'] = 1;
     if (all((h) => has(h + '-bug'))) S.done[id + ':bug'] = 1;
-    p.ex.forEach((x, i) => { if ((x.keys || []).some(has)) S.done[id + ':ex:' + i] = 1; });
-    if (p.ex.length && p.ex.every((x, i) => S.done[id + ':ex:' + i]) && all((h) => ((p.exKeys || {})[h] || []).some(has))) S.done[id + ':build'] = 1;
+    p.ex.forEach((x, i) => { if ((x.keys || []).some(has)) S.done[id + ':ex:' + slotOf(x, i)] = 1; });
+    if (p.ex.length && p.ex.every((x, i) => S.done[id + ':ex:' + slotOf(x, i)]) && all((h) => ((p.exKeys || {})[h] || []).some(has))) S.done[id + ':build'] = 1;
     if (all((h) => has(h + '-sum'))) S.done[id + ':words'] = 1;
   }
   if (has('exam') && DATA.exam) S.done.exam = 1;
@@ -811,7 +814,7 @@ function ch10FromOldPage() {
     const bk = id + ':' + p.bug.id;
     if (((o.cp || {})[(p.bug.src || id) + '-bug']) && S.picks[bk] == null) S.picks[bk] = p.bug.options.findIndex((x) => x.correct);
     p.ex.forEach((x, i) => {
-      const st = rl[x.st], key = id + ':ex:' + i;
+      const st = rl[x.st], key = id + ':ex:' + slotOf(x, i);
       if (st && typeof st.code === 'string' && st.code.trim() && S.code[key] == null) S.code[key] = st.code;
     });
     const sms = ch10Halves(p).map((h) => dr[h + ':sum']).filter(Boolean);
@@ -892,7 +895,7 @@ function pickCards(p, list, kind) {
   return near.length ? near : list.slice(0, 1);
 }
 const shownPredicts = (p) => pickCards(p, p.predict || [], 'review');
-const exIds = (p) => (p.ex || []).map((x, i) => ({ id: 'ex' + (i + 1), x }));
+const exIds = (p) => (p.ex || []).map((x, i) => ({ id: 'ex' + (slotOf(x, i) + 1), x }));
 const shownEx = (p) => pickCards(p, exIds(p), 'exercise').map((o) => o.x);
 const showsBug = (p) => !!p.bug && (visibleCardId(p, p.bug.id) || !(p.predict || []).length);
 // P5d: the chapter page takes the same tint as its Learn card (the nine-tone cycle), from the books data.
@@ -1118,7 +1121,7 @@ function totals() {
 // ---------- score (after the Fable review, 2026-11-14). Only steps AFTER the teaching count: Fix the bug and the exercises.
 // Guess and Predict never count (a wrong guess there is the plan). first = the first answer; now = the latest answer, so a review can win points back.
 // Shown per part as "x of y" (a small part makes a harsh percent) and as a percent for the whole chapter. The tick never depends on the score.
-const scItems = (p) => [...(p.bug ? ['bug'] : []), ...p.ex.map((x, i) => 'ex:' + i)];
+const scItems = (p) => [...(p.bug ? ['bug'] : []), ...p.ex.map((x, i) => 'ex:' + slotOf(x, i))];
 function scFirst(p, it) {
   const k = p.id + ':' + it, f = S.sc && S.sc.first ? S.sc.first[k] : null;
   if (f != null) return f;
@@ -1520,8 +1523,8 @@ function exerciseCard(pid, x, idx, onPass, ro = {}) {
 function buildCards(p, list) {
   const wrap = el('div');
   const cards = list || p.ex;
-  const check = () => { if (cards.every((x) => S.done[p.id + ':ex:' + p.ex.indexOf(x)])) mark(p.id, 'build'); };
-  for (const x of cards) { const i = p.ex.indexOf(x); wrap.append(exerciseCard(p.id, x, i, check)); }
+  const check = () => { if (cards.every((x) => S.done[p.id + ':ex:' + slotOf(x, p.ex.indexOf(x))])) mark(p.id, 'build'); };
+  for (const x of cards) wrap.append(exerciseCard(p.id, x, slotOf(x, p.ex.indexOf(x)), check));
   return wrap;
 }
 
@@ -1824,7 +1827,8 @@ function goalBlock(x) {
 // Returns { node, init }. init() runs when the step opens: it loads the saved code, or the code you finished the step before.
 function liveCard(x, idx, onDone, openNext) {
   S.good = S.good || {}; S.fails = S.fails || {};
-  const key = 'project:ex:' + idx, prevKey = 'project:ex:' + (idx - 1), nth = idx + 1;
+  const stepKey = (i) => 'project:ex:' + slotOf(DATA.project.steps[i], i);
+  const key = stepKey(idx), prevKey = stepKey(idx - 1), nth = idx + 1;
   let busy = false;
   const state = el('span'), out = el('div', { 'aria-live': 'polite' }), hint = el('p', { class: 'muted', style: 'display:none', html: '<b>Hint:</b> ' + md(x.hint).replace(/^<p>|<\/p>$/g, '') }), sol = el('div'), after = el('div');
   const paint = () => state.replaceChildren(S.done[key] ? el('span', { class: 'chip', text: '✔ passed' }) : '');
@@ -1878,7 +1882,7 @@ function liveCard(x, idx, onDone, openNext) {
 // A crate step (ch12 minigrep): the learner builds ONE real crate in a terminal. The card shows the goal, the commands and the REAL output
 // (build.js ran them with cargo). Hint first, then Show code. "My output matched" ticks the step (nothing is run here).
 function crateCard(x, idx, onDone) {
-  const key = 'project:ex:' + idx, state = el('span');
+  const key = 'project:ex:' + slotOf(x, idx), state = el('span');
   const paint = () => state.replaceChildren(S.done[key] ? el('span', { class: 'chip', text: '✔ done' }) : '');
   paint();
   const hint = el('p', { class: 'muted', style: 'display:none', html: '<b>Hint:</b> ' + md(x.hint).replace(/^<p>|<\/p>$/g, '') }), code = el('div');
@@ -1905,7 +1909,7 @@ function projectView() {
     el('p', { class: 'part-focus', text: 'A hands-on project, step by step.' }));
   const wrap = el('div', { class: 'part-body' });
   wrap.append(el('div', { class: 'project-intro' }, el('div', { html: md(P.intro) })));
-  const check = () => { if (!S.done['project'] && P.steps.every((x, i) => S.done['project:ex:' + i])) { S.done['project'] = 1; save(); paintNav(); checkpoint('project', 'Project: ' + P.title); } };
+  const check = () => { if (!S.done['project'] && P.steps.every((x, i) => S.done['project:ex:' + slotOf(x, i)])) { S.done['project'] = 1; save(); paintNav(); checkpoint('project', 'Project: ' + P.title); } };
   const gated = P.steps.some((x) => x.kind === 'live'); // live projects open one step at a time
   const wraps = [];
   const open = (i) => { const w = wraps[i]; if (!w || w.opened) return; w.opened = true; w.ph.remove(); w.body.style.display = ''; if (w.init) w.init(); };
@@ -1916,13 +1920,13 @@ function projectView() {
     const w = { body, ph, opened: false };
     const nextOpen = () => { open(i + 1); };
     if (x.kind === 'live') { const lc = liveCard(x, i, () => { check(); nextOpen(); }, () => scrollTo(i + 1)); body.append(lc.node); w.init = lc.init; }
-    else body.append(x.kind === 'crate' ? crateCard(x, i, () => { check(); }) : exerciseCard('project', x, i, check));
+    else body.append(x.kind === 'crate' ? crateCard(x, i, () => { check(); }) : exerciseCard('project', x, slotOf(x, i), check));
     body.append(fb('project/step' + (i + 1), 'Project · step ' + (i + 1)));
     wraps.push(w);
     wrap.append(ph, body);
     body.style.display = 'none';
   });
-  P.steps.forEach((x, i) => { if (!gated || i === 0 || S.done['project:ex:' + (i - 1)]) open(i); });
+  P.steps.forEach((x, i) => { if (!gated || i === 0 || S.done['project:ex:' + slotOf(P.steps[i - 1], i - 1)] || S.done['project:ex:' + slotOf(x, i)]) open(i); }); // a step already passed stays open when a new one was added before it
   wrap.append(stuckCard({ id: 'chapter', title: DATA.title, brown: '0.0' }, 'chapter-stuck', 'Chapter · ' + plain(DATA.title)));
   v.append(headEl, wrap);
   return v;
@@ -2061,7 +2065,7 @@ function runReview(host, pid, back) {
     coldCards = RULES.pickColdCards({ part: p, stage, practical, exam: DATA.exam || [], qHist: S.qSeen,
       seen: [...(S.coldSeen[pid] || []), ...Object.values(S.coldSeen).flat().filter((r) => /^exam:/.test(r))], // an exam question shown in ANY part's review counts as seen (else every part's Day 3 got the same first one)
       openGotchas: [...keys, ...(DATA.exam || []).map((q) => 'exam:' + q.id)].filter((k) => S.gotchas[gid(k)]),
-      failedNow: [...(p.bug && now[p.id + ':bug'] === 0 ? ['bug'] : []), ...p.ex.map((x, i) => i).filter((i) => now[p.id + ':ex:' + i] === 0).map((i) => 'ex:' + i)] });
+      failedNow: [...(p.bug && now[p.id + ':bug'] === 0 ? ['bug'] : []), ...p.ex.map(slotOf).filter((i) => now[p.id + ':ex:' + i] === 0).map((i) => 'ex:' + i)] });
     const nq = coldCards.filter((c) => c.type !== 'look').length;
     let qn = 0;
     const lastSec = SEC(DATA.parts[DATA.parts.length - 1]);
@@ -2078,7 +2082,7 @@ function runReview(host, pid, back) {
         const hk = /^exam:/.test(c.ref) ? null : { key: c.gk, which: c.ref.startsWith('twin:') ? 'twin' : 'predict' };
         if (q) add((i) => mcqCard(q, i, lab(c), f, hk));
       } else if (c.type === 'bug') add((i) => bugCard(p, { review: true, gk: c.gk, onResult: (ok) => { scSet('now', p.id, 'bug', ok); got(i, { ok }); } }));
-      else if (c.type === 'exercise') { const idx = +c.ref.slice(3), x = p.ex[idx]; add((i) => exerciseCard(p.id, x, 'r', null, { review: true, onResult: (ok) => { scSet('now', p.id, 'ex:' + idx, ok); got(i, { ok }); } })); }
+      else if (c.type === 'exercise') { const idx = +c.ref.slice(3), x = p.ex.find((e, i) => slotOf(e, i) === idx); add((i) => exerciseCard(p.id, x, 'r', null, { review: true, onResult: (ok) => { scSet('now', p.id, 'ex:' + idx, ok); got(i, { ok }); } })); }
       else if (c.type === 'words') add((i) => wordsReview(p, (res) => got(i, res)));
     });
     if (nq) wrap.prepend(el('p', { class: 'muted small', text: nq + ' cards · about ' + Math.round(RULES.coldMinutes(coldCards)) + ' min · 2 of 3 right is a pass.' }));
@@ -2090,7 +2094,7 @@ function runReview(host, pid, back) {
     reviewQs(p).forEach((it, k, all) => add((i) => mcqCard(it.q, i, 'Question ' + (k + 1) + ' of ' + all.length + ' · Part ' + partNo(p), null, { key: it.key, which: it.ref })));
   } else if (stage === 2) {
     if (p.ex.length) { const x = p.ex[Math.floor(Math.random() * p.ex.length)];
-      add((i) => exerciseCard(p.id, x, 'r', null, { review: true, onResult: (ok) => { scSet('now', p.id, 'ex:' + p.ex.indexOf(x), ok); got(i, { ok }); } })); }
+      add((i) => exerciseCard(p.id, x, 'r', null, { review: true, onResult: (ok) => { scSet('now', p.id, 'ex:' + slotOf(x, p.ex.indexOf(x)), ok); got(i, { ok }); } })); }
     add((i) => wordsReview(p, (res) => got(i, res)));
   } else if (stage === 3) {
     const lastSec = SEC(DATA.parts[DATA.parts.length - 1]);

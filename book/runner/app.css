@@ -152,6 +152,9 @@ dialog.confirm p { margin: 0 0 20px; color: var(--muted); font-size: var(--fs-sm
 
 /* ---------- layout ---------- */
 .wrap { max-width: var(--wrap-w); margin: 0 auto; padding: calc(var(--topbar-h) + 38px) 40px 96px; }
+.update-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 28px; padding: 14px 20px; border-radius: var(--r); background: var(--blue); color: var(--blue-ink); font-size: .95rem; }
+.update-bar .btn.ghost { color: inherit; border-color: currentColor; }
+.update-bar .btn.ghost:hover { background: transparent; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 36px; }
 .page-head .hero { min-width: 0; }
 .page-head h1 { font-size: var(--fs-hero); line-height: 1.02; letter-spacing: -.038em; font-weight: 600; }

@@ -27,7 +27,7 @@
   <header class="page-head">
     <div class="hero">
       <h1>Settings</h1>
-      <p class="page-sub">Appearance, model help, backup and feedback.</p>
+      <p class="page-sub">Appearance, model help, backup, feedback and updates.</p>
     </div>
   </header>
 
@@ -156,6 +156,33 @@
         <div class="srow levels-row">
           <p class="snote" id="bk-msg" role="status"></p>
         </div>
+      </div>
+    </section>
+
+    <section class="settings-row" id="updates" aria-labelledby="up-h">
+      <div class="settings-label">
+        <h2 id="up-h">Version and updates</h2>
+        <p class="snote" id="up-ver"></p>
+      </div>
+      <div class="panel settings-panel">
+        <div class="srow levels-row settings-stack" id="up-new" hidden>
+          <span class="srow-name" id="up-title"></span>
+          <ul class="snote" id="up-notes" style="margin:0;padding-left:18px"></ul>
+          <p class="snote">To update, stop the book (Ctrl+C in its window), run this line in the book's folder, and start the book again. It makes a backup first and leaves your notes and progress alone.</p>
+          <div class="hrow" style="justify-content:flex-start"><code id="up-cmd"></code><button class="btn ghost small-btn" id="up-copy" type="button">Copy</button></div>
+        </div>
+        <div class="srow">
+          <div>
+            <span class="srow-name">Tell me about new versions</span>
+            <span class="srow-help">While you use the book, it asks GitHub once a day for the newest version number. Nothing about you or your progress is sent. GitHub sees your IP address, as when you open any web page.</span>
+          </div>
+          <button id="up-on" class="sw" type="button" role="switch" aria-checked="false" aria-label="Tell me about new versions"></button>
+        </div>
+        <div class="srow">
+          <p class="snote" id="up-msg" role="status"></p>
+          <div class="hrow"><button class="btn" id="up-check" type="button">Check now</button></div>
+        </div>
+        <div class="srow levels-row"><p class="snote"><a id="up-log" target="_blank" rel="noopener">All changes, version by version</a> (on GitHub)</p></div>
       </div>
     </section>
   </div>
@@ -331,6 +358,41 @@
     try { localStorage.setItem('bb-group', sel.value); } catch (e) { /* ignore */ }
     fetch('/api/learn/group', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ group: Number(sel.value) }) }).catch(function () { /* the page keeps its own copy */ });
   });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function api(body) {
+    return fetch('/api/learn/version', body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+  function paint(v) {
+    $('up-ver').textContent = v.version ? 'You have Holy Crab ' + v.version + (v.date ? ' (' + v.date + ')' : '') + '.' : 'This copy has no version number.';
+    $('up-on').setAttribute('aria-checked', String(v.enabled)); $('up-on').disabled = !v.allowed;
+    $('up-check').hidden = !v.enabled;
+    $('up-log').href = v.changelog;
+    $('up-new').hidden = !v.newer;
+    if (v.newer) {
+      $('up-title').textContent = 'Holy Crab ' + v.latest.version + ' is out' + (v.latest.date ? ' (' + v.latest.date + ')' : '');
+      $('up-notes').replaceChildren.apply($('up-notes'), v.latest.notes.map(function (t) { var li = document.createElement('li'); li.textContent = t; return li; }));
+      $('up-cmd').textContent = v.command;
+    }
+    $('up-msg').textContent = !v.allowed ? 'Turned off for this book when it was started (BOOK_UPDATE_CHECK=off).' : !v.enabled ? 'Off. The book does not contact GitHub.'
+      : v.checking ? 'Checking...' : v.failed ? 'The last try could not reach GitHub. The book works the same without it.'
+        : v.checked ? (v.newer ? '' : 'You have the newest version. ') + 'Last checked ' + new Date(v.checked).toLocaleString() + '.' : 'Not checked yet.';
+    return v;
+  }
+  function fail(e) { $('up-msg').textContent = 'Could not load: ' + e.message; }
+  var load = function () { return api().then(paint); };
+  var again = function (v) { if (v.checking) setTimeout(function () { load().catch(fail); }, 4000); return v; }; // the check runs in the runner: ask once more
+  $('up-on').addEventListener('click', function () { api({ enabled: $('up-on').getAttribute('aria-checked') !== 'true' }).then(paint).then(again).catch(fail); });
+  $('up-check').addEventListener('click', function () { $('up-check').disabled = true; $('up-msg').textContent = 'Checking...'; api({ check: true }).then(paint).catch(fail).then(function () { $('up-check').disabled = false; }); });
+  $('up-copy').addEventListener('click', function () { navigator.clipboard.writeText($('up-cmd').textContent).then(function () { $('up-copy').textContent = 'Copied'; }).catch(function () { /* select it by hand */ }); });
+  load().then(again).then(function () {
+    if (location.hash === '#updates') $('updates').scrollIntoView();
+  }).catch(fail);
 })();
 </script>
 <script src="/learn/app.js"></script>

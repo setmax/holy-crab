@@ -49,6 +49,10 @@ function readData(file) {
   return JSON.parse(m[1]);
 }
 
+// Exercise card ids follow the permanent slot of the exercise (engine/progress-keys.js), not its place in the list.
+const slotOf = (x, i) => (x && x.slot != null ? x.slot : i);
+const exId = (x, i) => 'ex' + (slotOf(x, i) + 1);
+
 // The card ids of one built part, by kind. Used by catalog-build (question ids) and check-tags (coverage).
 // tierNeeded = the cards that must carry a tier: predict (quiz), bug (quiz), exercise. hook/worked/words never do.
 function partCards(p) {
@@ -60,7 +64,7 @@ function partCards(p) {
     predict,
     bug: p.bug || null,
     ex,
-    tierNeeded: [...predict.map((q) => q.id), ...(p.bug ? [p.bug.id] : []), ...ex.map((_, i) => 'ex' + (i + 1))],
+    tierNeeded: [...predict.map((q) => q.id), ...(p.bug ? [p.bug.id] : []), ...ex.map((x, i) => exId(x, i))],
     hook: p.hook || null,
     words: p.sum ? 'words' : null,
     // the planner time count, the same formula as runner/learn.js partCards() (kept in step on purpose)
@@ -251,5 +255,5 @@ function validatePlacement(pl) {
 module.exports = {
   SCHEMA, BOOK, ROLES, PART_KINDS, STEP_KINDS, Q_KINDS, TIERS, TIER_RANK, GROUPS, PGROUPS,
   canonical, hashOf, isObj, isStr, isInt, arr, dup, uniqPairs,
-  readData, partCards, tagPartKeys, validateCatalog, validateTags, validatePlacement,
+  readData, slotOf, exId, partCards, tagPartKeys, validateCatalog, validateTags, validatePlacement,
 };

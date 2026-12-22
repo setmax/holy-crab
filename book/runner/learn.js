@@ -5,6 +5,7 @@
 //   STATE_DIR               optional: where learn-dev.json and learn-planner.json live (default: ./state next to this file)
 //   DOMAINS                 optional: { folder: label } of domains driven by a host `00 Roadmap.md` (wins over chapters.json)
 //   CHAPTERS_FILE           optional: path of the chapter list (default ../chapters.json)
+//   UPDATE_CHECK            optional: true = the pages may ask GitHub once a day if a new version is out (serve.js sets it)
 //   hooks.checkpoint(e)     optional: called after a progress checkpoint is saved (a host can log it elsewhere)
 //   (model access is not a host job any more: keys and models are set in the book's Settings page, see ai.js)
 // runner/serve.js runs this alone, with no host app.
@@ -34,6 +35,7 @@
 //   GET  /learn                            the Learn dashboard (learn-home.html)
 //   GET  /api/learn/practice               the wrong answers (Gotchas) of every chapter: {chapters:[{lesson, topic, gotchas:[{key, section, part, context, question, picked}]}]}
 //   GET  /api/learn/stats                  numbers for Today and the Stats page: effort (minutes, streak), reviews (ladder, pass rate), progress (parts, pace), open Gotchas, first try vs now
+//   GET/POST /api/learn/version            the version of the book and the "new version" check (version.js); POST {enabled}, {hide: "1.2.3"} or {check: true}
 //   GET  /api/learn/overview               domains -> sections -> chapters with status, progress and lesson link (from ../chapters.json, or a host roadmap: see ctx.DOMAINS)
 // `topic` is a folder relative to a topic root, e.g. "Rust/Traits & Generics" (must hold `In my words.md`).
 // Every written entry carries `<!-- pg:<key> -->`, so saving again replaces it and never duplicates.
@@ -46,6 +48,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import * as AI from "./ai.js";
 import * as BACKUP from "./backup.js";
+import { versionStatus, versionAction } from "./version.js";
 import { capSeconds, groupMedianSeconds, suggestedMinutes, ALLOW_DEFER, REVIEW_MINUTES, COLD_DUE_CAP, coldSeedLimit, coldReviewMinutes } from "./planner-time.js";
 
 const RULES = createRequire(import.meta.url)("../engine/rules.js");
@@ -140,6 +143,11 @@ function backupHelpers(ctx) {
     plannerPath, reviewEventsPath: () => path.join(path.dirname(plannerPath()), REVIEW_EVENTS),
     pageStatePath: () => path.join(stateDir(ctx), "page-state.json"),
   };
+}
+// The whole backup as an object, for the update command (tools/update.js): the book itself does not have to run.
+export function fullBackup(ctx) {
+  if (ctx.STATE_DIR) PLANNER_FILE = path.join(ctx.STATE_DIR, PLANNER);
+  return BACKUP.buildBackup(ctx, backupHelpers(ctx));
 }
 function loopbackHost(req, port) {
   return [`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host || "");
@@ -1626,6 +1634,12 @@ export function handleLearn(req, res, ctx) {
       const b = await readJson(req, BACKUP.MAX_RESTORE_BODY);
       return BACKUP.restoreBackup(ctx, backupHelpers(ctx), b.backup, { mode: b.mode, dryRun: b.dryRun === true });
     });
+  }
+  if (p === "/api/learn/version" && (req.method === "GET" || req.method === "POST")) {
+    const opts = { bookDir: path.join(HERE, ".."), stateDir: stateDir(ctx), allowed: ctx.UPDATE_CHECK === true };
+    if (req.method === "GET") return guard(() => versionStatus(opts));
+    if (!postAllowed(req, ctx.PORT)) { send(res, 403, { error: "forbidden" }); return true; }
+    return guard(async () => versionAction(opts, await readJson(req)));
   }
   if (req.method === "GET" && p === "/api/learn/ai-settings") return guard(() => AI.publicView(stateDir(ctx)));
   if (req.method === "POST" && (p === "/api/learn/ai-settings" || p === "/api/learn/ai-test")) {

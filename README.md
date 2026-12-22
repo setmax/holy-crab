@@ -69,6 +69,10 @@ Every chapter is split into small parts. A part walks you through: **guess first
 - **Automatic backup** every day (the newest 14 are kept) in `my-backups/`.
 - **Settings > Backup and restore** makes a backup file and restores it on a new computer, including your answers and typed code.
 
+- **New versions:** the book tells you when one is out, and one command updates it and keeps your progress. See [Updating](#updating).
+  For this, while you use it, the book asks GitHub once a day for one small public file with the newest version number. It sends nothing
+  about you, your copy or your progress. GitHub sees your IP address, as when you open any web page. You can turn it off in **Settings**.
+
 ### Interface
 - **Works on a phone.** Every chapter page and app page is laid out for small screens (the parts list opens as a drawer). An automated test opens all of them at phone size (390 px wide) and fails if a page scrolls sideways: `node book/tools/mobile-check.js`.
 - Dark and light themes.
@@ -82,8 +86,35 @@ node start.js
 ```
 
 It creates `my-notes/` (your notes and progress), copies the chapter pages in, starts the book on http://127.0.0.1:3000/
-and opens your browser. Options: `--notes <folder>`, `--port 3000`, `--backups <folder>`, `--no-open`.
+and opens your browser. Options: `--notes <folder>`, `--port 3000`, `--backups <folder>`, `--no-open`, `--update`, `--undo-update`.
 To move to a new computer: run `node start.js` there, open **Settings**, and choose your backup file.
+
+### Updating
+
+The book shows a message when a new version is out, and **Settings > Version and updates** lists what is new. To update, stop the book
+(Ctrl+C), then run this in its folder and start the book again:
+
+```
+node start.js --update
+```
+
+It works for a git clone and for a downloaded ZIP. It makes a backup first, and it never touches your notes, progress, backups or
+settings. If you started the book with `--notes` or `--backups`, it remembers those folders.
+
+- **Go back to the version before:** `node start.js --undo-update`. Your progress stays there too.
+- **You are offline, or the download fails:** nothing changes.
+- **It was interrupted:** in a ZIP folder, the next `node start.js` puts the old version back. In a git clone, it tells you what to run.
+- **You edited files of the book:** in a git clone the update stops and lists them. In a ZIP folder your edited files are replaced,
+  and it prints where it kept them.
+- **Turn the message off:** in **Settings**, or start the book with `BOOK_UPDATE_CHECK=off`.
+
+All changes are in [`book/CHANGELOG.md`](book/CHANGELOG.md).
+
+**From a copy without a version number** (downloaded before 1.0.0), once:
+- **git clone:** `git pull` in the same folder. Your progress stays.
+- **ZIP:** in the old copy, open **Settings** and press **Download backup**. Unpack the new ZIP in a new folder, run `node start.js`
+  there, open **Settings**, choose that file and press **Add what is missing**. Keep the old folder until you have looked around.
+  A model key for the AI help is not in a backup: enter it again.
 
 ### How to use the book
 1. Open **Settings** and pick **Your starting level** (new to programming, a programmer new to Rust, some Rust, or experienced).
@@ -145,6 +176,8 @@ Nothing in the book is locked behind a donation. Always check an address twice b
 
 ```
 node book/tools/check-all.js --fast --no-ui     # 10 seconds: parsing, builds match, no owner paths or secrets, rules, runner
+node book/tools/version-check.js                # saved progress still fits, version and changelog agree
+node book/tools/update-check.js                 # the update command, on throwaway copies (needs git)
 node book/tools/check-all.js --fast             # also opens the pages in headless Chrome
 node book/tools/ai-check.js ch04                # Settings and the "Why was I wrong?" path (fake model server)
 node book/tools/backup-check.js ch04            # backup and restore
@@ -154,6 +187,8 @@ node book/tools/group-check.js                   # the starting-level picker
 ```
 
 Chrome is needed for the page checks (set `CHROME=/path` if it is not in the usual place).
+
+How versions, updates and saved progress work, and how to release a version: `book/plans/versions-and-updates.md`.
 
 ## Credits and license
 
