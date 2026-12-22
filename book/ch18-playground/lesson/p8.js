@@ -102,7 +102,7 @@ not fixed:  nothing: the labels printed are the same on every run
       read: [
         'The middle column is the point: the method takes over the box. The caller keeps nothing of the old state.',
         'For `Draft` the new box is a new value. For `PendingReview` it is the same box handed back. Both fit `Box<dyn State>`.',
-        'The last row is what is fixed: the old box is never used again.',
+        'The `fixed` row says what is fixed: the old box is never used again.',
       ],
       words: [] },
   ],

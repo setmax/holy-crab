@@ -33,7 +33,7 @@ module.exports = {
       words: [
         ['move', 'Handing a value to a new variable. The old variable can no longer be used.'],
         ['owner', 'The one variable that is responsible for a value. Only the owner frees its heap data.'],
-        ['undefined behavior', 'A program that breaks rules in a way the language does not define, so anything can happen. Rust stops it at compile time.'],
+        ['undefined behavior', 'A program that breaks rules in a way the language does not define, so anything can happen. Safe Rust stops it at compile time.'],
       ] },
     { id: 'w2', text: true,
       code: `line                            stack (frame of main)                  heap

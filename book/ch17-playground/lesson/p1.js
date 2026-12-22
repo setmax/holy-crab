@@ -64,7 +64,7 @@ not fixed:  nothing: this program has only one thing to do
       read: [
         'Read the left column to follow the block, the right column to follow the future. At step 1 the future exists but has not started: calling an async function only creates it.',
         'At step 2 `.await` starts the future and pauses the block. The block continues at step 5, after the future has given its result.',
-        'The last row says what is the same on every run. In this chapter a question only asks about the fixed part.',
+        'The `fixed` row says what is the same on every run. In this chapter a question only asks about the fixed part.',
       ],
       words: [] },
   ],

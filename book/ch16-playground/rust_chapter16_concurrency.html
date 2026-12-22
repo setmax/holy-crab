@@ -67,7 +67,7 @@ answer 42
 fixed:      the t1 line is before &quot;answer 42&quot;  (main waited at step 2)
 not fixed:  what main would print between step 1 and step 2, if it printed
 </code></pre>
-<ul class="read"><li>Read down one column to follow one thread. Read across a row to see what both do at the same step.</li><li>At step 2 main stops and waits. Until join returns, main cannot print the answer, so the answer line is last.</li><li>The last row says what is the same on every run. In this chapter a question only ever asks about that part.</li></ul>
+<ul class="read"><li>Read down one column to follow one thread. Read across a row to see what both do at the same step.</li><li>At step 2 main stops and waits. Until join returns, main cannot print the answer, so the answer line is last.</li><li>The fixed row says what is the same on every run. In this chapter a question only ever asks about that part.</li></ul>
 <h3>Read it this way (3 of 3)</h3>
 <pre><code>use std::thread;
 

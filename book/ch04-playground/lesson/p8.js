@@ -46,12 +46,12 @@ fn main() {
 let mut names = Vec::new();       empty, R W O           -                -
 names.push(String::from("ann"));  1 item, R W O          -                -
 names.push(String::from("bo"));   2 items, R W O         -                -
-let f = first_of(&names);         2 items, R O           f                f flows from names
-println!("{}", f);                2 items, R O           f (last use)     -
+let f = first_of(&names);         2 items, R             f                f flows from names
+println!("{}", f);                2 items, R             f (last use)     -
 (the end of main)                 2 items, R W O         (gone)           -
 `,
       read: [
-        'Read it top to bottom. While `f` is alive, `names` keeps R and O, but loses W: nobody may change it. When `f` is used for the last time, `names` gets W back.',
+        'Read it top to bottom. While `f` is alive, `names` keeps R, but loses W and O: nobody may change it or move it. When `f` is used for the last time, `names` gets W and O back.',
         'The F column tracks where the reference may go. `f` may carry the lend out of `first_of`, because the result points into `names`.',
         'A [[dangling]] reference points to a value that is already gone. Rust refuses to make one, and that is the reason for the next rules.',
       ],

@@ -151,7 +151,7 @@ not fixed:  when the task starts between step 1 and step 2, and which thread run
 `,
     options: [
       { label: 'Add `.await` after the `async { ... }` block', patch: [['println!("hello {}", name);\n        });', 'println!("hello {}", name);\n        }.await);']],
-        why: 'That would run the block on the spot and hand `spawn_task` the result, not a future. And the borrow problem is about how long the block lives, so it would not go away.' },
+        why: 'That would run the block on the spot and hand `spawn_task` its result, `()`, which is not a future. The build still stops, now with E0277, and nothing runs as a task.' },
       { label: 'Write `async move` before the block', patch: [['trpl::spawn_task(async {', 'trpl::spawn_task(async move {']], expect: { stdout: 'hello Ferris\n' }, correct: true,
         why: 'A task may outlive the code that created it, so it cannot borrow `name`. [[`async move` gives the block ownership]] of the `String`, and nothing is borrowed any more.' },
       { label: 'Wrap everything in a second `trpl::run`', patch: [['let handle = trpl::spawn_task(async {', 'let handle = trpl::run(trpl::spawn_task(async {'], ['println!("hello {}", name);\n        });', 'println!("hello {}", name);\n        }));']],

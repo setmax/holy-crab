@@ -205,7 +205,7 @@ match n {
     2 =&gt; two,         the build stops: E0004, the match is not exhaustive
 }
 </code></pre>
-<ul class="read"><li>Both catch-alls cover the same values. Choose _ when you do not need the value, and a name when you need it inside the arm.</li><li>A catch-all must come last. An arm after it would never run for a value that the catch-all already took.</li><li>The third block has no catch-all, so it misses most u8 values. That is the mistake the bug card of this part shows.</li></ul>
+<ul class="read"><li>Both catch-alls cover the same values. Choose _ when you do not need the value, and a name when you need it inside the arm.</li><li>Put a catch-all last. It takes every value that reaches it, so an arm after it would never run. The compiler only warns about such an arm.</li><li>The third block has no catch-all, so it misses most u8 values. That is the mistake the bug card of this part shows.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>_ =&gt; ... covers every value the arms above did not, and does not give it a name.</li><li>other =&gt; ... covers the same values and gives the value the name other.</li><li>A match must cover every case, or the build stops with E0004.</li><li>std::cmp::Ordering has three variants: Less, Equal, Greater. a.cmp(&amp;b) gives one of them.</li></ul>
 </article>
 <article class="rpart">

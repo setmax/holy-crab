@@ -57,7 +57,7 @@ fn main() {
         ['catch-all', 'An arm that covers every value the arms above did not. Written `_ => ...` (no name) or `other => ...` (the value gets a name).'],
         ['Ordering', 'An enum in the standard library with three variants: `Less`, `Equal`, `Greater`. Write it as `std::cmp::Ordering`.'],
         ['exhaustive', 'A match is exhaustive when it has an arm for every possible value. Rust refuses a match that is not.'],
-        ['.cmp(&b)', 'A method that compares `a` with `b` and gives back an `Ordering`. The `&` is there because `cmp` only looks at `b`.'],
+        ['.cmp(&b)', 'A method that compares `a` with `b` and gives back an `Ordering`. The `&` is there because `cmp` only borrows `b`. It only borrows `a` too: the method call does that for you.'],
       ] },
     { id: 'w2', text: true,
       code: r`match n {
@@ -79,7 +79,7 @@ match n {
 `,
       read: [
         'Both catch-alls cover the same values. Choose `_` when you do not need the value, and a name when you need it inside the arm.',
-        'A catch-all must come last. An arm after it would never run for a value that the catch-all already took.',
+        'Put a catch-all last. It takes every value that reaches it, so an arm after it would never run. The compiler only warns about such an arm.',
         'The third block has no catch-all, so it misses most `u8` values. That is the mistake the bug card of this part shows.',
       ],
       words: [] },

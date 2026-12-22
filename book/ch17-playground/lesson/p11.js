@@ -69,7 +69,7 @@ not fixed:  nothing: this card only shows which types fit
       read: [
         'The first row is the hook: one function, so one type. The second row is the problem: each async block has a type of its own.',
         'Boxing gives them one shared type. Pinning is added at the same time, because `join_all` has to poll them and a polled future must not move.',
-        'The last row says what is fixed: the order of the results is the order of the list, whichever future finishes first.',
+        'The `fixed` row says what is fixed: the order of the results is the order of the list, whichever future finishes first.',
       ],
       words: [] },
   ],

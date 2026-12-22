@@ -49,7 +49,7 @@ fn main() {
 </article>
 <article class="rpart">
 <h2>Part 2 · Doc comments: documentation that is also a test</h2>
-<p>A comment that starts with three slashes describes the item right below it and is written in Markdown. A comment that starts with //! describes the item around it. A code block under an # Examples heading is run by cargo test, so a wrong example is a failing test. cargo doc builds the HTML pages.</p>
+<p>A comment that starts with three slashes describes the item right below it and is written in Markdown. A comment that starts with //! describes the item around it. A Rust code block in a doc comment, usually under an # Examples heading, is run by cargo test, so a wrong example is a failing test. cargo doc builds the HTML pages.</p>
 <h3>Read it this way (1 of 2)</h3>
 <pre><code>/// Adds one to the number given.
 ///
@@ -96,7 +96,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 </pre>
 <ul class="read"><li>Two slashes and an exclamation mark, //!, describe the item that contains the comment. At the top of src/lib.rs that item is the whole crate, so this is the front page of the documentation.</li><li>/// goes before the item it describes, //! goes inside the item it describes. Only the one code block counts as a test here, so the result is 1 passed.</li><li>cargo doc --open builds the HTML pages from these comments into target/doc and opens them. Other usual headings: # Panics (when the function stops the program) and # Errors (when it gives back an Err).</li></ul>
-<h3>Rules</h3><ul class="rules"><li>/// describes the item right below it, written in Markdown. //! describes the item around it, such as the whole crate.</li><li>A code block under # Examples is a test: cargo test runs it, and a wrong example fails.</li><li>In an example, name the crate: my_crate::add_one(5). Each block is a separate small program, and only library crates have doc tests.</li><li>cargo doc --open builds HTML pages from the doc comments into target/doc.</li><li>Usual headings: # Examples, # Panics (it can stop the program), # Errors (it can give Err).</li></ul>
+<h3>Rules</h3><ul class="rules"><li>/// describes the item right below it, written in Markdown. //! describes the item around it, such as the whole crate.</li><li>A Rust code block in a doc comment is a test, under any heading: cargo test runs it, and a wrong example fails.</li><li>In an example, name the crate: my_crate::add_one(5). Each block is a separate small program, and only library crates have doc tests.</li><li>cargo doc --open builds HTML pages from the doc comments into target/doc.</li><li>Usual headings: # Examples, # Panics (it can stop the program), # Errors (it can give Err).</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 3 · A tidy public path with pub use, and what publishing needs</h2>

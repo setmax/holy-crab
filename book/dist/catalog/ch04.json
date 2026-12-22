@@ -404,7 +404,7 @@
       "id": "rust:ch4:p6:words",
       "kind": "words",
       "tier": null,
-      "model_answer": "A reference takes away the write permission from its owner while the reference is still used later. A push writes to `v`, so it is an error (E0502) if the reference is used after it. The permissions come back at the last use of the reference, and then the write is allowed."
+      "model_answer": "A reference takes the write and own permissions away from its owner while the reference is still used later. A push writes to `v`, so it is an error (E0502) if the reference is used after it. The permissions come back at the last use of the reference, and then the write is allowed."
      }
     ]
    },

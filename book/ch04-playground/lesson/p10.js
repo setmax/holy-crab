@@ -45,15 +45,15 @@ module.exports = {
       ] },
     { id: 'w2', text: true,
       code: `line                                     text (a String)            word (a slice)            permissions
-let text = String::from("hello world");  text -> [hello world]      (none yet)                text: R W O
-let word = first_word(&text);            unchanged                  word -> bytes 0..5 of text  text: R O   word: R
-println!("{}", word);                    unchanged                  prints hello              text: R O   word: R (last use)
-println!("{}", &text[6..11]);            unchanged                  prints world              text: R W O   (word not used again)
+let text = String::from("hello world");  text -> [hello world]      (none yet)                text: R O
+let word = first_word(&text);            unchanged                  word -> bytes 0..5 of text  text: R   word: R
+println!("{}", word);                    unchanged                  prints hello              text: R   word: R (last use)
+println!("{}", &text[6..11]);            unchanged                  prints world              text: R O   (word not used again)
 `,
       read: [
         'Read the table from top to bottom. The permissions column shows what each name may do at that line: R (read), W (write) and O (own).',
-        'The `word` row does not hold new text: it only points at positions 0 to 5 of `text`. A slice is not a copy, so while `word` is used, `text` is R O and cannot be changed.',
-        'After the third row `word` is not used again, so `text` gets W back. The bug card at the end shows what goes wrong when a change comes first.',
+        'The `word` row does not hold new text: it only points at positions 0 to 5 of `text`. A slice is not a copy, so while `word` is used, `text` is R only and cannot be moved. It has no W in any row, because it is not declared `mut`.',
+        'After the third row `word` is not used again, so `text` gets O back. The bug card at the end shows what goes wrong when a change comes first.',
       ] },
   ],
   predict: [

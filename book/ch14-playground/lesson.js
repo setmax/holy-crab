@@ -156,7 +156,7 @@ fn main() {
   },
   {
     id: 'p2', brown: '14.2', title: 'Doc comments: documentation that is also a test',
-    focus: 'A comment that starts with three slashes describes the item right below it and is written in Markdown. A comment that starts with //! describes the item around it. A code block under an # Examples heading is run by cargo test, so a wrong example is a failing test. cargo doc builds the HTML pages.',
+    focus: 'A comment that starts with three slashes describes the item right below it and is written in Markdown. A comment that starts with //! describes the item around it. A Rust code block in a doc comment, usually under an # Examples heading, is run by cargo test, so a wrong example is a failing test. cargo doc builds the HTML pages.',
     hook: {
       id: 'h1', expect: { stdout: '6\n' },
       code: r`// adds one to the number
@@ -278,7 +278,7 @@ pub fn double(x: i32) -> i32 {
     ],
     rules: [
       '`///` describes [[the item right below it]], written in Markdown. `//!` describes the item around it, such as the whole crate.',
-      'A code block under `# Examples` is a test: `cargo test` runs it, and [[a wrong example fails]].',
+      'A Rust code block in a doc comment is a test, under any heading: `cargo test` runs it, and [[a wrong example fails]].',
       'In an example, name the crate: `my_crate::add_one(5)`. Each block is a separate small program, and only library crates have doc tests.',
       '`cargo doc --open` builds HTML pages from the doc comments into `target/doc`.',
       'Usual headings: `# Examples`, `# Panics` (it can stop the program), `# Errors` (it can give `Err`).',
@@ -311,7 +311,7 @@ pub fn double(x: i32) -> i32 {
     },
     sum: {
       ask: 'In your own words: what is the difference between ///, //! and an ordinary //, and why is a code block under # Examples more than a picture of the code?',
-      ref: 'A doc comment with /// describes the item right below it and is written in Markdown; //! describes the item around it, for example the whole crate at the top of lib.rs; an ordinary // is only a note for the reader of the source. A code block under # Examples is a test: cargo test compiles and runs it, so a wrong example fails and cannot drift away from the code unnoticed. cargo doc builds the HTML pages from these comments.',
+      ref: 'A doc comment with /// describes the item right below it and is written in Markdown; //! describes the item around it, for example the whole crate at the top of lib.rs; an ordinary // is only a note for the reader of the source. A Rust code block in a doc comment is a test, under # Examples or any other heading: cargo test compiles and runs it, so a wrong example fails and cannot drift away from the code unnoticed. cargo doc builds the HTML pages from these comments.',
       points: ['/// = item below, //! = item around, // = plain note', 'a code block under # Examples is run by cargo test as a test', 'a wrong example fails, so docs stay true; cargo doc builds the pages'],
     },
   },

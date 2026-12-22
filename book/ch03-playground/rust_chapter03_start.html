@@ -272,7 +272,7 @@ seven
 </code></pre>
 <p class="muted small">Output</p><pre class="out">40
 </pre>
-<ul class="read"><li>loop repeats its block again and again until you write break. There is no condition.</li><li>break count * 10; stops the loop and hands out the value 40. The value goes to result.</li><li>Always put a break somewhere. A loop without one never stops.</li></ul>
+<ul class="read"><li>loop repeats its block again and again until you write break. There is no condition.</li><li>break count * 10; stops the loop and hands out the value 40. The value goes to result.</li><li>Always give a loop a way out. Usually that is a break; a panic or leaving the whole function ends it too. With no way out it never stops.</li></ul>
 <h3>Read it this way (4 of 4)</h3>
 <pre><code>fn main() {
     let mut a = 0;

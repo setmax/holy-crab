@@ -808,7 +808,7 @@ mod tests {
       'Pick a part of the message that only the right panic has.',
     ],
     bug: {
-      id: 'b4', title: 'The expected text without quotes', test: true, expect: 'err:expected unsuffixed literal',
+      id: 'b4', title: 'The expected text without quotes', test: true, expect: 'err:literal',
       brief: 'The test should only pass when the message mentions percent. The compiler stops the test build. Read the error first, then pick the fix.',
       code: r`fn percent(n: u32) -> u32 {
     if n > 100 {
@@ -836,7 +836,7 @@ mod tests {
         { label: 'Use single quotes: `expected = \'percent\'`', patch: [['expected = percent', "expected = 'percent'"]],
           why: 'Single quotes are for one character. A word needs double quotes.' },
         { label: 'Leave out the name: `should_panic("percent")`', patch: [['expected = percent', '"percent"']],
-          why: 'It builds, but without `expected =` the text is not used. Rust only warns, and the test passes on any panic.' },
+          why: 'The text needs its name, `expected =`. Newer versions of Rust stop the build here (E0539). Older ones only warn and ignore the text, so the test passes on any panic.' },
       ],
     },
     sum: {
@@ -1404,7 +1404,7 @@ mod tests {
     rules: [
       'A plain run skips `#[ignore]` tests, counts them as `ignored`, and [[still builds them]]. `-- --ignored` runs only them. `-- --include-ignored` runs everything.',
       'A filter is [[a piece of the full name]], `module::test`. Case matters. `--exact` needs the whole name. `--skip text` leaves matching tests out.',
-      'A skipped or filtered test counts as `filtered out`, not as `ignored`.',
+      'A test left out by a filter or by `--skip` counts as `filtered out`, not as `ignored`.',
       'A passing test [[keeps its output hidden]]. A failing test shows it. `-- --show-output` shows all.',
       '[[Test the value a function returns]], not the text it prints.',
     ],

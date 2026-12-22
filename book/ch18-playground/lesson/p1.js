@@ -32,6 +32,10 @@ const STATS = `mod stats {
         }
 
         fn update_average(&mut self) {
+            if self.list.is_empty() {
+                self.average = 0.0; // dividing by a length of 0 would give NaN
+                return;
+            }
             let total: i32 = self.list.iter().sum();
             self.average = total as f64 / self.list.len() as f64;
         }

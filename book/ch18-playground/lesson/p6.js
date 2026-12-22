@@ -97,7 +97,7 @@ not fixed:  nothing in this card
       read: [
         'Read the middle column. A vtable slot is made once per method, so its shape cannot depend on the type behind the pointer.',
         '`-> Self` is a different type for each value, and `<T>` asks for a different copy for each `T`. Neither fits one slot.',
-        'The last row says what is fixed: one method, one slot, one shape.',
+        'The `fixed` row says what is fixed: one method, one slot, one shape.',
       ],
       words: [] },
   ],

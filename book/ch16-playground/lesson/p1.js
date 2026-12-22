@@ -60,7 +60,7 @@ not fixed:  what main would print between step 1 and step 2, if it printed
       read: [
         'Read down one column to follow one thread. Read across a row to see what both do at the same step.',
         'At step 2 main stops and waits. Until `join` returns, main cannot print the answer, so the answer line is last.',
-        'The last row says what is [[b:the same on every run]]. In this chapter a question only ever asks about that part.',
+        'The `fixed` row says what is [[b:the same on every run]]. In this chapter a question only ever asks about that part.',
       ],
       words: [] },
     { id: 'w3', text: true, unchecked: true,

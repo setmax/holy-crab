@@ -132,7 +132,7 @@ mod report {
 `,
         ask: '`report` calls `double(4)`, but it has no `use` line of its own. What must be added so that `report` can call `double`?',
         options: ['Nothing: a child module gets the `use` lines of its parent', 'A `use` line for `double` written inside `report`', 'The word `pub` in front of the root `use` line', 'Moving `mod report` above `mod tools`'], answer: 1,
-        say: 'A `use` line works only in the module where it is written, so `report` needs its own. The order of the modules does not matter.' } },
+        say: 'A `use` line works only in the module where it is written, so `report` needs its own: `use crate::tools::double;`. Inside `report` the path must start at `crate::` or `super::`. The order of the modules does not matter.' } },
     { id: 'q2', text: true,
       code: r`mod math
   pub fn add(a, b)

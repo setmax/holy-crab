@@ -82,7 +82,7 @@ s[0] = 9                          // writes v[0], through the new slice
 <h2>Part 3 · extern and static mut: the same unsafe key</h2>
 <p>A function from C and a static mut value are checked less than Rust code. Both need the same key as a raw pointer: the unsafe block. One rule covers them all.</p>
 <h3>Read it this way (1 of 4)</h3>
-<pre><code>extern &quot;C&quot; {
+<pre><code>unsafe extern &quot;C&quot; {
     fn abs(x: i32) -&gt; i32;
 }
 
@@ -99,7 +99,7 @@ fn main() {
 </code></pre>
 <p class="muted small">Output</p><pre class="out">7 1
 </pre>
-<ul class="read"><li>An extern block lists functions that live in a C library. You write their signature; the compiler cannot see inside the C code, so it trusts you.</li><li>Calling abs is one of the doors that needs an unsafe block. The unsafe { ... } around it says: &quot;I checked this myself.&quot;</li><li>A static mut value is one global number. Writing it (COUNTER += 1) also needs unsafe. Reading it, we copy it into v inside unsafe.</li></ul>
+<ul class="read"><li>An extern block lists functions that live in a C library. You write their signature; the compiler cannot see inside the C code, so it trusts you. That is why the block starts with unsafe: edition 2024, the one cargo new uses now, requires it.</li><li>Calling abs is one of the doors that needs an unsafe block. The unsafe { ... } around it says: &quot;I checked this myself.&quot;</li><li>A static mut value is one global number. Writing it (COUNTER += 1) also needs unsafe. Reading it, we copy it into v inside unsafe.</li></ul>
 <h3>Read it this way (2 of 4)</h3>
 <pre><code>let n = abs(-7);        // C's abs runs: n = 7. Needs unsafe
 COUNTER += 1;           // writes the static: COUNTER = 1. Needs unsafe
@@ -122,17 +122,32 @@ rule: a static needs a value known at compile time; for anything else, use one o
 </code></pre>
 <ul class="read"><li>static mut is the unsafe key from this part: the compiler cannot check who touches it and when. An atomic does the same job safely, because the type itself controls access.</li><li>A plain static must be built from constants. LazyLock runs your closure the first time someone reads the static. OnceLock starts empty and accepts one value, once.</li><li>Before you reach for static mut, ask which of these three fits.</li></ul>
 <h3>Read it this way (4 of 4)</h3>
-<pre><code>struct Ptr(*mut i32);
+<pre><code>use std::thread;
 
-std::thread::spawn(move || { /* uses p: Ptr */ });
-// error[E0277]: `*mut i32` cannot be sent between threads safely
+struct Ptr(*mut i32);
 
-unsafe impl Send for Ptr {}      // now it compiles
+// a promise to the compiler: you, not the compiler, checked it
+unsafe impl Send for Ptr {}
 
-rule: `unsafe impl` is a promise to the compiler: you, not the compiler, checked it
+fn main() {
+    let mut n = 5;
+    let p = Ptr(&amp;mut n);
+
+    let handle = thread::spawn(move || {
+        let p = p; // take the whole Ptr, not only the pointer inside it
+        unsafe {
+            *p.0 += 1;
+        }
+    });
+    handle.join().unwrap();
+
+    println!(&quot;{}&quot;, n);
+}
 </code></pre>
-<ul class="read"><li>A raw pointer is not allowed to move to another thread, so a struct that holds one is not allowed either.</li><li>unsafe impl Send for Ptr {} tells the compiler to trust you. It is one of the five unsafe powers: implementing an unsafe trait.</li><li>If the promise is wrong, for example two threads write through the same pointer, the compiler stays silent and you get a data race.</li></ul>
-<h3>Rules</h3><ul class="rules"><li>extern &quot;C&quot; { fn name(...); } declares a C function. Calling it needs unsafe.</li><li>Reading or writing a static mut needs unsafe. Copy it out with let v = COUNTER; inside unsafe.</li><li>The same unsafe key opens the other doors too. The book lists two more doors; you do not need them here.</li><li>unsafe does not check the C code or the static for you. You make the promise.</li><li>E0133 = one of these doors was used outside an unsafe block.</li></ul>
+<p class="muted small">Output</p><pre class="out">6
+</pre>
+<ul class="read"><li>A raw pointer is not allowed to move to another thread, so a struct that holds one is not allowed either. Without the unsafe impl line the build stops with E0277: *mut i32 cannot be sent between threads safely.</li><li>unsafe impl Send for Ptr {} tells the compiler to trust you. It is one of the five unsafe powers: implementing an unsafe trait. The line let p = p; is needed too: a closure takes only the parts it uses, so with *p.0 alone it would take the bare pointer, and E0277 comes back.</li><li>Here the promise holds, because main waits with join before it reads n. If the promise is wrong, for example two threads write through the same pointer, the compiler stays silent and you get a data race.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>unsafe extern &quot;C&quot; { fn name(...); } declares a C function. Calling it needs unsafe.</li><li>Reading or writing a static mut needs unsafe. Copy it out with let v = COUNTER; inside unsafe.</li><li>The five powers of unsafe: follow a raw pointer, call an unsafe fn or a C function, use a static mut, implement an unsafe trait, read a field of a union (a C-style type, not used in this book).</li><li>unsafe does not check the C code or the static for you. You make the promise.</li><li>E0133 = one of these doors was used outside an unsafe block.</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 4 · Associated types: a type the impl fills in</h2>

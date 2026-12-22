@@ -73,7 +73,7 @@ fn main() {
 fixed:      &quot;hello&quot; comes before &quot;5 letters&quot;  (the block waits at step 2)
 not fixed:  nothing: this program has only one thing to do
 </code></pre>
-<ul class="read"><li>Read the left column to follow the block, the right column to follow the future. At step 1 the future exists but has not started: calling an async function only creates it.</li><li>At step 2 .await starts the future and pauses the block. The block continues at step 5, after the future has given its result.</li><li>The last row says what is the same on every run. In this chapter a question only asks about the fixed part.</li></ul>
+<ul class="read"><li>Read the left column to follow the block, the right column to follow the future. At step 1 the future exists but has not started: calling an async function only creates it.</li><li>At step 2 .await starts the future and pauses the block. The block continues at step 5, after the future has given its result.</li><li>The fixed row says what is the same on every run. In this chapter a question only asks about the fixed part.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>An async fn gives back a future at once. Its body has not run yet.</li><li>A future does nothing until it is awaited. A future that is never awaited never runs.</li><li>.await starts the future, waits for the result and gives it back. The next line runs after that.</li><li>.await is only allowed inside an async fn or an async { ... } block. E0728 = .await used in code that is not async.</li><li>trpl::sleep(duration).await is a wait that other work can use. It does nothing without .await.</li></ul>
 </article>
 <article class="rpart">
@@ -106,7 +106,7 @@ fn main() {
 fixed:      both values exist before the print  (run only returns when its future is finished)
 not fixed:  nothing: there is one future at a time
 </code></pre>
-<ul class="read"><li>Read the first column to follow main. It stops at step 2 and does not go on until run has returned.</li><li>The runtime lives only inside run. When run returns, the runtime is gone, and the next call starts a new one.</li><li>The last row says what is fixed: the print is always last, and both values are there.</li></ul>
+<ul class="read"><li>Read the first column to follow main. It stops at step 2 and does not go on until run has returned.</li><li>The runtime lives only inside run. When run returns, the runtime is gone, and the next call starts a new one.</li><li>The fixed row says what is fixed: the print is always last, and both values are there.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>A future does not run itself. A runtime runs futures and decides which one gets a turn.</li><li>trpl::run(future) starts a runtime, runs the future until it is finished and gives back its result.</li><li>run is a normal function and it does not return until the future is done.</li><li>So main stays a normal fn and calls trpl::run(async { ... }). E0752 = main was written as an async fn.</li></ul>
 </article>
 <article class="rpart">
@@ -226,7 +226,7 @@ got 3
 fixed:      got 1, got 2, got 3 in this order, then the loop ends  (one sender, values keep their order)
 not fixed:  when the task runs its sends compared with the first recv
 </code></pre>
-<ul class="read"><li>Read the left column for the sender and the right column for the receiver. The sends go in the order 1, 2, 3, and the receiver sees that same order.</li><li>At step 5 the receiver asks again. Since tx is gone and the queue is empty, no value will ever come, so the answer is None.</li><li>The last row says what is the same on every run: the order of the values, and that the loop ends. The step where the two columns meet can change.</li></ul>
+<ul class="read"><li>Read the left column for the sender and the right column for the receiver. The sends go in the order 1, 2, 3, and the receiver sees that same order.</li><li>At step 5 the receiver asks again. Since tx is gone and the queue is empty, no value will ever come, so the answer is None.</li><li>The fixed row says what is the same on every run: the order of the values, and that the loop ends. The step where the two columns meet can change.</li></ul>
 <h3>Read it this way (3 of 3)</h3>
 <pre><code>fn main() {
     trpl::run(async {
@@ -356,7 +356,7 @@ b2
 fixed:      a1 b1 a2 b2  (join! gives a turn to a, then b, then a again, and so on)
 not fixed:  nothing, as long as both blocks have the same yields
 </code></pre>
-<ul class="read"><li>The &quot;turn&quot; column says who runs. A turn lasts from one await point to the next one.</li><li>Remove the two yield_now lines and steps 2, 4 and 6 disappear: a keeps the turn until it is done, which is exactly the hook.</li><li>The last row says what is fixed. The order here comes from the code and not from timing, so it is the same on every run.</li></ul>
+<ul class="read"><li>The &quot;turn&quot; column says who runs. A turn lasts from one await point to the next one.</li><li>Remove the two yield_now lines and steps 2, 4 and 6 disappear: a keeps the turn until it is done, which is exactly the hook.</li><li>The fixed row says what is fixed. The order here comes from the code and not from timing, so it is the same on every run.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>A future gives up its turn only at an await point: an .await. Code between two await points is never interrupted.</li><li>A future with no await point runs to its end before the others get a turn. The others starve.</li><li>trpl::yield_now().await is an await point on purpose: others get a turn, then the future goes on.</li><li>yield_now() without .await does nothing, like any future that is never awaited.</li></ul>
 </article>
 <article class="rpart">
@@ -506,7 +506,7 @@ the runtime, for Countdown { steps_left: 1 }:
 fixed:      two calls, and the result is 2  (the runtime stops at Ready)
 not fixed:  nothing in this card: the runtime decides when to call
 </code></pre>
-<ul class="read"><li>This is the real trait, shortened. Poll&lt;T&gt; has one case for &quot;here is the value&quot; and one for &quot;not yet&quot;. That is all a runtime needs to know about a future. Pin&lt;&amp;mut Self&gt; in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11.</li><li>The runtime calls poll, you never call it yourself. Writing .await in async code is how you let the runtime do it for you.</li><li>The last row says what is fixed: the number of calls follows from the code, and the runtime always stops at the first Ready.</li></ul>
+<ul class="read"><li>This is the real trait, shortened. Poll&lt;T&gt; has one case for &quot;here is the value&quot; and one for &quot;not yet&quot;. That is all a runtime needs to know about a future. Pin&lt;&amp;mut Self&gt; in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11.</li><li>The runtime calls poll, you never call it yourself. Writing .await in async code is how you let the runtime do it for you.</li><li>The fixed row says what is fixed: the number of calls follows from the code, and the runtime always stops at the first Ready.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>Under async and await a future is a value that implements the trait Future. Its method is poll.</li><li>poll gives back Poll::Ready(value) when the future is done, or Poll::Pending when it is not.</li><li>The runtime calls poll; you do not. .await lets the runtime do it for you.</li><li>A future that answers Pending must tell the waker to call it again, or the runtime never comes back.</li></ul>
 </article>
 <article class="rpart">
@@ -551,7 +551,7 @@ Box::pin(a), Box::pin(b)            both become Pin&lt;Box&lt;..&gt;&gt; of futu
 fixed:      [1, 2]  (join_all gives the results in the order of the list)
 not fixed:  nothing: this card only shows which types fit
 </code></pre>
-<ul class="read"><li>The first row is the hook: one function, so one type. The second row is the problem: each async block has a type of its own.</li><li>Boxing gives them one shared type. Pinning is added at the same time, because join_all has to poll them and a polled future must not move.</li><li>The last row says what is fixed: the order of the results is the order of the list, whichever future finishes first.</li></ul>
+<ul class="read"><li>The first row is the hook: one function, so one type. The second row is the problem: each async block has a type of its own.</li><li>Boxing gives them one shared type. Pinning is added at the same time, because join_all has to poll them and a polled future must not move.</li><li>The fixed row says what is fixed: the order of the results is the order of the list, whichever future finishes first.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>Every async block is a type of its own. Futures of different types do not fit in one Vec as they are.</li><li>Box::pin(future) boxes and pins a future. The list type then holds any future that gives a T.</li><li>Pin = the value will not move. A polled future must not move, because it may point into itself.</li><li>Unpin = safe to move even when pinned. An async block is not Unpin; a Pin&lt;Box&lt;..&gt;&gt; is. E0277 = a trait is not implemented: here Unpin.</li></ul>
 </article>
 <article class="rpart"><h2>Project · Job runner</h2>

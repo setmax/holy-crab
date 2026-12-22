@@ -56,6 +56,10 @@
         }
 
         fn update_average(&amp;mut self) {
+            if self.list.is_empty() {
+                self.average = 0.0; // dividing by a length of 0 would give NaN
+                return;
+            }
             let total: i32 = self.list.iter().sum();
             self.average = total as f64 / self.list.len() as f64;
         }
@@ -355,7 +359,7 @@ select box 10 wide
 fixed:      the output of all four calls in the program: it does not change
 not fixed:  nothing in this card asks about speed
 </code></pre>
-<ul class="read"><li>In the generic call the type is known, so the compiler can write the call straight into the program.</li><li>In the dyn calls the function does not know the type. The second pointer, the one to the vtable, tells it where to find draw.</li><li>The last row says what is fixed: the output. Both ways give the same text.</li></ul>
+<ul class="read"><li>In the generic call the type is known, so the compiler can write the call straight into the program.</li><li>In the dyn calls the function does not know the type. The second pointer, the one to the vtable, tells it where to find draw.</li><li>The fixed row says what is fixed: the output. Both ways give the same text.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>Static dispatch (generics): the method is chosen when the program is compiled. One copy of the code per type.</li><li>Dynamic dispatch (dyn): the method is chosen while the program runs, from the vtable. One copy of the code for all types.</li><li>The output is the same either way. Only the way the method is found differs.</li><li>A dyn Trait has no known size, so it is always used behind a pointer: &amp;dyn Trait or Box&lt;dyn Trait&gt;.</li><li>E0277 = a trait bound is not met. Here the missing bound is a known size: the size of this type is not known, so it cannot be a parameter or a local value.</li></ul>
 </article>
 <article class="rpart">
@@ -418,7 +422,7 @@ note 20
 fixed:      one method = one vtable slot with one shape
 not fixed:  nothing in this card
 </code></pre>
-<ul class="read"><li>Read the middle column. A vtable slot is made once per method, so its shape cannot depend on the type behind the pointer.</li><li>-&gt; Self is a different type for each value, and &lt;T&gt; asks for a different copy for each T. Neither fits one slot.</li><li>The last row says what is fixed: one method, one slot, one shape.</li></ul>
+<ul class="read"><li>Read the middle column. A vtable slot is made once per method, so its shape cannot depend on the type behind the pointer.</li><li>-&gt; Self is a different type for each value, and &lt;T&gt; asks for a different copy for each T. Neither fits one slot.</li><li>The fixed row says what is fixed: one method, one slot, one shape.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>A trait is dyn compatible when it can be used as dyn Trait.</li><li>A method that returns Self, takes Self as an argument, has its own generic type parameter, or has no self receiver makes the trait not dyn compatible.</li><li>To fix it, change the method: return a Box&lt;dyn Trait&gt;, take &amp;dyn Trait, or remove the method.</li><li>E0038 = this trait cannot be made into a dyn object (a method returns Self or has a generic type parameter).</li></ul>
 </article>
 <article class="rpart">
@@ -544,7 +548,7 @@ pending review
 fixed:      the old box is always given to the method and never used again
 not fixed:  nothing: the labels printed are the same on every run
 </code></pre>
-<ul class="read"><li>The middle column is the point: the method takes over the box. The caller keeps nothing of the old state.</li><li>For Draft the new box is a new value. For PendingReview it is the same box handed back. Both fit Box&lt;dyn State&gt;.</li><li>The last row is what is fixed: the old box is never used again.</li></ul>
+<ul class="read"><li>The middle column is the point: the method takes over the box. The caller keeps nothing of the old state.</li><li>For Draft the new box is a new value. For PendingReview it is the same box handed back. Both fit Box&lt;dyn State&gt;.</li><li>The fixed row says what is fixed: the old box is never used again.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>self: Box&lt;Self&gt; takes the box that holds the state, by value. The method can return the next state as a new box.</li><li>A state that does not change returns self.</li><li>After the call the old box is moved. Using it again is E0382.</li><li>A value cannot be moved out of a field that sits behind &amp;mut self. This is E0507.</li></ul>
 </article>
 <article class="rpart">

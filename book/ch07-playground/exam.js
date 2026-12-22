@@ -154,7 +154,7 @@ fn main() {
 `,
     ask: 'Why does this program not compile?',
     options: ['It prints 8', 'It does not compile: `double` is not in scope inside `report`, because a root `use` does not reach a child module (E0425)', 'It does not compile: a `use` line must come after `fn main`', 'It prints 0, because `report` cannot reach `math`'], answer: 1,
-    say: 'A `use` works only in the module where it is written. `report` is a child module, so the root\'s `use math::double;` does not reach it. The compiler stops with E0425. Write the `use` inside `report`, or call `math::double`.' },
+    say: 'A `use` works only in the module where it is written. `report` is a child module, so the root\'s `use math::double;` does not reach it. The compiler stops with E0425. Write `use crate::math::double;` inside `report`, or call `crate::math::double(4)`.' },
   { id: 'e13', text: true, code: '',
     ask: 'Which style is the usual one for `use`?',
     options: ['For every item, `use` the full name, such as `use math::double;`, so calls never show a module', 'Never write `use`; spell out the full path at every call', 'Use `use` only inside `fn main`, because a `use` line must sit in a function', 'For a function, `use` the parent module and call `math::double`; for a struct or an enum, `use` the full name'], answer: 3,

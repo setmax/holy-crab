@@ -14,7 +14,7 @@ module.exports = {
   },
   worked: [
     { id: 'w1', expect: { stdout: '7 1\n' },
-      code: r`extern "C" {
+      code: r`unsafe extern "C" {
     fn abs(x: i32) -> i32;
 }
 
@@ -30,12 +30,12 @@ fn main() {
 }
 `,
       read: [
-        'An [[extern block]] lists functions that live in a C library. You write their signature; the compiler cannot see inside the C code, so it trusts you.',
+        'An [[extern block]] lists functions that live in a C library. You write their signature; the compiler cannot see inside the C code, so it trusts you. That is why the block starts with `unsafe`: edition 2024, the one `cargo new` uses now, requires it.',
         'Calling `abs` is one of the doors that needs an [[unsafe block]]. The `unsafe { ... }` around it says: "I checked this myself."',
         'A [[static mut]] value is one global number. Writing it (`COUNTER += 1`) also needs `unsafe`. Reading it, we copy it into `v` inside `unsafe`.',
       ],
       words: [
-        ['extern block', 'An `extern "C" { ... }` block declares functions written in C. You give the signature; Rust does not check the C code.'],
+        ['extern block', 'An `unsafe extern "C" { ... }` block declares functions written in C. You give the signature; Rust does not check the C code.'],
         ['static mut', 'A global variable that can change. It is one value for the whole program. Reading or writing it needs `unsafe`.'],
       ] },
     { id: 'w2', text: true,
@@ -68,26 +68,39 @@ rule: a static needs a value known at compile time; for anything else, use one o
         "Before you reach for `static mut`, ask which of these three fits.",
       ],
       words: [] },
-    { id: 'w4', text: true,
-      code: `struct Ptr(*mut i32);
+    { id: 'w4', expect: { stdout: '6\n' },
+      code: r`use std::thread;
 
-std::thread::spawn(move || { /* uses p: Ptr */ });
-// error[E0277]: \`*mut i32\` cannot be sent between threads safely
+struct Ptr(*mut i32);
 
-unsafe impl Send for Ptr {}      // now it compiles
+// a promise to the compiler: you, not the compiler, checked it
+unsafe impl Send for Ptr {}
 
-rule: \`unsafe impl\` is a promise to the compiler: you, not the compiler, checked it
+fn main() {
+    let mut n = 5;
+    let p = Ptr(&mut n);
+
+    let handle = thread::spawn(move || {
+        let p = p; // take the whole Ptr, not only the pointer inside it
+        unsafe {
+            *p.0 += 1;
+        }
+    });
+    handle.join().unwrap();
+
+    println!("{}", n);
+}
 `,
       read: [
-        "A raw pointer is not allowed to move to another thread, so a struct that holds one is not allowed either.",
-        "`unsafe impl Send for Ptr {}` tells the compiler to trust you. It is one of the five unsafe powers: implementing an unsafe trait.",
-        "If the promise is wrong, for example two threads write through the same pointer, the compiler stays silent and you get a data race.",
+        "A raw pointer is not allowed to move to another thread, so a struct that holds one is not allowed either. Without the `unsafe impl` line the build stops with E0277: `*mut i32` cannot be sent between threads safely.",
+        "`unsafe impl Send for Ptr {}` tells the compiler to trust you. It is one of the five unsafe powers: implementing an unsafe trait. The line `let p = p;` is needed too: a closure takes only the parts it uses, so with `*p.0` alone it would take the bare pointer, and E0277 comes back.",
+        "Here the promise holds, because `main` waits with `join` before it reads `n`. If the promise is wrong, for example two threads write through the same pointer, the compiler stays silent and you get a data race.",
       ],
       words: [] },
   ],
   predict: [
     { id: 'q1', expect: 'E0133',
-      code: r`extern "C" {
+      code: r`unsafe extern "C" {
     fn abs(x: i32) -> i32;
 }
 
@@ -104,7 +117,7 @@ fn main() {
 `,
       ask: 'The `abs` here is declared in an `extern "C"` block, and this call has no `unsafe` block. Does it compile?',
       options: ['It prints 7 1', 'It does not compile: calling an extern "C" function needs an unsafe block', 'It does not compile: `abs` takes an i32, so -7 is not allowed', 'It compiles and prints 7 0, because the static starts at zero'], answer: 1,
-      say: 'The call to `abs` goes through an extern block, so it is one of the doors. Without `unsafe` the build stops with E0133. The `static mut` part is fine, because it still has its block.',
+      say: 'The call to `abs` goes through an extern block, so it is one of the doors. The `unsafe` in front of `extern` covers the declaration, not the call. Without an `unsafe` block around the call the build stops with E0133. The `static mut` part is fine, because it still has its block.',
       twin: {
         id: 'q1t', text: true,
         code: r`static mut COUNTER: i32 = 0;
@@ -120,9 +133,9 @@ fn main() {
         say: 'Writing `COUNTER = 5` is one of the doors. The read on the next line is inside `unsafe`, but the write above it is not. That is E0133.' } },
   ],
   rules: [
-    '`extern "C" { fn name(...); }` declares a C function. Calling it needs `unsafe`.',
+    '`unsafe extern "C" { fn name(...); }` declares a C function. Calling it needs `unsafe`.',
     'Reading or writing a `static mut` needs `unsafe`. Copy it out with `let v = COUNTER;` inside `unsafe`.',
-    'The same `unsafe` key opens the other doors too. The book lists two more doors; you do not need them here.',
+    'The five powers of `unsafe`: follow a raw pointer, call an `unsafe fn` or a C function, use a `static mut`, implement an unsafe trait, read a field of a `union` (a C-style type, not used in this book).',
     '`unsafe` does not check the C code or the static for you. You make the promise.',
     '`E0133` = one of these doors was used outside an `unsafe` block.',
   ],

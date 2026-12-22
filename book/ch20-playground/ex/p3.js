@@ -6,7 +6,7 @@ module.exports = {
       name: 'absolute', want: '2 passed',
       goal: 'The C function `abs` is declared in the `extern "C"` block. Fill in `absolute` so that it gives back `abs` of its number. Calls to `abs` need an `unsafe` block.',
       hint: 'What should `absolute` give back? Which block must surround the call?',
-      starter: r`extern "C" {
+      starter: r`unsafe extern "C" {
     fn abs(x: i32) -> i32;
 }
 

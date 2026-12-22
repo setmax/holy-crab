@@ -88,7 +88,7 @@ not fixed:  nothing in this card asks about speed
       read: [
         'In the generic call the type is known, so the compiler can write the call straight into the program.',
         'In the `dyn` calls the function does not know the type. The second pointer, the one to the vtable, tells it where to find `draw`.',
-        'The last row says what is fixed: the output. Both ways give the same text.',
+        'The `fixed` row says what is fixed: the output. Both ways give the same text.',
       ],
       words: [] },
   ],

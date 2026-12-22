@@ -67,7 +67,7 @@ mod tests {
     }
 }
 `,
-      patch: [['fn join_commas(words: &[String]) -> String {\n    String::new()\n}', 'fn join_commas(words: &[String]) -> String {\n    let mut out = String::new();\n    for w in words {\n        if !out.is_empty() {\n            out.push_str(", ");\n        }\n        out.push_str(w);\n    }\n    out\n}']],
+      patch: [['fn join_commas(words: &[String]) -> String {\n    String::new()\n}', 'fn join_commas(words: &[String]) -> String {\n    let mut out = String::new();\n    for i in 0..words.len() {\n        if i > 0 {\n            out.push_str(", ");\n        }\n        out.push_str(&words[i]);\n    }\n    out\n}']],
     },
   },
 };

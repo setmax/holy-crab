@@ -38,7 +38,7 @@ fn main() {
       words: [
         ['panic', 'The program cannot go on, so it prints a message and stops. `panic!` does it on purpose; a bad index does it by itself.'],
         ['unwinding', 'After a panic, Rust walks back up through the running functions and cleans up what each one owns, then ends the program.'],
-        ['as', 'Changes the type of a number: `v.len() as i32` turns the `usize` count into an `i32`. The value is kept when it fits the new type; only the type changes.'],
+        ['as', 'Changes the type of a number: `v.len() as i32` turns the `usize` count into an `i32`. The value is kept when it fits the new type. When it does not fit, `as` gives a different number and no error.'],
       ] },
     { id: 'w2', text: true,
       code: r`main() calls check_age(200)

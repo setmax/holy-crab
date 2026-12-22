@@ -746,7 +746,7 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out
 
 </pre>
 <ul class="read"><li>Again the same file. The run is cargo test -- --ignored: only the tests marked #[ignore] run.</li><li>expensive_test passes. net_test fails, because reach_server() gives false here. The other 7 tests are filtered out.</li><li>A plain run skips the ignored tests but still builds them. A test marked ignored is a promise: run me when you ask for me.</li></ul>
-<h3>Rules</h3><ul class="rules"><li>A plain run skips #[ignore] tests, counts them as ignored, and still builds them. -- --ignored runs only them. -- --include-ignored runs everything.</li><li>A filter is a piece of the full name, module::test. Case matters. --exact needs the whole name. --skip text leaves matching tests out.</li><li>A skipped or filtered test counts as filtered out, not as ignored.</li><li>A passing test keeps its output hidden. A failing test shows it. -- --show-output shows all.</li><li>Test the value a function returns, not the text it prints.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>A plain run skips #[ignore] tests, counts them as ignored, and still builds them. -- --ignored runs only them. -- --include-ignored runs everything.</li><li>A filter is a piece of the full name, module::test. Case matters. --exact needs the whole name. --skip text leaves matching tests out.</li><li>A test left out by a filter or by --skip counts as filtered out, not as ignored.</li><li>A passing test keeps its output hidden. A failing test shows it. -- --show-output shows all.</li><li>Test the value a function returns, not the text it prints.</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 8 · Where unit tests live: #[cfg(test)] and private functions</h2>

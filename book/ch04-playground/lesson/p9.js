@@ -34,15 +34,15 @@ module.exports = {
       ] },
     { id: 'w2', text: true,
       code: `line                          stack (frame of main)                        heap                  permissions
-let nums = vec![10, 20, 30];  nums -> pointer, length 3                    [10 20 30]            nums: R W O
-let n = nums[0];              n = 10 (a copy); nums unchanged              [10 20 30] unchanged  nums: R W O   n: R W O
-let names = vec![ann, bo];    names -> pointer, length 2                   [ann, bo]             nums: R W O   n: R W O   names: R W O
-let first = &names[0];        first -> the item "ann"; nothing is taken    unchanged             names: R O   first: R
-println! line                 all four variables still usable              unchanged             names: R O   first: R (last use)
+let nums = vec![10, 20, 30];  nums -> pointer, length 3                    [10 20 30]            nums: R O
+let n = nums[0];              n = 10 (a copy); nums unchanged              [10 20 30] unchanged  nums: R O   n: R O
+let names = vec![ann, bo];    names -> pointer, length 2                   [ann, bo]             nums: R O   n: R O   names: R O
+let first = &names[0];        first -> the item "ann"; nothing is taken    unchanged             names: R   first: R
+println! line                 all four variables still usable              unchanged             names: R   first: R (last use)
 `,
       read: [
         'Read the table from top to bottom. The permissions column shows R (read), W (write) and O (own) for each name, at each line.',
-        'Nothing is taken away from `nums` or `names`. `n` is a copy, and `first` points into `names`, so `names` keeps R O but loses W while `first` is still used.',
+        'No item is taken out of `nums` or `names`. `n` is a copy. `first` points into `names`, so `names` keeps R but loses O while `first` is still used: it cannot be moved. No name has W, because none is declared `mut`.',
         'Only a copy or a pointer goes into a variable. The list keeps its items, which is why `names[0]` alone cannot be used.',
       ] },
   ],

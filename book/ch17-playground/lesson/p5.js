@@ -68,7 +68,7 @@ not fixed:  when the task runs its sends compared with the first recv
       read: [
         'Read the left column for the sender and the right column for the receiver. The sends go in the order 1, 2, 3, and the receiver sees that same order.',
         'At step 5 the receiver asks again. Since `tx` is gone and the queue is empty, no value will ever come, so the answer is `None`.',
-        'The last row says what is the same on every run: the order of the values, and that the loop ends. The step where the two columns meet can change.',
+        'The `fixed` row says what is the same on every run: the order of the values, and that the loop ends. The step where the two columns meet can change.',
       ],
       words: [] },
     { id: 'w3', text: true, unchecked: true,

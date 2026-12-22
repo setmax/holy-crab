@@ -449,7 +449,7 @@ rule: the elision rules are for fn and method signatures; a closure does not get
     println!("{:?}", words);
 }
 `,
-      ask: 'sort_by_key calls your closure many times, once for each item it looks at. Suppose the closure also added 1 to a counter variable on every call. Would sort_by_key accept that closure? Make a guess and say why.',
+      ask: 'sort_by_key calls your closure many times: on both items, each time it compares two of them. Suppose the closure also added 1 to a counter variable on every call. Would sort_by_key accept that closure? Make a guess and say why.',
     },
     worked: [
       { id: 'w1', expect: { stdout: 'name is Ana\nname is Ana\nAna 2\n' },
@@ -477,7 +477,7 @@ rule: the elision rules are for fn and method signatures; a closure does not get
         read: [
           'Rust gives each closure these traits on its own. It looks at what the body does with the values the closure holds.',
           '`read_only` only reads, so it is an `Fn`. `changes` changes `count`, so it is an `FnMut`. `gives_away` returns `name` and so moves it out: it is an `FnOnce`, which [[may be called only once]].',
-          'A closure that only reads can be used wherever a more demanding closure is not required. The reverse does not hold: an `FnOnce` closure cannot be used where `Fn` is asked.',
+          'An `Fn` closure also works where `FnMut` or `FnOnce` is asked, and an `FnMut` closure works where `FnOnce` is asked. The reverse does not hold: a closure that is only `FnOnce` cannot be used where `Fn` is asked.',
         ],
         words: [
           ['Fn', 'The closure only reads what it holds. It can be called any number of times.'],
@@ -498,7 +498,7 @@ rule: the elision rules are for fn and method signatures; a closure does not get
 }
 `,
         read: [
-          '`sort_by_key` asks for an `FnMut` closure. [[b:It calls the closure many times]], once per item it compares.',
+          '`sort_by_key` asks for an `FnMut` closure. [[b:It calls the closure many times]]: on both items, each time it compares two of them.',
           'This closure changes `calls`, so it is an `FnMut`. That is allowed here, so the program builds.',
           'A closure that moved a value out of itself would be an `FnOnce` and would not be accepted: it could not be called again.',
         ],
@@ -518,9 +518,9 @@ fn main() {
         read: [
           '`F: Fn()` is a bound: `F` is some closure type, `Fn` means it may be called again and again and only reads, and `()` means it takes no inputs. `fn call_it<F: Fn()>(f: F)` then takes a value of that type.',
           '[[Write the loosest trait the function needs]]. `FnOnce` accepts every closure, `FnMut` more than `Fn`, and `Fn` the fewest. A bound like `F: Fn() -> String` also says what the closure returns.',
-          'If the body calls an `FnMut` more than once, the parameter is `mut f: F`: calling the closure changes what the parameter holds, so Rust needs `mut` on it.',
+          'If the body calls an `FnMut`, even only once, the parameter is `mut f: F`: calling the closure changes what the parameter holds, so Rust needs `mut` on it.',
         ],
-        words: [['bound', 'The part after the colon in `F: Fn()`: it says what the caller may pass. `F: Fn() -> String` also names what the closure returns.'], ['mut f: F', 'A closure parameter that the function calls more than once and that changes something. Calling it changes `f`, so the parameter needs `mut`.']] },
+        words: [['bound', 'The part after the colon in `F: Fn()`: it says what the caller may pass. `F: Fn() -> String` also names what the closure returns.'], ['mut f: F', 'A closure parameter that may change something when the function calls it. Calling it changes `f`, so the parameter needs `mut`, even for one call.']] },
     ],
     predict: [
       { id: 'q1', expect: 'E0382',
@@ -1451,7 +1451,7 @@ fn main() {
     },
   },
   {
-    id: 'p10', brown: '13.3', title: 'Loop or chain: the same cost, so pick the one that reads better',
+    id: 'p10', brown: '13.4', title: 'Loop or chain: the same cost, so pick the one that reads better',
     focus: 'A chain of filter, map and sum does the same work as the for loop you would write by hand, at the same cost. The book calls this zero-cost. So the choice is about reading: a chain for "keep, change, add up", a loop when each step does several different things or must stop early.',
     hook: {
       id: 'h1', expect: { stdout: 'loop: 23\nchain: 23\n' },

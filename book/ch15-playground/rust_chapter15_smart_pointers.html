@@ -215,8 +215,8 @@ let p = Pair { second: Loud(&quot;2&quot;), first: Loud(&quot;1&quot;) };
 
 rule: fields drop in the order they are DECLARED, not the order you wrote them
 </code></pre>
-<ul class="read"><li>A type with Drop cannot also be Copy. A copy would run the cleanup twice for one value, so the compiler stops you with E0184.</li><li>The fields of a struct are cleaned up in the order they are written in the struct definition. Here first is declared first, so it drops first, even though the value was built second.</li><li>This is the same rule as for variables in a block, but for fields it follows the definition, not your let.</li></ul>
-<h3>Rules</h3><ul class="rules"><li>Drop has one method: fn drop(&amp;mut self). Rust runs it when a value leaves its scope.</li><li>Values are dropped in reverse order of creation: the last one made goes first.</li><li>A move does not run drop. It runs once, when the final owner leaves its scope.</li><li>To clean up early, write drop(x). Never write x.drop() (E0040).</li></ul>
+<ul class="read"><li>A type with Drop cannot also be Copy. A copy would run the cleanup twice for one value, so the compiler stops you with E0184.</li><li>The fields of a struct are cleaned up in the order they are written in the struct definition. Here first is declared first, so it drops first, even though the value was built second.</li><li>This is the opposite of variables in a block: variables drop last to first, fields drop first to last. For fields only the struct definition counts, not the order in your let.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Drop has one method: fn drop(&amp;mut self). Rust runs it when a value leaves its scope.</li><li>Variables are dropped in reverse order of creation: the last one made goes first. The fields of one struct go in the order they are declared.</li><li>A move does not run drop. It runs once, when the final owner leaves its scope.</li><li>To clean up early, write drop(x). Never write x.drop() (E0040).</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 5 · Rc: one value, many owners</h2>
@@ -548,7 +548,7 @@ None
 <h3>Read it this way (3 of 3)</h3>
 <pre><code>leaf = a node with no parent                     leaf: strong 1, weak 0     parent_value is None
 branch = a node that owns leaf                   leaf: strong 2             branch: strong 1, weak 0
-leaf.parent points down to branch (Weak)         branch: strong 1, weak 1   parent_value is Some(5)
+leaf.parent points up to branch (Weak)           branch: strong 1, weak 1   parent_value is Some(5)
 drop(branch)                                     branch strong 1 to 0: it is freed, weak does not matter
                                                  its hold on leaf goes: leaf strong 2 to 1
 leaf.parent.upgrade()                            None: the branch is gone

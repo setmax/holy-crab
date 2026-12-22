@@ -742,7 +742,7 @@ fn main() {
         read: [
           '`loop` repeats its block again and again until you write `break`. There is no condition.',
           '`break count * 10;` stops the loop and hands out the value 40. The value goes to `result`.',
-          'Always put a `break` somewhere. A `loop` without one never stops.',
+          'Always give a `loop` a way out. Usually that is a `break`; a panic or leaving the whole function ends it too. With no way out it never stops.',
         ],
         words: [['loop', 'A block that repeats until a `break`.']] },
       { id: 'w18', expect: { stdout: '3\n' },

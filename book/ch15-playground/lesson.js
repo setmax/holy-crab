@@ -662,7 +662,7 @@ rule: fields drop in the order they are DECLARED, not the order you wrote them
         read: [
           "A type with `Drop` cannot also be `Copy`. A copy would run the cleanup twice for one value, so the compiler stops you with E0184.",
           "The fields of a struct are cleaned up in the order they are written in the struct definition. Here `first` is declared first, so it drops first, even though the value was built second.",
-          "This is the same rule as for variables in a block, but for fields it follows the definition, not your `let`.",
+          "This is the opposite of variables in a block: variables drop last to first, fields drop first to last. For fields only the struct definition counts, not the order in your `let`.",
         ],
         words: [] },
     ],
@@ -742,7 +742,7 @@ fn main() {
     ],
     rules: [
       '`Drop` has one method: `fn drop(&mut self)`. Rust runs it when a value leaves its scope.',
-      'Values are dropped in [[reverse order]] of creation: the last one made goes first.',
+      'Variables are dropped in [[reverse order]] of creation: the last one made goes first. The fields of one struct go in the order they are declared.',
       'A move does not run `drop`. It runs once, when the final owner leaves its scope.',
       'To clean up early, write `drop(x)`. [[Never write]] `x.drop()` (E0040).',
     ],
@@ -1880,7 +1880,7 @@ fn main() {
       { id: 'w3', text: true,
         code: `leaf = a node with no parent                     leaf: strong 1, weak 0     parent_value is None
 branch = a node that owns leaf                   leaf: strong 2             branch: strong 1, weak 0
-leaf.parent points down to branch (Weak)         branch: strong 1, weak 1   parent_value is Some(5)
+leaf.parent points up to branch (Weak)           branch: strong 1, weak 1   parent_value is Some(5)
 drop(branch)                                     branch strong 1 to 0: it is freed, weak does not matter
                                                  its hold on leaf goes: leaf strong 2 to 1
 leaf.parent.upgrade()                            None: the branch is gone

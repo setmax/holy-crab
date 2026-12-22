@@ -42,7 +42,7 @@ mod tests {
     hard: {
       name: 'grade_score', want: '3 passed',
       goal: 'The function `grade_score` takes one `u32` called `score`. Return a `char` for the score. A score of 0 or 100 gives \'X\'. A score from 90 to 99 gives \'A\'. A score from 80 to 89 gives \'B\'. A score from 70 to 79 gives \'C\'. A score from 60 to 69 gives \'D\'. A score from 1 to 59 gives \'F\'. Any other score gives \'?\'. Use one `match` on `score`. Write the 0 and 100 case in one arm with `|`, and write the other bands with `..=` ranges.',
-      hint: 'Which arm should be checked first, so that 0 and 100 do not fall into another band? What should happen to a score above 100? Which arm should catch every score that no other arm took?',
+      hint: 'Which two scores share one arm? Where must each band start and end, so that no score fits two arms? What should happen to a score above 100? Which arm should catch every score that no other arm took?',
       starter: r`fn grade_score(score: u32) -> char {
     '-'
 }

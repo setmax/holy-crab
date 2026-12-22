@@ -57,7 +57,7 @@ not fixed:  nothing: there is one future at a time
       read: [
         'Read the first column to follow `main`. It stops at step 2 and does not go on until `run` has returned.',
         'The runtime lives only inside `run`. When `run` returns, the runtime is gone, and the next call starts a new one.',
-        'The last row says what is fixed: the print is always last, and both values are there.',
+        'The `fixed` row says what is fixed: the print is always last, and both values are there.',
       ],
       words: [] },
   ],

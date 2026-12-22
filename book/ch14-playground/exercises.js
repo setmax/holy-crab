@@ -62,7 +62,7 @@ mod tests {
     }
 }
 `,
-      patch: [['    todo!()\n', '    if v.is_empty() {\n        return 0;\n    }\n    let total: u32 = v.iter().map(|&x| x as u32).sum();\n    (total / v.len() as u32) as u8\n']],
+      patch: [['    todo!()\n', '    if v.is_empty() {\n        return 0;\n    }\n    let total: u64 = v.iter().map(|&x| x as u64).sum();\n    (total / v.len() as u64) as u8\n']],
     },
   },
   p2: {

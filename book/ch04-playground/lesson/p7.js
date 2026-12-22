@@ -43,13 +43,13 @@ fn main() {
     { id: 'w2', text: true,
       code: `line                    x (value, R W O)   r (a mutable reference)
 let mut x = 5;          5, R W O           -
-let r = &mut x;         5, - - O           R W     x is lent out: no read, no write
-*r = *r + 10;           15, - - O          R W     the number in x is now 15
+let r = &mut x;         5, - - -           R W     x is lent out: no read, no write, no move
+*r = *r + 10;           15, - - -          R W     the number in x is now 15
 println!("{}", x);      15, R W O          (not used again)   the loan ends here
 `,
       read: [
-        'Read it top to bottom. While `r` is alive, `x` has only the O permission: it keeps its value, but `main` cannot read or write it.',
-        'The [[lifetime]] of `r` is the time it is used. It ends after the last line that uses `r`, not at the closing brace, so `x` gets R and W back on the line after that.',
+        'Read it top to bottom. While `r` is alive, `x` has no permission at all: it keeps its value, but `main` cannot read, write or move it.',
+        'The [[lifetime]] of `r` is the time it is used. It ends after the last line that uses `r`, not at the closing brace, so `x` gets R, W and O back on the line after that.',
         'Only the reference `r` can read and write the number while it is alive. That is why one `&mut` at a time is safe.',
       ],
       words: [
@@ -99,7 +99,7 @@ println!("{}", x);
 `,
       ask: 'When can `main` use `x` again after `let r = &mut x;`?',
       options: ['Never, once `r` exists', 'Right after `let r = &mut x;`, on the next line', 'On the line after `*r = 2;`, because `r` is not used after that', 'Only at the closing brace of `main`'], answer: 2,
-      say: 'The lend lasts until the last use of `r`. On the next line `r` is not used any more, so `x` has its R and W permissions back.' },
+      say: 'The lend lasts until the last use of `r`. On the next line `r` is not used any more, so `x` has all its permissions back.' },
   ],
   rules: [
     'A `&mut` reference lets a function change the value it points to.',

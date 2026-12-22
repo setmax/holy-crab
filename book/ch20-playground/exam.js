@@ -6,7 +6,7 @@ module.exports = [
   { id: 'e1', text: true, code: '',
     ask: 'Which of these is NOT one of the extra powers an `unsafe` block gives?',
     options: ['Following a raw pointer', 'Reading or writing a `static mut`', 'Turning off the borrow checker for the whole block', 'Calling an `unsafe fn`'], answer: 2,
-    say: 'The powers that `unsafe` gives: follow a raw pointer, call an `unsafe fn` or a C function, use a `static mut`. The book lists two more doors; you do not need them here. The borrow checker and the type checker stay on inside the block.' },
+    say: 'The five powers of `unsafe`: follow a raw pointer, call an `unsafe fn` or a C function, use a `static mut`, implement an unsafe trait, read a field of a `union`. The borrow checker and the type checker stay on inside the block.' },
   { id: 'e2', expect: 'E0499',
     code: r`fn main() {
     let mut x = 5;
@@ -50,7 +50,7 @@ fn main() {
     options: ['It prints 20, then 30', 'It prints 20, then panics with "index out of range"', 'It prints 20, then prints a wrong number, because the unsafe line reads past the end', 'It does not compile: `unsafe` cannot be used in a function that takes a slice'], answer: 1,
     say: 'The safe function checks the promise first: `assert!` stops the call before the unsafe line when `i` is past the end. The first call prints 20; the second panics. This is the rule of a safe wrapper.' },
   { id: 'e5', expect: 'E0133',
-    code: r`extern "C" {
+    code: r`unsafe extern "C" {
     fn abs(x: i32) -> i32;
 }
 

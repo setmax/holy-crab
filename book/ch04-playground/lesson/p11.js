@@ -35,13 +35,13 @@ module.exports = {
     { id: 'w2', text: true,
       code: `line                       pair (a tuple on the stack)                   permissions
 let mut pair = (1, 2);     pair.0 = 1, pair.1 = 2                        pair: R W O
-let x = &mut pair.0;      x -> pair.0 only                              pair.0: - - O   x: R W   pair.1: R W O
-let y = &mut pair.1;      y -> pair.1 only (a different place, so it is fine)   pair.0: - - O   pair.1: - - O   x: R W   y: R W
-*x += 10; *y += 20;       pair.0 = 11, pair.1 = 22                      pair.0: - - O   pair.1: - - O   x: R W (last use)   y: R W (last use)
+let x = &mut pair.0;      x -> pair.0 only                              pair.0: - - -   x: R W   pair.1: R W O
+let y = &mut pair.1;      y -> pair.1 only (a different place, so it is fine)   pair.0: - - -   pair.1: - - -   x: R W   y: R W
+*x += 10; *y += 20;       pair.0 = 11, pair.1 = 22                      pair.0: - - -   pair.1: - - -   x: R W (last use)   y: R W (last use)
 println! line            pair.0 = 11, pair.1 = 22                      pair: R W O (x and y not used again)
 `,
       read: [
-        'Read the table from top to bottom. While `x` is used, `pair.0` has only O; while `y` is used, `pair.1` has only O. `x` and `y` each point to one number, not to the whole tuple.',
+        'Read the table from top to bottom. While `x` is used, `pair.0` has no permissions; while `y` is used, `pair.1` has none. `x` and `y` each point to one number, not to the whole tuple.',
         'Two numbers are two separate places, so two `&mut` can point at them at the same time.',
         'Once both lines that change the numbers are done, the program prints 11 and 22.',
       ] },

@@ -124,7 +124,7 @@
       "id": "rust:ch14:p2:words",
       "kind": "words",
       "tier": null,
-      "model_answer": "A doc comment with /// describes the item right below it and is written in Markdown; //! describes the item around it, for example the whole crate at the top of lib.rs; an ordinary // is only a note for the reader of the source. A code block under # Examples is a test: cargo test compiles and runs it, so a wrong example fails and cannot drift away from the code unnoticed. cargo doc builds the HTML pages from these comments."
+      "model_answer": "A doc comment with /// describes the item right below it and is written in Markdown; //! describes the item around it, for example the whole crate at the top of lib.rs; an ordinary // is only a note for the reader of the source. A Rust code block in a doc comment is a test, under # Examples or any other heading: cargo test compiles and runs it, so a wrong example fails and cannot drift away from the code unnoticed. cargo doc builds the HTML pages from these comments."
      }
     ]
    },

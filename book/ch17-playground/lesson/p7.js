@@ -76,7 +76,7 @@ not fixed:  nothing, as long as both blocks have the same yields
       read: [
         'The "turn" column says who runs. A turn lasts from one await point to the next one.',
         'Remove the two `yield_now` lines and steps 2, 4 and 6 disappear: `a` keeps the turn until it is done, which is exactly the hook.',
-        'The last row says what is fixed. The order here comes from the code and not from timing, so it is the same on every run.',
+        'The `fixed` row says what is fixed. The order here comes from the code and not from timing, so it is the same on every run.',
       ],
       words: [] },
   ],

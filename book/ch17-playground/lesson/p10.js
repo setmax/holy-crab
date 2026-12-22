@@ -99,7 +99,7 @@ not fixed:  nothing in this card: the runtime decides when to call
       read: [
         'This is the real trait, shortened. `Poll<T>` has one case for "here is the value" and one for "not yet". That is all a runtime needs to know about a future. {{early:pin-unpin}}',
         'The runtime calls `poll`, you never call it yourself. Writing `.await` in async code is how you let the runtime do it for you.',
-        'The last row says what is fixed: the number of calls follows from the code, and the runtime always stops at the first `Ready`.',
+        'The `fixed` row says what is fixed: the number of calls follows from the code, and the runtime always stops at the first `Ready`.',
       ],
       words: [] },
   ],

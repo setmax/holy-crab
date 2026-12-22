@@ -182,7 +182,7 @@ After calling closure: [1, 2, 3]
 name is Ana
 Ana 2
 </pre>
-<ul class="read"><li>Rust gives each closure these traits on its own. It looks at what the body does with the values the closure holds.</li><li>read_only only reads, so it is an Fn. changes changes count, so it is an FnMut. gives_away returns name and so moves it out: it is an FnOnce, which may be called only once.</li><li>A closure that only reads can be used wherever a more demanding closure is not required. The reverse does not hold: an FnOnce closure cannot be used where Fn is asked.</li></ul>
+<ul class="read"><li>Rust gives each closure these traits on its own. It looks at what the body does with the values the closure holds.</li><li>read_only only reads, so it is an Fn. changes changes count, so it is an FnMut. gives_away returns name and so moves it out: it is an FnOnce, which may be called only once.</li><li>An Fn closure also works where FnMut or FnOnce is asked, and an FnMut closure works where FnOnce is asked. The reverse does not hold: a closure that is only FnOnce cannot be used where Fn is asked.</li></ul>
 <h3>Read it this way (2 of 3)</h3>
 <pre><code>fn main() {
     let mut words = vec![&quot;pear&quot;, &quot;fig&quot;, &quot;banana&quot;];
@@ -198,7 +198,7 @@ Ana 2
 </code></pre>
 <p class="muted small">Output</p><pre class="out">[&quot;fig&quot;, &quot;pear&quot;, &quot;banana&quot;] true
 </pre>
-<ul class="read"><li>sort_by_key asks for an FnMut closure. It calls the closure many times, once per item it compares.</li><li>This closure changes calls, so it is an FnMut. That is allowed here, so the program builds.</li><li>A closure that moved a value out of itself would be an FnOnce and would not be accepted: it could not be called again.</li></ul>
+<ul class="read"><li>sort_by_key asks for an FnMut closure. It calls the closure many times: on both items, each time it compares two of them.</li><li>This closure changes calls, so it is an FnMut. That is allowed here, so the program builds.</li><li>A closure that moved a value out of itself would be an FnOnce and would not be accepted: it could not be called again.</li></ul>
 <h3>Read it this way (3 of 3)</h3>
 <pre><code>fn call_it&lt;F: Fn()&gt;(f: F) {
     f();
@@ -214,7 +214,7 @@ fn main() {
 <p class="muted small">Output</p><pre class="out">hi Ana
 hi Ana
 </pre>
-<ul class="read"><li>F: Fn() is a bound: F is some closure type, Fn means it may be called again and again and only reads, and () means it takes no inputs. fn call_it&lt;F: Fn()&gt;(f: F) then takes a value of that type.</li><li>Write the loosest trait the function needs. FnOnce accepts every closure, FnMut more than Fn, and Fn the fewest. A bound like F: Fn() -&gt; String also says what the closure returns.</li><li>If the body calls an FnMut more than once, the parameter is mut f: F: calling the closure changes what the parameter holds, so Rust needs mut on it.</li></ul>
+<ul class="read"><li>F: Fn() is a bound: F is some closure type, Fn means it may be called again and again and only reads, and () means it takes no inputs. fn call_it&lt;F: Fn()&gt;(f: F) then takes a value of that type.</li><li>Write the loosest trait the function needs. FnOnce accepts every closure, FnMut more than Fn, and Fn the fewest. A bound like F: Fn() -&gt; String also says what the closure returns.</li><li>If the body calls an FnMut, even only once, the parameter is mut f: F: calling the closure changes what the parameter holds, so Rust needs mut on it.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>Rust gives a closure Fn, FnMut and FnOnce by what its body does with the values it holds.</li><li>FnOnce: may move a value out, so it can be called once. Every closure is at least this.</li><li>FnMut: may change a value, can be called many times. Fn: only reads, can be called many times.</li><li>A function that takes a closure names the loosest trait it needs: F: FnOnce(), F: FnMut() or F: Fn().</li><li>A closure in a bound is how the caller chooses the behaviour: unwrap_or_else (only when needed), sort_by (the order), call_twice (run the same code again).</li></ul>
 </article>
 <article class="rpart">

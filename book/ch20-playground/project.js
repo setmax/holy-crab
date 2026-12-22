@@ -31,7 +31,7 @@ const S1_BODY = `    assert!(mid <= s.len());
         )
     }
 `;
-const S2_FN = `extern "C" {
+const S2_FN = `unsafe extern "C" {
     fn abs(x: i32) -> i32;
 }
 

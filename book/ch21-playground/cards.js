@@ -91,7 +91,7 @@ const cards = {
   },
   t5: {
     id: 't5', title: 'One thread for every request (shown, not run)', text: true,
-    code: 'for stream in listener.incoming() {\n    let stream = stream.unwrap();\n\n    thread::spawn(|| {\n        handle_connection(stream);\n    });\n}\n',
+    code: 'for stream in listener.incoming() {\n    let mut stream = stream.unwrap();\n\n    thread::spawn(move || {\n        handle_connection(&mut stream);\n    });\n}\n',
     read: [
       'This server makes a new thread for each person who connects. It works for a few people.',
       'A thousand people at once means a thousand threads, and a million means the computer runs out of memory. Anyone can send that many requests on purpose.',
