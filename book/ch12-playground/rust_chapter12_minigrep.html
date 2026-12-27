@@ -31,6 +31,11 @@
 
 About the command lines you will see: minigrep frog poem.txt means &quot;run your finished program with the two inputs frog and poem.txt&quot;. In your own terminal you would write cargo run -- frog poem.txt: cargo builds the program and runs it, and -- means &quot;what comes next goes to my program&quot;. In this page there is no terminal, so the page builds your code and runs it with those inputs, and $ minigrep ... is only the label of that run.
 
+minigrep never asks you to type while it runs. A program that does reads a line like this:
+let mut line = String::new();
+std::io::stdin().read_line(&amp;mut line).expect(&quot;could not read&quot;);
+let text = line.trim(); // drops the Enter at the end
+
 Each step does one job, or a small piece of one. When a step needs something you have not seen yet, a short demo comes first: a command, its real output, and what it means. Then you write the code in the editor and press Run: the page compiles your program on this Mac, runs it, and checks what it printed, line by line. The output must be exactly what the task asks. If a line is wrong or extra, the page shows that exact line. The next step opens when this one passes, and it starts from your own code. The last step is in your terminal: you turn the finished file into a real crate for chapter 13.</p>
 </article>
 <article class="rpart"><h2>Chapter exam</h2><p>The exam has 5 questions in the interactive version.</p></article>

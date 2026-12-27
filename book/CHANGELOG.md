@@ -5,6 +5,19 @@ What changed in each version of Holy Crab, newest first. How to update: see **Up
 The number is `major.minor.patch`. **Patch:** corrections. **Minor:** new lessons, exercises or features. **Major:** you have
 to do something yourself, and the entry says what. Your notes and progress carry over in all three.
 
+## 1.0.2 (2026-12-27)
+
+### Added
+- Chapter 12 starts with a short note on reading a line typed while the program runs (`read_line`), which no chapter showed.
+  minigrep does not use it and no exercise or review asks about it.
+
+### Fixed
+- Some coloured phrases showed their marks as text, like `[[b:` and `]]`: every phrase that had `code` inside it, and a few
+  names inside code. They are now drawn as intended.
+- Exam questions, some titles and the quick check showed backticks. Code in them is now drawn as code.
+- A name such as `Arc<Mutex<T>>` or `Vec<String>` could be cut short in the top bar of a chapter and in a new Gotchas entry
+  or note. Entries saved before this version stay as they are.
+
 ## 1.0.1 (2026-12-27)
 
 ### Fixed

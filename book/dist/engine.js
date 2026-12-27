@@ -706,8 +706,14 @@ if (typeof DATA === 'undefined' || DATA.schema !== 1) { root.innerHTML = '<div c
 { const reading = document.getElementById('reading'); if (reading) reading.remove(); }
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// tiny markdown: `code`, **bold**, [[green mark]], [[b:blue mark]] (no `code` inside a mark), blank line = new paragraph
-const mdInline = (t) => esc(t).split(/(`[^`]+`)/).map((seg, i) => i % 2 ? '<code>' + seg.slice(1, -1) + '</code>' : seg.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<mark class="pr">$1</mark>').replace(/\[\[b:([^\]]+)\]\]/g, '<mark class="b">$1</mark>').replace(/\[\[([^\]]+)\]\]/g, '<mark class="g">$1</mark>')).join('');
+// tiny markdown: `code`, **bold**, [[green mark]], [[b:blue mark]], blank line = new paragraph. A mark may hold `code`.
+// Inside `code` a mark is drawn only around a name, as in `s.[[push_str]](x)`, so a Rust array like [[1, 2]] stays as written.
+const CODE_MARK = /\[\[(b:)?([A-Za-z_][^\[\],]*)\]\]/g;
+// code spans are set aside while the rest is read (a mark or bold around `code` must see both its ends), then put back
+const codeAside = (t, prose, code) => { const held = []; const rest = String(t).replace(/`[^`]+`/g, (c) => '\u0000' + (held.push(code(c)) - 1) + '\u0000'); return prose(rest).replace(/\u0000(\d+)\u0000/g, (m, i) => held[i]); };
+const mdInline = (t) => codeAside(esc(t),
+  (s) => s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<mark class="pr">$1</mark>').replace(/\[\[b:([^\]]+)\]\]/g, '<mark class="b">$1</mark>').replace(/\[\[([^\]]+)\]\]/g, '<mark class="g">$1</mark>'),
+  (c) => '<code>' + c.slice(1, -1).replace(CODE_MARK, (m, b, x) => '<mark class="' + (b ? 'b' : 'g') + '">' + x + '</mark>') + '</code>');
 const md = (s) => String(s || '').split(/\n\n+/).map((p) => '<p>' + mdInline(p).replace(/\n/g, '<br>') + '</p>').join('');
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -1166,7 +1172,7 @@ function paintPartScore() {
 
 // ---------- cards
 function card(...kids) { return el('section', { class: 'card' }, ...kids); }
-function head(tag, title, extra) { return el('div', { class: 'row', style: 'margin-bottom:6px' }, el('span', { class: 'tag', text: tag }), el('h3', { text: title, style: 'margin:0' }), extra || null); }
+function head(tag, title, extra) { return el('div', { class: 'row', style: 'margin-bottom:6px' }, el('span', { class: 'tag', text: tag }), el('h3', { html: mdInline(title), style: 'margin:0' }), extra || null); }
 
 // ---------- optional model help ("Why was I wrong?", "Grade with model"). The page works without it: with no runner or no model the buttons hide or say so in one line.
 const AI = { list: [], id: '', loaded: false };
@@ -1209,11 +1215,13 @@ document.getElementById('agent').addEventListener('change', (e) => { AI.id = e.t
 const waitNote = () => (AI.id === 'local' ? 'A local model can take up to a minute.' : 'This usually takes a few seconds.');
 async function aiPost(path, body) { return BB.explain(Object.assign({ agent: AI.id }, body)); }
 const oneLine = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-const plain = (s) => String(s == null ? '' : s).replace(/<[^>]*>/g, '');
+// lesson strings hold no HTML: <String> in Vec<String> is part of the text and stays
+const plain = (s) => String(s == null ? '' : s);
 // Gotcha text for the notes folder: a string stays one line; an object {code, question, picked, right, why} becomes a block the learner can read in 2 weeks.
 // Marks [[x]] / [[b:x]] are dropped (a Markdown notes app would show them as links); code is kept as written (no tag stripping).
-const unmark = (s) => plain(s).replace(/\[\[(?:b:)?([^\]]*)\]\]/g, '$1').replace(/\s+/g, ' ').trim();
-const unmarkKeep = (s) => plain(s).replace(/\[\[(?:b:)?([^\]]*)\]\]/g, '$1').split('\n').map((l) => l.trim()).join('\n').trim();
+const dropMarks = (s) => codeAside(plain(s), (x) => x.replace(/\[\[(?:b:)?([^\]]*)\]\]/g, '$1'), (c) => c.replace(CODE_MARK, '$2'));
+const unmark = (s) => dropMarks(s).replace(/\s+/g, ' ').trim();
+const unmarkKeep = (s) => dropMarks(s).split('\n').map((l) => l.trim()).join('\n').trim();
 const gq = (t) => String(t).split('\n').map((l) => '> ' + l).join('\n');
 // A Gotcha entry in the vault = 3 boxes: Question / My answer / Why it was wrong (the right answer is its first line); the code sits in a closed box.
 const gtext = (x) => {
@@ -1621,7 +1629,7 @@ function skimView(p) {
   let check = null;
   if (cid) {
     const q = (p.predict || []).find((x) => x.id === cid);
-    if (q) check = card(head('Quick check', 'One question, from memory'), ...(q.code ? [pre(q.code)] : []), el('p', { text: q.ask }),
+    if (q) check = card(head('Quick check', 'One question, from memory'), ...(q.code ? [pre(q.code)] : []), el('p', { html: mdInline(q.ask) }),
       mcq('skim:' + p.id, q, null, { ephemeral: true, showOut: true, onAnswer: (ok) => (ok ? passed() : missed()) }));
     else if (p.bug && p.bug.id === cid) check = bugCard(p, { review: true, onResult: (ok) => (ok ? passed() : missed()) });
   }
@@ -1742,12 +1750,12 @@ function partView(p) {
 
 // A title with its last word in the display italic (the one italic accent the look uses).
 function accentTitle(text) {
-  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const words = String(text || '').trim().match(/(?:`[^`]*`|[^\s`]|`)+/g) || [];
   const span = el('span');
   if (!words.length) return span;
   const last = words.pop();
-  if (words.length) span.append(document.createTextNode(words.join(' ') + ' '));
-  span.append(el('em', { text: last }));
+  if (words.length) { span.append(el('span', { html: mdInline(words.join(' ')) }), ' '); }
+  span.append(el('em', { html: mdInline(last) }));
   return span;
 }
 
@@ -1755,7 +1763,7 @@ function accentTitle(text) {
 function nextPartCard(next, no) {
   const a = el('a', { class: 'next-card', href: '#part/' + next.id });
   const art = el('div', { class: 'next-art', 'aria-hidden': 'true' }, el('span', { class: 'next-num', text: String(no).padStart(2, '0') }));
-  const copy = el('div', { class: 'next-copy' }, el('span', { class: 'kicker', text: 'NEXT PART' }), el('p', { class: 'next-title', text: next.title }), el('p', { class: 'next-sub', html: md(next.focus) }));
+  const copy = el('div', { class: 'next-copy' }, el('span', { class: 'kicker', text: 'NEXT PART' }), el('p', { class: 'next-title', html: mdInline(next.title) }), el('p', { class: 'next-sub', html: md(next.focus) }));
   const cta = el('span', { class: 'btn', text: 'Start part ' + no });
   a.append(art, copy, cta);
   a.addEventListener('click', (e) => { e.preventDefault(); go(next.id); });
@@ -1852,7 +1860,7 @@ function liveCard(x, idx, onDone, openNext) {
       } else {
         const per = x.runs.map((q, i) => judgeRun(q.expect, j.runs[i])), src = sourceFails(x.source, code), bad = per.some((f) => f.length) || src.length;
         out.replaceChildren(el('div', { class: 'verdict ' + (bad ? 'bad' : 'good'), text: bad ? 'Not yet. Read the red lines below, change the code, run again.' : '✔ Step ' + nth + ' passed.' }),
-          ...(src.length ? [el('ul', { class: 'fails' }, ...src.map((f) => el('li', { text: f })))] : []), ...x.runs.map((q, i) => (q.hidden ? (per[i].length ? el('div', { class: 'runbox' }, el('div', { class: 'cmdline', text: 'Extra check: other inputs' }), el('p', { class: 'small', style: 'margin:6px 0', text: q.why || 'The program gave a wrong result for other inputs.' }), el('div', { class: 'row' }, el('span', { class: 'chip bad', text: '✘ not yet' }))) : null) : liveRunBox(q, j.runs[i], per[i]))));
+          ...(src.length ? [el('ul', { class: 'fails' }, ...src.map((f) => el('li', { text: f })))] : []), ...x.runs.map((q, i) => (q.hidden ? (per[i].length ? el('div', { class: 'runbox' }, el('div', { class: 'cmdline', text: 'Extra check: other inputs' }), el('p', { class: 'small', style: 'margin:6px 0', html: mdInline(q.why || 'The program gave a wrong result for other inputs.') }), el('div', { class: 'row' }, el('span', { class: 'chip bad', text: '✘ not yet' }))) : null) : liveRunBox(q, j.runs[i], per[i]))));
         if (bad) S.fails[key] = (S.fails[key] || 0) + 1;
         else { S.good[key] = code; S.done[key] = 1; save(); checkpoint(key.replace(/:/g, '-'), 'Project · ' + x.title); paint(); showAfter(); onDone && onDone(); }
       }
@@ -1869,7 +1877,7 @@ function liveCard(x, idx, onDone, openNext) {
     solBtn.textContent = 'Hide solution';
   });
   const files = Object.entries(x.files || {});
-  const left = el('div', null, head('Step ' + nth, x.title, state), x.job ? el('div', { class: 'muted small', style: 'margin:-2px 0 8px', text: x.job }) : null, goalBlock(x),
+  const left = el('div', null, head('Step ' + nth, x.title, state), x.job ? el('div', { class: 'muted small', style: 'margin:-2px 0 8px', html: mdInline(x.job) }) : null, goalBlock(x),
     x.tools && x.tools.length ? el('div', { class: 'say' }, el('b', { text: 'Tools for this step' }), ...x.tools.map(([n, t]) => el('div', { class: 'small', style: 'margin-top:4px', html: '<code>' + esc(n) + '</code>: ' + md(t).replace(/^<p>|<\/p>$/g, '') }))) : null,
     ...files.map(([n, c]) => el('details', { style: 'margin:8px 0' }, el('summary', { class: 'small', text: n + ' (next to your program)' }), pre(c))),
     el('p', { class: 'muted small', style: 'margin:10px 0 0', text: 'When you press Run, the page runs:' }), ...x.runs.filter((q) => !q.hidden).map((q) => el('div', { class: 'small', style: 'font-family: ui-monospace, Menlo, monospace', text: liveCmd(q) })), hint, after);
@@ -2002,7 +2010,7 @@ function examView() {
     if (!ended) { ended = true; firstTry(r, loading); }
     if (liveNow) result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  DATA.exam.forEach((q, i) => v.append(card(head('Question', (i + 1) + ' of ' + n), ...(q.code ? [pre(q.code)] : []), el('p', { text: q.ask }), mcq('exam:' + q.id, q, null, { showOut: true, onAnswer: update, gotcha: { section: SEC(DATA.parts[DATA.parts.length - 1]), context: 'Mistake · Exam' } })), fb('exam/' + q.id, 'Exam · question ' + (i + 1))));
+  DATA.exam.forEach((q, i) => v.append(card(head('Question', (i + 1) + ' of ' + n), ...(q.code ? [pre(q.code)] : []), el('p', { html: mdInline(q.ask) }), mcq('exam:' + q.id, q, null, { showOut: true, onAnswer: update, gotcha: { section: SEC(DATA.parts[DATA.parts.length - 1]), context: 'Mistake · Exam' } })), fb('exam/' + q.id, 'Exam · question ' + (i + 1))));
   v.append(result); update(); loading = false;
   return v;
 }
@@ -2137,7 +2145,7 @@ function runReview(host, pid, back) {
         }
       } }))));
   }
-  host.replaceChildren(el('div', { class: 'row', style: 'justify-content:space-between' }, el('h2', { style: 'margin:0', text: 'Part ' + partNo(p) + ' · ' + p.title + ' · ' + STAGE_NAME[stage] + ' review' }),
+  host.replaceChildren(el('div', { class: 'row', style: 'justify-content:space-between' }, el('h2', { style: 'margin:0', html: mdInline('Part ' + partNo(p) + ' · ' + p.title + ' · ' + STAGE_NAME[stage] + ' review') }),
     el('button', { class: 'btn', type: 'button', text: '‹ Back', onclick: () => { stopItemTimer(false); back(); } })), el('p', { class: 'muted', text: cold ? (stage === 0 ? 'First look, then answer. This part is new to you, so this review teaches it.' : 'Your mistakes come first, then new cards. Answer from memory.') + ' A miss goes back two review days (Day 30 → Day 7, Day 14 → Day 3, Day 7 or earlier → Day 1).' : 'No peeking. Answer from memory. A miss goes back two review days (Day 30 → Day 7, Day 14 → Day 3, Day 7 or earlier → Day 1).' }), wrap, finishBox);
   update();
 }
@@ -2152,7 +2160,7 @@ function reviewView(startId) {
     const row = (id, startable) => {
       const q = S.rv[id], p = DATA.parts.find((x) => x.id === id);
       return card(el('div', { class: 'row', style: 'justify-content:space-between' },
-        el('div', null, el('b', { text: 'Part ' + partNo(p) + ' · ' + p.title }), el('div', { class: 'muted small', text: q.stage >= 5 ? 'Mastered' : STAGE_NAME[q.stage] + ' review · due ' + q.due + (q.chain === 'short' ? ' · quick chain' : '') }),
+        el('div', null, el('b', { html: mdInline('Part ' + partNo(p) + ' · ' + p.title) }), el('div', { class: 'muted small', text: q.stage >= 5 ? 'Mastered' : STAGE_NAME[q.stage] + ' review · due ' + q.due + (q.chain === 'short' ? ' · quick chain' : '') }),
           q.band != null ? el('div', { class: 'muted small', text: 'Your last rating: ' + q.band + ' (' + RULES.BAND_LABEL[q.band] + ')' }) : null),
         startable ? el('button', { class: 'btn primary', type: 'button', text: 'Start review', onclick: () => runReview(host, id, list) }) : el('span', { class: 'chip', text: q.stage >= 5 ? '✔ mastered' : 'not due yet' })));
     };
@@ -2219,9 +2227,9 @@ function go(id, startId) {
   const part = DATA.parts.find((p) => p.id === id);
   const lessonLabel = document.getElementById('lesson-label');
   if (lessonLabel) {
-    const long = part ? 'Part ' + partNo(part) + ' · ' + plain(part.title) : id === 'review' ? 'Review' : id === 'project' ? 'Project' : id === 'exam' ? 'Exam' : 'My notes';
+    const long = part ? 'Part ' + partNo(part) + ' · ' + part.title : id === 'review' ? 'Review' : id === 'project' ? 'Project' : id === 'exam' ? 'Exam' : 'My notes';
     const short = part ? 'Part ' + partNo(part) : long;
-    lessonLabel.replaceChildren(el('span', { class: 'lbl-long', text: long }), el('span', { class: 'lbl-short', text: short }));
+    lessonLabel.replaceChildren(el('span', { class: 'lbl-long', html: mdInline(long) }), el('span', { class: 'lbl-short', text: short }));
   }
   if (part) startItemTimer('part', id, null);
   else if (id === 'review') { if (!itemTimer || itemTimer.kind !== 'review') stopItemTimer(false); }
