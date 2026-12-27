@@ -5,6 +5,13 @@ What changed in each version of Holy Crab, newest first. How to update: see **Up
 The number is `major.minor.patch`. **Patch:** corrections. **Minor:** new lessons, exercises or features. **Major:** you have
 to do something yourself, and the entry says what. Your notes and progress carry over in all three.
 
+## 1.0.1 (2026-12-27)
+
+### Fixed
+- A review could ask a question from the chapter exam before you had read the part it is about. Exam questions now join
+  the reviews of a chapter only after you have finished all its parts and taken its exam, also the ones already in your
+  Gotchas. A mixed review no longer draws from a "Reviews only" part you have not had yet. No progress is lost.
+
 ## 1.0.0 (2026-12-22)
 
 The first version with a number. Copies downloaded before it have no number and no update command: the README says how to

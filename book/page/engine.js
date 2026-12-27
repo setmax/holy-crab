@@ -1349,6 +1349,13 @@ function wordsReview(p, onResult) {
     } })), rest);
 }
 
+// A review never asks about a lesson the reader has not had. A part counts when every step is done or it has a review schedule,
+// but a "Reviews only" part waits for its first review (that one shows the lesson before it asks).
+const taught = (x) => stepsOf(x).every(([s]) => isDone(x.id, s)) || (!!S.rv[x.id] && (!S.cold.includes(x.id) || !!S.coldSeen[x.id]));
+// Exam questions are not tied to a part: they join the reviews only after the exam was taken AND every part was taught, also the
+// parts hidden for this level (the exam asks about those too).
+const reviewExam = () => (S.done['exam'] && DATA.exam && DATA.parts.every(taught) ? DATA.exam : []);
+
 function runReview(host, pid, back) {
   const p = DATA.parts.find((x) => x.id === pid), r = S.rv[pid], stage = r.stage;
   startItemTimer('review', pid, stage); plannerReviewPid = pid; paintPlannerBar();
@@ -1359,7 +1366,7 @@ function runReview(host, pid, back) {
   // `from` = { gk, section, context } for a question that has a Gotchas entry: wrong here adds it, right removes it
   // `hk` = { key: 'pid:qid', which: 'predict'|'twin' }: remember what was asked and if it was right, so the next review asks the OTHER variant (a miss is asked again)
   const mcqCard = (q, i, lab, from, hk) => card(head('Review', lab), ...(q.code ? [pre(q.code)] : []), el('p', { class: 'askq', html: md(q.ask) }), mcq('rv:' + Math.random(), q, null, { ephemeral: true, showOut: true, onAnswer: (ok) => { if (hk) { S.qSeen[hk.key] = { last: hk.which, ok: !!ok }; save(); } got(i, { ok }); }, ...(from ? { gk: from.gk, gotcha: { section: from.section, context: from.context } } : {}) }));
-  const doneParts = DATA.parts.filter((x) => S.rv[x.id] || stepsOf(x).every(([s]) => isDone(x.id, s)));
+  const doneParts = DATA.parts.filter(taught);
   // Cold part ("Reviews only", never read): a bigger review built by RULES.pickColdCards. Mistakes first, then new cards; a pass is 2 of 3 right.
   const cold = S.cold.includes(pid);
   let coldCards = [];
@@ -1367,9 +1374,9 @@ function runReview(host, pid, back) {
     const keys = [...p.predict.map((q) => p.id + ':' + q.id), ...(p.bug ? [p.id + ':' + p.bug.id] : [])];
     const now = (S.sc && S.sc.now) || {};
     const practical = DATA.practical != null ? !!DATA.practical : DATA.parts.reduce((n, x) => n + x.ex.filter((e) => e.level === 'medium' || e.level === 'hard').length, 0) / Math.max(1, DATA.parts.length) >= 1.5;
-    coldCards = RULES.pickColdCards({ part: p, stage, practical, exam: DATA.exam || [], qHist: S.qSeen,
+    coldCards = RULES.pickColdCards({ part: p, stage, practical, exam: reviewExam(), qHist: S.qSeen,
       seen: [...(S.coldSeen[pid] || []), ...Object.values(S.coldSeen).flat().filter((r) => /^exam:/.test(r))], // an exam question shown in ANY part's review counts as seen (else every part's Day 3 got the same first one)
-      openGotchas: [...keys, ...(DATA.exam || []).map((q) => 'exam:' + q.id)].filter((k) => S.gotchas[gid(k)]),
+      openGotchas: [...keys, ...reviewExam().map((q) => 'exam:' + q.id)].filter((k) => S.gotchas[gid(k)]),
       failedNow: [...(p.bug && now[p.id + ':bug'] === 0 ? ['bug'] : []), ...p.ex.map(slotOf).filter((i) => now[p.id + ':ex:' + i] === 0).map((i) => 'ex:' + i)] });
     const nq = coldCards.filter((c) => c.type !== 'look').length;
     let qn = 0;
@@ -1405,8 +1412,8 @@ function runReview(host, pid, back) {
     const lastSec = SEC(DATA.parts[DATA.parts.length - 1]);
     // one variant per question (never a card and its twin in the same mix)
     const pool = [...doneParts.flatMap((x) => x.predict.map((q) => { const v = RULES.pickVariant(q, S.qSeen[x.id + ':' + q.id]); return { q: v.card, hk: { key: x.id + ':' + q.id, which: v.ref }, from: { gk: x.id + ':' + q.id, section: SEC(x), context: 'Mistake · Part ' + partNo(x) + ' · ' + x.title } }; })),
-      ...(DATA.exam || []).map((q) => ({ q, from: { gk: 'exam:' + q.id, section: lastSec, context: 'Mistake · Exam' } }))];
-    shuffled(pool).slice(0, 5).forEach((it, k) => add((i) => mcqCard(it.q, i, 'Mixed question ' + (k + 1) + ' of 5', it.from, it.hk)));
+      ...reviewExam().map((q) => ({ q, from: { gk: 'exam:' + q.id, section: lastSec, context: 'Mistake · Exam' } }))];
+    shuffled(pool).slice(0, 5).forEach((it, k, all) => add((i) => mcqCard(it.q, i, 'Mixed question ' + (k + 1) + ' of ' + all.length, it.from, it.hk)));
   } else {
     const others = shuffled(doneParts.filter((x) => x.id !== pid)).slice(0, 2);
     [p, ...others].forEach((x) => add((i) => wordsReview(x, (res) => got(i, res))));
