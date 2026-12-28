@@ -792,8 +792,8 @@ function collectLearning(ctx) {
   for (const t of topics) {
     for (const [key, r] of Object.entries(t.review)) {
       const url = t.lesson ? `${t.lesson.url}#review/${key}` : "";
-      if (r.due && r.due <= today) reviewDue.push({ part: r.label, step: STAGE_NAME[r.stage] || "", stage: r.stage, due: r.due, late: Math.round((Date.parse(today) - Date.parse(r.due)) / 864e5), domain: t.domainLabel, domainId: t.domain, topic: t.topic, url, key });
-      else if (r.last === today) reviewDone.push({ part: r.label, domain: t.domainLabel, domainId: t.domain, topic: t.topic, url, key });
+      if (r.due && r.due <= today) reviewDue.push({ part: shownLabel(t, key, r.label), step: STAGE_NAME[r.stage] || "", stage: r.stage, due: r.due, late: Math.round((Date.parse(today) - Date.parse(r.due)) / 864e5), domain: t.domainLabel, domainId: t.domain, topic: t.topic, url, key });
+      else if (r.last === today) reviewDone.push({ part: shownLabel(t, key, r.label), domain: t.domainLabel, domainId: t.domain, topic: t.topic, url, key });
     }
   }
   reviewDue.sort((a, b) => a.due.localeCompare(b.due) || a.key.localeCompare(b.key, undefined, { numeric: true }));
@@ -825,7 +825,8 @@ function getPractice(ctx) {
     const entries = VAULT.parseEntries(body);
     const gotchas = Object.entries(entries).map(([key, v]) => {
       const part = /Part\s+(\d+)/.exec(v.context || "");
-      return { key, section: VAULT.sectionOfKey(body, key), part: part ? Number(part[1]) : null, context: String(v.context || "").replace(/^Mistake\s*·\s*/, ""), ...gotchaParts(v.text) };
+      const pid = (/^g-(p\d+)-/.exec(key) || [])[1] || null;
+      return { key, section: VAULT.sectionOfKey(body, key), pid, part: part ? Number(part[1]) : null, context: shownLabel(t, pid, String(v.context || "").replace(/^Mistake\s*·\s*/, "")), ...gotchaParts(v.text) };
     });
     if (gotchas.length) chapters.push({ lesson: t.lesson.url, topic: t.topic, gotchas });
   }
@@ -1107,7 +1108,10 @@ function plannerStateObject(ctx, data, today) {
     const first = items.findIndex((it) => it.state !== "done");
     if (first !== -1) items[first].state = "open";
   }
-  return { day: today, mode: day && (day.mode === "free" || day.mode === "planner") ? day.mode : null, minutes, items, moved, allowDefer: ALLOW_DEFER };
+  // shown on Today only while weak reviews make the new-lesson share smaller
+  const s = day && day.stats;
+  const reduced = s && s.brake && s.N > 0 && s.pass_rate != null ? { passRate: s.pass_rate, percent: s.share, newMin: s.N, reviewMin: s.R } : null;
+  return { day: today, mode: day && (day.mode === "free" || day.mode === "planner") ? day.mode : null, minutes, items, moved, allowDefer: ALLOW_DEFER, reduced };
 }
 
 // --- planner time from the study log (section 6.3): completed runs only, capped at 90 minutes --------------------
@@ -1179,6 +1183,13 @@ function readReviewEvents() {
   }
   return out;
 }
+// the number the chapter page shows for a part (ids start at p0 in some chapters)
+function partNum(p) { return p.no != null ? p.no : p.id.slice(1); }
+// a saved row may still carry the number an older version showed: take it from the chapter again
+function shownLabel(t, key, label) {
+  const p = t.lesson && ((pageData(t.lesson.file) || {}).parts || []).find((x) => x.id === key);
+  return p && p.no != null ? String(label).replace(/^Part \d+/, "Part " + p.no) : label;
+}
 function planCandidates(chapters, today) {
   const roles = catalogRoles(), group = getGroup();
   const reviews = [];
@@ -1194,7 +1205,7 @@ function planCandidates(chapters, today) {
       const cold = isColdPart(ch, p, coldAll);
       reviews.push({
         id: `review|${ch.domain}/${ch.topic}|${key}|${stage}`, kind: "review", partId: key, stage, topic: `${ch.domain}/${ch.topic}`,
-        logPartId: `ch${ch.data.chapter}:${key}`, chapter: ch.chapterLabel, label: `${cold ? "Learn by review" : "Review"} · ${ch.chapterLabel} Part ${p.id.slice(1)} · ${STAGE_NAME[stage]}`, url: `${ch.url}#review/${key}`, due: r.due, status: "include",
+        logPartId: `ch${ch.data.chapter}:${key}`, chapter: ch.chapterLabel, label: `${cold ? "Learn by review" : "Review"} · ${ch.chapterLabel} Part ${partNum(p)} · ${STAGE_NAME[stage]}`, url: `${ch.url}#review/${key}`, due: r.due, status: "include",
         ...(cold ? { cold: true, practical: chapterIsPractical(ch) } : {}),
       });
     }
@@ -1216,7 +1227,7 @@ function planCandidates(chapters, today) {
       const share = st.total ? (st.total - st.done) / st.total : 1;
       newItems.push({
         id: `part|${ch.domain}/${ch.topic}|${p.id}`, kind: "part", partId: p.id, stage: null, topic: `${ch.domain}/${ch.topic}`,
-        logPartId: `ch${ch.data.chapter}:${p.id}`, chapter: ch.chapterLabel, label: `Part ${p.id.slice(1)} · ${ch.chapterLabel} · ${clean(p.title, 80)}`, url: `${ch.url}#part/${p.id}`,
+        logPartId: `ch${ch.data.chapter}:${p.id}`, chapter: ch.chapterLabel, label: `Part ${partNum(p)} · ${ch.chapterLabel} · ${clean(p.title, 80)}`, url: `${ch.url}#part/${p.id}`,
         cards: partCards(p), share, status,
       });
     }
@@ -1390,7 +1401,7 @@ function seedColdReviews(data, chapters, today, minutes) {
     data.cold[tk][p.id] = today;
   }
   writePlan(data);
-  for (const { ch, p } of seeds) writeReviewRow(ch.dir, { label: `Part ${p.id.slice(1)}: ${clean(p.title, 80)}`, key: p.id, stage: 0, due: today, anchor: today, last: "", chain: "full", band: null });
+  for (const { ch, p } of seeds) writeReviewRow(ch.dir, { label: `Part ${partNum(p)}: ${clean(p.title, 80)}`, key: p.id, stage: 0, due: today, anchor: today, last: "", chain: "full", band: null });
   return seeds.length;
 }
 

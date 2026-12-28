@@ -1062,7 +1062,7 @@
  "plannerList": [
   {
    "id": "list-01",
-   "from": "11.5 (60 min: reviews get 2/3, one new part fits N+SLACK; step 5d: reviews ran out, a second new part fills the time)",
+   "from": "11.5 (60 min: new lessons get 40%, one new part fits N+SLACK; step 5d: reviews ran out, a second new part fills the time)",
    "today": "2026-11-10",
    "minutes": 60,
    "reviews": [
@@ -1093,8 +1093,8 @@
      "n1",
      "n2"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": true,
     "brake": false
    }
@@ -1184,8 +1184,8 @@
      "r2",
      "r3"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": false,
     "brake": false
    }
@@ -1237,8 +1237,8 @@
      "r4",
      "r2"
     ],
-    "R": 80,
-    "N": 40,
+    "R": 72,
+    "N": 48,
     "forward": false,
     "brake": false
    }
@@ -1284,7 +1284,7 @@
   },
   {
    "id": "list-06",
-   "from": "11.5 step 3 (the brake halves the new share with 10 reviews under 80%)",
+   "from": "11.5 step 3 (10 reviews at 60%: the new share drops to 27%, and spare minutes still go to new parts)",
    "today": "2026-11-10",
    "minutes": 60,
    "reviews": [
@@ -1359,10 +1359,11 @@
    "expect": {
     "ids": [
      "r1",
-     "n1"
+     "n1",
+     "n2"
     ],
-    "R": 50,
-    "N": 10,
+    "R": 44,
+    "N": 16,
     "forward": false,
     "brake": true
    }
@@ -1437,8 +1438,8 @@
      "r1",
      "n1"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": false,
     "brake": false
    }
@@ -1473,8 +1474,8 @@
     "ids": [
      "n1"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": false,
     "brake": false
    }
@@ -1512,8 +1513,8 @@
      "r1",
      "n1"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": false,
     "brake": false
    }
@@ -1538,15 +1539,15 @@
     "ids": [
      "r1"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": true,
     "brake": false
    }
   },
   {
    "id": "list-11",
-   "from": "11.5 step 5c: spare normal-day minutes go back to reviews when no new item fits",
+   "from": "11.5 step 5c: spare normal-day minutes go back to reviews when no new item fits (a part longer than the day waits for a forward day)",
    "today": "2026-11-10",
    "minutes": 60,
    "reviews": [
@@ -1579,7 +1580,7 @@
     {
      "id": "n1",
      "kind": "part",
-     "minutes": 45
+     "minutes": 75
     }
    ],
    "runs": [
@@ -1597,8 +1598,8 @@
      "r1",
      "r2"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": false,
     "brake": false
    }
@@ -1623,8 +1624,8 @@
     "ids": [
      "r1"
     ],
-    "R": 20,
-    "N": 10,
+    "R": 18,
+    "N": 12,
     "forward": true,
     "brake": false
    }
@@ -1661,8 +1662,8 @@
      "r1",
      "n1"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": true,
     "brake": false
    }
@@ -1722,8 +1723,8 @@
     "ids": [
      "e1"
     ],
-    "R": 40,
-    "N": 20,
+    "R": 36,
+    "N": 24,
     "forward": true,
     "brake": false
    }

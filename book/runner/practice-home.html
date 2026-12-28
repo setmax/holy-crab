@@ -61,7 +61,7 @@
     const main = el('div', 'prac-mistake-main');
     main.append(el('span', 'kicker', 'Mistake' + (g.section ? ' · ' + g.section : '')));
     const link = el('a', 'prac-mistake-part', g.context || (g.part ? 'Part ' + g.part : 'Open the chapter'));
-    link.href = it.lesson + (g.part ? '#partno/' + g.part : '');
+    link.href = it.lesson + (g.pid ? '#part/' + g.pid : g.part ? '#partno/' + g.part : '');
     main.append(link);
     if (g.question) main.append(el('p', 'prac-q', g.question));
     if (g.picked) { const p = el('p', 'prac-q'); p.append(Object.assign(document.createElement('b'), { textContent: 'Your answer: ' }), g.picked); main.append(p); }

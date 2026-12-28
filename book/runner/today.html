@@ -40,6 +40,7 @@
       <div>
         <h2 class="panel-title">Today’s <em>list</em></h2>
         <p class="panel-sub" id="due"></p>
+        <p class="panel-sub" id="share" hidden></p>
       </div>
       <div class="minutes">
         <label for="minutes">Minutes today</label>
@@ -98,6 +99,9 @@
     $('date').textContent = day && day.day ? day.day : '';
     $('minutes').value = String((day && day.minutes) || 60);
     const reviews = items.filter((it) => it.kind === 'review' && it.state !== 'done').length;
+    const low = day && day.reduced;
+    $('share').hidden = !low;
+    $('share').textContent = low ? 'Reviews passed in the last 7 days: ' + low.passRate + '%. So new lessons get a smaller share today: about ' + low.newMin + ' min (' + low.percent + '%), reviews ' + low.reviewMin + ' min. Time one side does not use goes to the other.' : '';
     $('due').textContent = reviews ? reviews + (reviews === 1 ? ' review is' : ' reviews are') + ' due today. The list fits your minutes.' : 'No reviews are due today.';
   }
   // The two boxes: effort (the last 35 days) and where you stand in the book. All numbers come from /api/learn/stats.

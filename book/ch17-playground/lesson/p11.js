@@ -18,7 +18,7 @@ fn main() {
     });
 }
 `,
-    ask: 'Part 6 said that all the futures in a `join_all` list must have the same type. Here they do: three calls of one `async fn`. Now think of two different `async { ... }` blocks, one that waits and one that does not, and a list whose length you only know when the program runs. Can they go in one `Vec`?',
+    ask: 'Part 7 said that all the futures in a `join_all` list must have the same type. Here they do: three calls of one `async fn`. Now think of two different `async { ... }` blocks, one that waits and one that does not, and a list whose length you only know when the program runs. Can they go in one `Vec`?',
   },
   worked: [
     { id: 'w1', expect: { stdout: '[1, 2]\n' },

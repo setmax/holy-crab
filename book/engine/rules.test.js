@@ -240,6 +240,25 @@ test('cold later days: the card and its twin are never both asked; a bug card al
   assert.ok(refs(c2).includes('exam:e3') && !refs(c2).includes('exam:e1'));
 });
 
+// policy p2: the new share follows the 7-day pass rate, never zero, and a review backlog cannot take the whole day
+test('plannerList: new share is 40% down to 20% by review pass rate, and never zero', () => {
+  const events = (passed, total) => Array.from({ length: total }, (_, i) => ({ day: '2026-12-10', passed: i < passed }));
+  const reviews = Array.from({ length: 30 }, (_, i) => ({ id: 'r' + i, kind: 'review', stage: 0, due: '2026-12-11', minutes: 10 }));
+  const newItems = Array.from({ length: 6 }, (_, i) => ({ id: 'n' + i, kind: 'part', minutes: 25 }));
+  const run = (ev, minutes = 240) => R.plannerList({ minutes, today: '2026-12-11', runs: [{ day: '2026-12-11', kind: 'part', completed: 1 }], events: ev, reviews, newItems });
+  for (const [passed, total, share, n] of [[9, 9, 40, 96], [8, 10, 40, 96], [13, 20, 30, 72], [5, 10, 20, 48], [0, 10, 20, 48]]) {
+    const got = run(events(passed, total));
+    assert.strictEqual(got.stats.share, share, passed + '/' + total);
+    assert.strictEqual(got.stats.N, n, passed + '/' + total);
+    const newMin = got.items.filter((it) => it.kind === 'part').reduce((s, it) => s + it.minutes, 0);
+    assert.ok(Math.abs(newMin - n) <= 12, passed + '/' + total + ': new minutes ' + newMin);
+  }
+  assert.ok(run(events(0, 10), 30).items.some((it) => it.kind === 'part'), 'a 30 minute day still gets one new part');
+  // a part that fits the day goes in even the day after new work; the reviews make room
+  const big = R.plannerList({ minutes: 60, today: '2026-12-11', runs: [{ day: '2026-12-11', kind: 'part', completed: 1 }], events: events(0, 10), reviews, newItems: [{ id: 'big', kind: 'part', minutes: 45 }] });
+  assert.deepStrictEqual(big.items.map((it) => it.id), ['r0', 'big']);
+});
+
 // an exam goes after its own chapter's due reviews (the chapter page advises that); other chapters' reviews stay after it
 test('plannerList: exam goes after its own chapter reviews', () => {
   const rv = (id, topic, stage) => ({ id, topic, kind: 'review', stage, due: '2026-12-11', minutes: 5 });

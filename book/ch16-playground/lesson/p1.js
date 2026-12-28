@@ -38,7 +38,7 @@ fn main() {
 }
 `,
       read: [
-        '`thread::spawn` takes a closure and starts it on a new thread. It returns at once with a `JoinHandle`, and main keeps going. A `move` before the closure (`move ||`) gives it the values it uses; part 2 says why.',
+        '`thread::spawn` takes a closure and starts it on a new thread. It returns at once with a `JoinHandle`, and main keeps going. A `move` before the closure (`move ||`) gives it the values it uses; part 3 says why.',
         '`handle.join()` makes main wait until the new thread has finished. It returns a `Result` holding what the closure returned, so `unwrap` gives the 42.',
         'The line in the thread prints before `answer 42` because main only prints after `join` returned. That order is fixed. Without `join` it would not be.',
       ],

@@ -18,7 +18,7 @@ fn main() {
     });
 }
 `,
-    ask: 'Since part 1 every program sits inside `trpl::run(async { ... })`, and `main` stays a normal `fn`. A future cannot run itself. What do you think `trpl::run` does that lets the future run? What would happen if you just wrote `async fn main`?',
+    ask: 'Since part 2 every program sits inside `trpl::run(async { ... })`, and `main` stays a normal `fn`. A future cannot run itself. What do you think `trpl::run` does that lets the future run? What would happen if you just wrote `async fn main`?',
   },
   worked: [
     { id: 'w1', expect: { stdout: '3 30\n' },
@@ -122,7 +122,7 @@ async fn main() {
 `,
     options: [
       { label: 'Remove `async` from `main` and keep the `.await`', patch: [['async fn main()', 'fn main()']],
-        why: 'Then `.await` would stand in a function that is not async, and part 1 showed that this is an error. The future still needs a runtime to run it.' },
+        why: 'Then `.await` would stand in a function that is not async, and part 2 showed that this is an error. The future still needs a runtime to run it.' },
       { label: 'Keep `main` as a normal `fn`, call `trpl::run(async { ... })` and await inside the block', patch: [['async fn main() {\n    greet().await;\n}', 'fn main() {\n    trpl::run(async {\n        greet().await;\n    });\n}']], expect: { stdout: 'hello\n' }, correct: true,
         why: 'A normal `main` can call `trpl::run`, which starts the [[runtime]] and runs the async block. `.await` now stands inside async code, and `greet` gets run.' },
       { label: 'Write `#[async]` above `main`', patch: [['async fn main()', '#[async]\nfn main()']],

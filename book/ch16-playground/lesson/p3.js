@@ -139,9 +139,11 @@ fn main() {
     'The finish order of the threads can change. The join order is yours, so the result order is fixed.',
     'A `move` closure takes its own copy of a number like `n`. A `Vec` or `String` is moved, not copied.',
     'A value moved into a closure inside a loop is gone for the next round (`E0382`). Give each thread its own value.',
+    '`join` takes `self`: it uses up the handle. So `handles[0].join()` does not compile (`E0507`). Take the handle out of the `Vec` first.',
   ],
   codes: [
     '`E0382` = a value was used after it moved. In a loop, a `move` closure takes the value in the first round, so the second round has nothing.',
+    '`E0507` = you tried to take a value out of a `Vec` by indexing, but it is not Copy. A `JoinHandle` is not Copy, and `join` has to own it.',
   ],
   bug: {
     id: 'b1', title: 'One Vec, three threads', expect: 'E0382',

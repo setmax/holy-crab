@@ -1,10 +1,10 @@
 {
- "version": "1.0.2",
- "date": "2026-12-27",
+ "version": "1.0.3",
+ "date": "2026-12-28",
  "node": 22,
  "notes": [
-  "Coloured phrases that hold code no longer show as [[...]], and code in exam questions and titles is drawn as code.",
-  "Names such as Vec<String> are no longer cut short in part titles and in Gotchas.",
-  "Chapter 12 starts with a short note on how a program reads a line you type (read_line)."
+  "The planner gives new lessons a fair share of every day (40%, down to 20% after weak reviews), never zero.",
+  "Minutes that reviews or new lessons do not use go to the other side.",
+  "Chapters 16 and 17 count parts from 1, and two notes in chapter 16 are clearer (join, move)."
  ]
 }

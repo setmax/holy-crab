@@ -5,6 +5,20 @@ What changed in each version of Holy Crab, newest first. How to update: see **Up
 The number is `major.minor.patch`. **Patch:** corrections. **Minor:** new lessons, exercises or features. **Major:** you have
 to do something yourself, and the entry says what. Your notes and progress carry over in all three.
 
+## 1.0.3 (2026-12-28)
+
+### Changed
+- The planner gives new lessons a fair share of every day of 30 minutes or more: 40% when you passed 80% or more of the last
+  7 days' reviews (or took fewer than 10), down to 20% at 50% or less. Before, weak reviews left one new part and empty minutes.
+- A review backlog no longer pushes new lessons out. Minutes one side does not use go to the other.
+- Today shows one line while the share is smaller, with your pass rate and the split.
+- Chapters 16 and 17 number their parts from 1, not 0. The planner, Review and Practice show the same numbers as the
+  chapter page (this also fixes chapter 10 in the planner). Your saved progress stays.
+
+### Fixed
+- Chapter 16, part 3 has one more rule and error code line: `join` takes `self`, so `handles[0].join()` is `E0507`.
+- Chapter 16, part 2: the `move` table no longer says main could end at step 4, which is the `join()` step.
+
 ## 1.0.2 (2026-12-27)
 
 ### Added

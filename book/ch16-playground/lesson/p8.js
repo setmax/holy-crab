@@ -15,7 +15,7 @@ module.exports = {
     println!("{}", counter);
 }
 `,
-    ask: 'Ten rounds add 1 to one counter. Now give every round its own thread. A thread must own what it uses (part 2), and a value moved into the first thread is gone for the next (part 3). What do the ten threads need, so that all of them own the counter and all of them can change it?',
+    ask: 'Ten rounds add 1 to one counter. Now give every round its own thread. A thread must own what it uses (part 3), and a value moved into the first thread is gone for the next (part 4). What do the ten threads need, so that all of them own the counter and all of them can change it?',
   },
   worked: [
     { id: 'w1', expect: { stdout: 'total 10\n' },

@@ -1,6 +1,6 @@
 // The v1 learning rules, in one pure module: TECH-SPEC 9.5.1 (review stages, fail, late pass, D28 short chain), 9.5.2 (D32
 // band-to-stage), 11.1 (facts -> levels -> group), 11.2 (placement scoring and the group move), 11.3 (plan statuses),
-// 11.4 (card tiers) and 11.5 (D27 planner policy p1). No DOM, no files, no clock: every function takes its dates.
+// 11.4 (card tiers) and 11.5 (D27 planner policy p2). No DOM, no files, no clock: every function takes its dates.
 // Used by the browser engine (local and public builds) and, from M4 on, by the server's core/. No npm packages.
 // Plain script so it can be prepended to the engine bundle; also module.exports for node --test and the local runner.
 (function (root, factory) {
@@ -17,10 +17,12 @@
   const ROLES = ['core', 'bridge', 'refresher', 'skimmable', 'deep-dive'];
   const GROUPS = [1, 2, 3, 4];
 
-  // TECH-SPEC 11.5: the constants of planner policy p1. One place; bump policy_version when a number changes.
+  // TECH-SPEC 11.5: the constants of planner policy p2. One place; bump policy_version when a number changes.
   const PLANNER_POLICY = {
-    version: 'p1',
-    REVIEW_SHARE: 2 / 3,
+    version: 'p2',
+    NEW_SHARE: 0.4,            // new lessons' share of the day when the 7-day review pass rate is BRAKE_RATE or more
+    NEW_SHARE_MIN: 0.2,        // and when it is RATE_MIN or less; a straight line in between
+    RATE_MIN: 0.5,
     SLACK: 10,
     SMALL_DAY: 30,
     FORWARD_GAP: 2,
@@ -289,7 +291,7 @@
     return out;
   }
 
-  // ---- 11.5 D27 planner policy p1 -----------------------------------------------------------------------------------
+  // ---- 11.5 D27 planner policy p2 -----------------------------------------------------------------------------------
   // reviews: [{id, stage, due, minutes}]; newItems: [{id, kind, minutes}] in book order; runs: [{day, kind, completed}];
   // events: [{day, passed}]. Returns {items, stats}; every number in stats is logged later (11.5.3).
   function plannerList(input) {
@@ -301,7 +303,9 @@
 
     const events = (input.events || []).filter((e) => e && e.day && diffDays(today, e.day) >= 0 && diffDays(today, e.day) < P.BRAKE_WINDOW);
     const passed = events.filter((e) => e.passed).length;
-    const brake = events.length >= P.BRAKE_MIN_REVIEWS && passed / events.length < P.BRAKE_RATE;
+    const rate = events.length ? passed / events.length : 1;
+    const brake = events.length >= P.BRAKE_MIN_REVIEWS && rate < P.BRAKE_RATE; // weak reviews: a smaller new share, never zero
+    const share = brake ? P.NEW_SHARE_MIN + (P.NEW_SHARE - P.NEW_SHARE_MIN) * Math.max(0, rate - P.RATE_MIN) / (P.BRAKE_RATE - P.RATE_MIN) : P.NEW_SHARE;
     const gap = brake ? P.FORWARD_GAP + 1 : P.FORWARD_GAP;
     const forward = !(input.runs || []).some((r) => r && r.completed && ['part', 'exam', 'project'].includes(r.kind) && diffDays(today, r.day) >= 0 && diffDays(today, r.day) < gap);
 
@@ -312,10 +316,9 @@
       : ordered0.slice().sort(byDue);
 
     const normal = M >= P.SMALL_DAY;
-    const N = normal ? M - Math.floor(P.REVIEW_SHARE * M) : 0;
-    const Nfinal = normal && brake ? Math.floor(N / 2) : N;
-    const R = normal ? M - Nfinal : M;
-    const stats = { policy: P.version, R, N: Nfinal, forward, brake, latePile, review_min_due: ordered0.reduce((n, r) => n + r.minutes, 0), late_count: ordered0.filter((r) => r.daysLate >= 1).length };
+    const N = normal ? Math.round(share * M) : 0;
+    const R = M - N;
+    const stats = { policy: P.version, R, N, share: Math.round(share * 100), pass_rate: events.length ? Math.floor((100 * passed) / events.length) : null, forward, brake, latePile, review_min_due: ordered0.reduce((n, r) => n + r.minutes, 0), late_count: ordered0.filter((r) => r.daysLate >= 1).length };
     if (!(M > 0)) return { items: [], stats: { ...stats, new_min_planned: 0, reviews_planned: 0 } };
     const items = [];
     let used = 0, ri = 0;
@@ -359,10 +362,9 @@
       fillLeft();
       return finish();
     }
-    // time left (owner, 2026-12-22): first every other due review that fits, then new parts. Not on a brake day; an exam/project is never
+    // time left (owner, 2026-12-22): first every other due review that fits, then new parts, on every day; an exam/project is never
     // pulled in here, it is skipped so it does not block the parts behind it
     function fillLeft() {
-      if (brake) return;
       for (const r of ordered) if (!items.includes(r) && used + r.minutes <= M) { items.push(r); used += r.minutes; }
       for (const nx of newItems) {
         if (nx.kind === 'exam' || nx.kind === 'project' || items.some((it) => it.id === nx.id)) continue;
@@ -381,32 +383,26 @@
       addReviews(M);
       return finish();
     }
-    addReviews(R);
-    if (newItems.length) {
-      const n0 = newItems[0];
-      if (n0.minutes <= Nfinal + P.SLACK) {
-        if (n0.kind === 'exam' || n0.kind === 'project') return step6(n0);
-        items.push(n0); used += n0.minutes;
-        let nleft = Nfinal - n0.minutes, ni = 1;
-        while (ni < newItems.length) {
-          const nx = newItems[ni];
-          if (nx.minutes > nleft + P.SLACK) break;
-          if (nx.kind === 'exam' || nx.kind === 'project') break; // leave it for the next day; keep the part
-          items.push(nx); used += nx.minutes; nleft -= nx.minutes; ni++;
-        }
-        addReviews(M);
-      } else if (forward) {
-        return step6(n0);
-      }
-    }
-    addReviews(M); // step 5c: no new item today, so its minutes go back to reviews
-    // step 5d: time is left. A next item that was too big for the new-work share still goes in when it fits in what is left
-    // (and every due review is already in the list); then more new parts fill the rest (only if a new item is in today's list,
-    // so the forward-gap pacing still holds).
+    // step 5: the next new item is guaranteed when it fits in the day; one longer than the whole day waits for a forward day
     const isNew = (it) => it.kind && it.kind !== 'review';
     const n0 = newItems[0];
-    if (n0 && !brake && !items.some(isNew) && ordered.every((r) => items.includes(r)) && used + n0.minutes <= M + P.SLACK) { items.push(n0); used += n0.minutes; }
-    if (items.some(isNew)) fillLeft();
+    if (n0 && (n0.minutes <= M + P.SLACK || forward)) {
+      // an exam/project keeps its own order; a part too big for its share comes first on a forward day
+      if (n0.kind === 'exam' || n0.kind === 'project') return step6(n0);
+      if (forward && n0.minutes > N + P.SLACK) return step6(n0);
+      // the new block: that part, then more parts while they fit in the new share. Reviews get the rest of the day.
+      const block = [n0];
+      let nleft = N - n0.minutes;
+      for (let ni = 1; ni < newItems.length; ni++) {
+        const nx = newItems[ni];
+        if (nx.kind === 'exam' || nx.kind === 'project' || nx.minutes > nleft + P.SLACK) break;
+        block.push(nx); nleft -= nx.minutes;
+      }
+      addReviews(M - block.reduce((n, it) => n + it.minutes, 0));
+      for (const it of block) { items.push(it); used += it.minutes; }
+    }
+    addReviews(M); // step 5c: minutes the new side did not use go back to reviews
+    if (items.some(isNew)) fillLeft(); // and minutes the reviews did not use go to new parts
     return finish();
   }
 

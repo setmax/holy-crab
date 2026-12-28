@@ -44,8 +44,8 @@ fn main() {
 5     main goes on, v still gone
 
 without move:  at step 3 main still owns v, t1 only holds a borrow.
-               main could end at step 4 and free v while t1 still reads it.
-               Rust refuses this when it builds the program (E0373).
+               Rust cannot know that t1 ends before main frees v,
+               so it refuses to build this, even with join() (E0373).
 `,
       read: [
         'Follow `v` down the table. It is main\'s at step 1, and the closure\'s from step 2.',

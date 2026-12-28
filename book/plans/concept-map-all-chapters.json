@@ -2059,7 +2059,7 @@
       ],
       "jargon": true,
       "early_ok": true,
-      "note": "From p1 every program sits in a fixed frame `trpl::run(async { ... })`: it lets the async code run; Chapter 17 covers this fully, in part 2."
+      "note": "From part 2 every program sits in a fixed frame `trpl::run(async { ... })`: it lets the async code run; Chapter 17 covers this fully, in part 3."
     },
     {
       "id": "io-vs-cpu-bound",
@@ -2168,7 +2168,7 @@
       ],
       "jargon": true,
       "early_ok": true,
-      "note": "`Pin<&mut Self>` in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11."
+      "note": "`Pin<&mut Self>` in the hand-written future of part 11 is shown as given code: Chapter 17 covers this fully, in part 12."
     },
     {
       "id": "oop-vocabulary",

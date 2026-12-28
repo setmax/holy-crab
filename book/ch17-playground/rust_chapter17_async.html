@@ -60,7 +60,7 @@ fn main() {
 <p class="muted small">Output</p><pre class="out">hello
 5 letters
 </pre>
-<ul class="read"><li>Writing async before fn makes say_later an async function. Calling it does not run the body: it gives back a future, a value that stands for work not done yet. From p1 every program sits in a fixed frame trpl::run(async { ... }): it lets the async code run; Chapter 17 covers this fully, in part 2.</li><li>.await starts the future and waits for its result. Here the result is the usize that the body returns, so n is 5. trpl::sleep is a wait that also needs .await.</li><li>.await may only be written inside async code: an async fn or an async { ... } block. The block after trpl::run is such a block, so main itself stays a normal fn.</li></ul>
+<ul class="read"><li>Writing async before fn makes say_later an async function. Calling it does not run the body: it gives back a future, a value that stands for work not done yet. From part 2 every program sits in a fixed frame trpl::run(async { ... }): it lets the async code run; Chapter 17 covers this fully, in part 3.</li><li>.await starts the future and waits for its result. Here the result is the usize that the body returns, so n is 5. trpl::sleep is a wait that also needs .await.</li><li>.await may only be written inside async code: an async fn or an async { ... } block. The block after trpl::run is such a block, so main itself stays a normal fn.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>step  the async block                       the future from say_later
 1     calls say_later(&quot;hello&quot;)              made, nothing has run yet
@@ -487,7 +487,7 @@ fn main() {
 poll 2: ready
 result 2
 </pre>
-<ul class="read"><li>The trait Future has one method that matters: poll. It gives back a Poll, an enum with two cases: Poll::Ready(value) when the future is done, and Poll::Pending when it is not. Pin&lt;&amp;mut Self&gt; in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11.</li><li>type Output = u32 says what the future produces once it is done. Here it is the number of polls. The runtime keeps calling poll, and the call that returns Poll::Ready(value) is the last one: value is what .await gives you.</li><li>Before a future says Pending it has to arrange for the runtime to ask again. That is what cx.waker().wake_by_ref() does: it tells the runtime &quot;call me again soon&quot;. Without that line the runtime would wait forever.</li></ul>
+<ul class="read"><li>The trait Future has one method that matters: poll. It gives back a Poll, an enum with two cases: Poll::Ready(value) when the future is done, and Poll::Pending when it is not. Pin&lt;&amp;mut Self&gt; in the hand-written future of part 11 is shown as given code: Chapter 17 covers this fully, in part 12.</li><li>type Output = u32 says what the future produces once it is done. Here it is the number of polls. The runtime keeps calling poll, and the call that returns Poll::Ready(value) is the last one: value is what .await gives you.</li><li>Before a future says Pending it has to arrange for the runtime to ask again. That is what cx.waker().wake_by_ref() does: it tells the runtime &quot;call me again soon&quot;. Without that line the runtime would wait forever.</li></ul>
 <h3>Read it this way (2 of 2)</h3>
 <pre><code>std::future::Future (the std library, simplified)
 
@@ -506,7 +506,7 @@ the runtime, for Countdown { steps_left: 1 }:
 fixed:      two calls, and the result is 2  (the runtime stops at Ready)
 not fixed:  nothing in this card: the runtime decides when to call
 </code></pre>
-<ul class="read"><li>This is the real trait, shortened. Poll&lt;T&gt; has one case for &quot;here is the value&quot; and one for &quot;not yet&quot;. That is all a runtime needs to know about a future. Pin&lt;&amp;mut Self&gt; in the hand-written future of p10 is shown as given code: Chapter 17 covers this fully, in part 11.</li><li>The runtime calls poll, you never call it yourself. Writing .await in async code is how you let the runtime do it for you.</li><li>The fixed row says what is fixed: the number of calls follows from the code, and the runtime always stops at the first Ready.</li></ul>
+<ul class="read"><li>This is the real trait, shortened. Poll&lt;T&gt; has one case for &quot;here is the value&quot; and one for &quot;not yet&quot;. That is all a runtime needs to know about a future. Pin&lt;&amp;mut Self&gt; in the hand-written future of part 11 is shown as given code: Chapter 17 covers this fully, in part 12.</li><li>The runtime calls poll, you never call it yourself. Writing .await in async code is how you let the runtime do it for you.</li><li>The fixed row says what is fixed: the number of calls follows from the code, and the runtime always stops at the first Ready.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>Under async and await a future is a value that implements the trait Future. Its method is poll.</li><li>poll gives back Poll::Ready(value) when the future is done, or Poll::Pending when it is not.</li><li>The runtime calls poll; you do not. .await lets the runtime do it for you.</li><li>A future that answers Pending must tell the waker to call it again, or the runtime never comes back.</li></ul>
 </article>
 <article class="rpart">

@@ -55,7 +55,7 @@ fn main() {
 <p class="muted small">Output</p><pre class="out">in the new thread
 answer 42
 </pre>
-<ul class="read"><li>thread::spawn takes a closure and starts it on a new thread. It returns at once with a JoinHandle, and main keeps going. A move before the closure (move ||) gives it the values it uses; part 2 says why.</li><li>handle.join() makes main wait until the new thread has finished. It returns a Result holding what the closure returned, so unwrap gives the 42.</li><li>The line in the thread prints before answer 42 because main only prints after join returned. That order is fixed. Without join it would not be.</li></ul>
+<ul class="read"><li>thread::spawn takes a closure and starts it on a new thread. It returns at once with a JoinHandle, and main keeps going. A move before the closure (move ||) gives it the values it uses; part 3 says why.</li><li>handle.join() makes main wait until the new thread has finished. It returns a Result holding what the closure returned, so unwrap gives the 42.</li><li>The line in the thread prints before answer 42 because main only prints after join returned. That order is fixed. Without join it would not be.</li></ul>
 <h3>Read it this way (2 of 3)</h3>
 <pre><code>step  main                               t1 (the new thread)
 1     calls spawn, keeps the handle      starts
@@ -115,8 +115,8 @@ fn main() {
 5     main goes on, v still gone
 
 without move:  at step 3 main still owns v, t1 only holds a borrow.
-               main could end at step 4 and free v while t1 still reads it.
-               Rust refuses this when it builds the program (E0373).
+               Rust cannot know that t1 ends before main frees v,
+               so it refuses to build this, even with join() (E0373).
 </code></pre>
 <ul class="read"><li>Follow v down the table. It is main's at step 1, and the closure's from step 2.</li><li>With move the thread is the only owner, so nobody can free v under it. The data lives exactly as long as the thread needs it.</li><li>The last block shows the danger that move removes: a borrow that may outlive the owner.</li></ul>
 <h3>Rules</h3><ul class="rules"><li>A thread may run longer than the function that started it, so its closure cannot borrow local values.</li><li>move gives the closure ownership of every value it uses. The thread owns them until it ends.</li><li>After a move, main cannot use the value any more, not even after join.</li><li>E0373 = the closure may outlive the function but it borrows a local value. Add move.</li><li>E0382 = a value was used after it moved. Here the thread took it.</li></ul>
@@ -159,7 +159,7 @@ finish order of t1, t2, t3:   can change from run to run
 order of results:             always [1, 4, 9]  (the order of the handles)
 </code></pre>
 <ul class="read"><li>The three threads may end in any order. The last two lines of the table say what changes and what does not.</li><li>Main never asks &quot;who finished first?&quot;. It asks each handle in turn, so it gets the answers in a fixed order.</li><li>This is how to get ordered results from threads that run at the same time: join in the order you want.</li></ul>
-<h3>Rules</h3><ul class="rules"><li>Keep every JoinHandle in a Vec and join them in order: the results come back in the order of the handles.</li><li>The finish order of the threads can change. The join order is yours, so the result order is fixed.</li><li>A move closure takes its own copy of a number like n. A Vec or String is moved, not copied.</li><li>A value moved into a closure inside a loop is gone for the next round (E0382). Give each thread its own value.</li></ul>
+<h3>Rules</h3><ul class="rules"><li>Keep every JoinHandle in a Vec and join them in order: the results come back in the order of the handles.</li><li>The finish order of the threads can change. The join order is yours, so the result order is fixed.</li><li>A move closure takes its own copy of a number like n. A Vec or String is moved, not copied.</li><li>A value moved into a closure inside a loop is gone for the next round (E0382). Give each thread its own value.</li><li>join takes self: it uses up the handle. So handles[0].join() does not compile (E0507). Take the handle out of the Vec first.</li></ul>
 </article>
 <article class="rpart">
 <h2>Part 5 · A channel: sending values between threads</h2>

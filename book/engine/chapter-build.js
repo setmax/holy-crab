@@ -326,7 +326,8 @@ module.exports = function runChapter(cfg) {
     };
   }
 
-  const built = PARTS.map(buildPart);
+  // a chapter that starts at p0 still shows parts from 1: `no` is the shown number, `id` stays for saved progress
+  const built = PARTS.map((p, i) => ({ ...(PARTS[0].id === 'p0' ? { no: i + 1 } : {}), ...buildPart(p) }));
 
   // Mini-project (steps, each with its own test box) and exam (15 questions, compiled).
   const ONLY = process.env.ONLY;
