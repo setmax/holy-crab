@@ -26,8 +26,17 @@ function ensure() {
   if (r.status !== 0) r = spawnSync('cargo', ['build', '--target-dir', TARGET], { cwd: DIR, encoding: 'utf8' });
   if (r.status !== 0) throw new Error('trpl-lite build failed:\n' + (r.stderr || '').slice(-800));
 }
+// Every folder rustc must search for trpl's dependencies. Cargo up to 1.99 puts them all in debug/deps;
+// Cargo 1.100 puts each one in debug/build/<package>/<hash>/out. Both are listed when they hold a library.
+function depDirs(debug) {
+  const list = (d) => { try { return fs.readdirSync(d); } catch { return []; } };
+  const out = [path.join(debug, 'deps')];
+  const build = path.join(debug, 'build');
+  for (const pkg of list(build)) for (const hash of list(path.join(build, pkg))) out.push(path.join(build, pkg, hash, 'out'));
+  return out.filter((d) => list(d).some((f) => /\.(rlib|rmeta|so|dylib|dll)$/.test(f)));
+}
 function flags() {
   ensure();
-  return ['--extern', `trpl=${RLIB}`, '-L', `dependency=${DEPS}`];
+  return ['--extern', `trpl=${RLIB}`, ...depDirs(path.join(TARGET, 'debug')).flatMap((d) => ['-L', `dependency=${d}`])];
 }
-module.exports = { ensure, flags, rustcId, RLIB, DEPS };
+module.exports = { ensure, flags, depDirs, rustcId, RLIB, DEPS };

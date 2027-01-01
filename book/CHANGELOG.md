@@ -5,6 +5,13 @@ What changed in each version of Holy Crab, newest first. How to update: see **Up
 The number is `major.minor.patch`. **Patch:** corrections. **Minor:** new lessons, exercises or features. **Major:** you have
 to do something yourself, and the entry says what. Your notes and progress carry over in all three.
 
+## 1.0.4 (2027-01-01)
+
+### Fixed
+- Chapter 17: the Run buttons work again with Rust 1.100, which keeps a crate's dependencies in new folders.
+- The first Run of async code now builds the small `trpl` crate by itself (it needs the internet once). Before, a new
+  reader got `E0433`.
+
 ## 1.0.3 (2026-12-28)
 
 ### Changed

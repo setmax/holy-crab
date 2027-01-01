@@ -418,11 +418,22 @@ function rustcId() {
     return (m ? m[1] : "unknown").slice(0, 10);
   } catch { return "unknown"; }
 }
-const TRPL_DEBUG = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "engine", "trpl-lite", "target-" + rustcId(), "debug");
+const TRPL_JS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "engine", "trpl.js");
+const trplDebug = () => path.join(path.dirname(TRPL_JS), "trpl-lite", "target-" + rustcId(), "debug");
+const usesTrpl = (code) => /\btrpl::/.test(code);
+let trplBuild = null; // one build at a time
+// A new reader has no trpl-lite yet: the first Run that needs it builds it. Returns "" or what went wrong.
+async function ensureTrpl(code) {
+  if (!usesTrpl(code) || fs.existsSync(path.join(trplDebug(), "libtrpl.rlib"))) return "";
+  trplBuild = trplBuild || sh(process.execPath, ["-e", "require(process.argv[1]).ensure()", TRPL_JS], { env: toolEnv(), timeout: 600000 }).finally(() => { trplBuild = null; });
+  const r = await trplBuild;
+  return r.err ? "Could not build the trpl crate used by the async chapter. The first build needs the internet once.\n" + (r.stderr || String(r.err.message)).slice(-1500) : "";
+}
 function trplArgs(code) {
-  const rlib = path.join(TRPL_DEBUG, "libtrpl.rlib");
-  if (!/\btrpl::/.test(code) || !fs.existsSync(rlib)) return ["--edition", "2021"];
-  return ["--edition", "2024", "--extern", `trpl=${rlib}`, "-L", `dependency=${path.join(TRPL_DEBUG, "deps")}`];
+  const debug = trplDebug(), rlib = path.join(debug, "libtrpl.rlib");
+  if (!usesTrpl(code) || !fs.existsSync(rlib)) return ["--edition", "2021"];
+  const { depDirs } = createRequire(import.meta.url)(TRPL_JS);
+  return ["--edition", "2024", "--extern", `trpl=${rlib}`, ...depDirs(debug).flatMap((d) => ["-L", `dependency=${d}`])];
 }
 async function runRust(b) {
   const code = String(b.code == null ? "" : b.code);
@@ -449,6 +460,8 @@ async function runRust(b) {
     const src = path.join(dir, "main.rs");
     const exe = path.join(dir, "main" + EXE);
     fs.writeFileSync(src, code);
+    const trplError = await ensureTrpl(code);
+    if (trplError) return { ok: false, stage: "compile", stdout: "", stderr: cap(trplError) };
     const c = await sh(RUSTC, [...trplArgs(code), ...(test ? ["--test"] : []), "-o", exe, src], { cwd: dir, env, timeout: 30000 });
     if (c.err) {
       const timedOut = c.err.killed;

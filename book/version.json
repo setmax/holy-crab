@@ -1,10 +1,9 @@
 {
- "version": "1.0.3",
- "date": "2026-12-28",
+ "version": "1.0.4",
+ "date": "2027-01-01",
  "node": 22,
  "notes": [
-  "The planner gives new lessons a fair share of every day (40%, down to 20% after weak reviews), never zero.",
-  "Minutes that reviews or new lessons do not use go to the other side.",
-  "Chapters 16 and 17 count parts from 1, and two notes in chapter 16 are clearer (join, move)."
+  "Chapter 17 Run buttons work again with Rust 1.100.",
+  "The first Run of async code builds the small trpl crate by itself (internet needed once)."
  ]
 }
